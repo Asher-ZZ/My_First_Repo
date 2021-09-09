@@ -64,6 +64,7 @@
 			</p:submenu>
 			<p:submenu label="Posting" rendered="#{LoginBean.hasPermission('Posting')}">
 			<p:menuitem action="dailyPosting" ajax="false"  value="Daily Posting" />
+			<p:menuitem action="ibsClosing" ajax="false"  value="IBS Closing" />
 			<p:menuitem action="yearlyPosting" ajax="false" value="Yearly Posting" />
 			</p:submenu>
 			<p:submenu label="Reports" rendered="#{LoginBean.hasPermission('Reports')}">

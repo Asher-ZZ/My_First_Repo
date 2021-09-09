@@ -255,6 +255,11 @@
 			<redirect />
 		</navigation-case>
 		<navigation-case>
+			<from-outcome>ibsClosing</from-outcome>
+			<to-view-id>/ui/manage/posting/ibsClosing.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		<navigation-case>
 			<from-outcome>yearlyPosting</from-outcome>
 			<to-view-id>/ui/manage/posting/yearlyPosting.xhtml</to-view-id>
 			<redirect />

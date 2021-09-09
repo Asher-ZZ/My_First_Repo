@@ -129,7 +129,7 @@ public class ReportStatementDAO extends BasicDAO implements IReportStatementDAO 
 						dto.setShowHide((boolean)obj[5]);
 						dto.setAmountTotal(String.valueOf(Boolean.parseBoolean(obj[6].toString())));
 						dto.setStatus(obj[7] == null ? null : String.valueOf(Boolean.parseBoolean(obj[7].toString())));
-						dto.setAmt(new BigDecimal(obj[9].toString()));
+						dto.setAmt(new BigDecimal(obj[10].toString()));
 						dto.setcBal(isObal ? new BigDecimal(obj[12].toString()) : new BigDecimal(obj[10].toString()));
 						dto.setAcType(obj[8] == null ? null : AccountType.valueOf(obj[8].toString()));
 						result.add(dto);
@@ -143,7 +143,7 @@ public class ReportStatementDAO extends BasicDAO implements IReportStatementDAO 
 						dto.setShowHide((boolean)obj[5]);
 						dto.setAmountTotal("L");
 						dto.setStatus(obj[7] == null ? null : String.valueOf(Boolean.parseBoolean(obj[7].toString())));
-						dto.setAmt(new BigDecimal(obj[9].toString()));
+						dto.setAmt(new BigDecimal(obj[10].toString()));
 						dto.setcBal(isObal ? new BigDecimal(obj[12].toString()) : new BigDecimal(obj[10].toString()));
 						dto.setAcType(obj[8] == null ? null : AccountType.valueOf(obj[8].toString()));
 						result.add(dto);
@@ -159,7 +159,7 @@ public class ReportStatementDAO extends BasicDAO implements IReportStatementDAO 
 							dto.setAmountTotal(String.valueOf(Boolean.parseBoolean(obj[6].toString())));
 							dto.setStatus(obj[8] == null ? null : obj[8].toString());
 							dto.setoBal(new BigDecimal(obj[11].toString()));
-							dto.setAmt(new BigDecimal(obj[9].toString()));
+							dto.setAmt(new BigDecimal(obj[10].toString()));
 							dto.setcBal(isObal ? new BigDecimal(obj[12].toString()) : new BigDecimal(obj[10].toString()));
 							dto.setColType(ColType.valueOf(obj[0].toString()));
 							dto.setAcType(obj[8] == null ? null : AccountType.valueOf(obj[8].toString()));
@@ -178,7 +178,7 @@ public class ReportStatementDAO extends BasicDAO implements IReportStatementDAO 
 								dto.setAmountTotal(String.valueOf(Boolean.parseBoolean(obj[1].toString())));
 								dto.setStatus(obj[8] == null ? null : obj[8].toString());
 								dto.setoBal(new BigDecimal(obj[11].toString()));
-								dto.setAmt(new BigDecimal(obj[9].toString()));
+								dto.setAmt(new BigDecimal(obj[10].toString()));
 								dto.setrAmt(isObal ? new BigDecimal(obj[12].toString()) : new BigDecimal(obj[10].toString()));
 								dto.setcBal(isObal ? new BigDecimal(obj[12].toString()) : new BigDecimal(obj[10].toString()));
 								dto.setColType(ColType.valueOf(obj[0].toString()));
@@ -209,7 +209,7 @@ public class ReportStatementDAO extends BasicDAO implements IReportStatementDAO 
 							dto.setAmountTotal(String.valueOf(Boolean.parseBoolean(obj[1].toString())));
 							dto.setStatus(obj[8] == null ? null : obj[8].toString());
 							dto.setoBal(new BigDecimal(obj[11].toString()));
-							dto.setAmt(new BigDecimal(obj[9].toString()));
+							dto.setAmt(new BigDecimal(obj[10].toString()));
 							dto.setrAmt(isObal ? new BigDecimal(obj[12].toString()) : new BigDecimal(obj[10].toString()));
 							dto.setColType((obj[0] == null || obj[0].toString().isEmpty()) ? null : ColType.valueOf(obj[0].toString()));
 							dto.setRacType(obj[8] == null ? null : AccountType.valueOf(obj[8].toString()));

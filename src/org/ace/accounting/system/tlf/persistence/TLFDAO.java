@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceException;
 import javax.persistence.Query;
+import javax.persistence.TypedQuery;
 
 import org.ace.accounting.common.VoucherType;
 import org.ace.accounting.common.utils.BusinessUtil;
@@ -545,6 +546,26 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 		} catch (PersistenceException pe) {
 			throw translate("Failed to find Balance Sheet data: ", pe);
 		}
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<TLF> findTLFListForBranchConso(String branchId) throws DAOException {
+		try {
+			String narration = "T/R to HO for Final closing";
+			StringBuffer bf = new StringBuffer();
+			bf.append(
+					"SELECT t from TLF t WHERE t.branch.id=:branchId AND t.narration=:narration AND t.ccoa.coa.acType IN(org.ace.accounting.system.chartaccount.AccountType.I,org.ace.accounting.system.chartaccount.AccountType.E) ");
+			TypedQuery<TLF> query = em.createQuery(bf.toString(), TLF.class);
+			query.setParameter("branchId", branchId);
+			query.setParameter("narration", narration);
+			return query.getResultList();
+		} catch (NoResultException ne) {
+			return new ArrayList<>();
+		} catch (PersistenceException pe) {
+			throw translate("Fail to find TLF", pe);
+		}
+
 	}
 
 }

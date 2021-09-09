@@ -70,6 +70,7 @@ public class TrialBalanceDetailDAO extends BasicDAO implements ITrialBalanceDeta
 			}
 			
 			String amountColumn = "";
+			String obalColumn = "";
 
 			if (dto.getCurrencyType().equals(CurrencyType.HOMECURRENCY) || dto.isHomeCurrencyConverted()) {
 				reportBudgetMonth = "MSRC" + reportBudgetMonth;
@@ -80,6 +81,7 @@ public class TrialBalanceDetailDAO extends BasicDAO implements ITrialBalanceDeta
 				}
 				
 				amountColumn = "homeAmount";
+				obalColumn   ="hOBal";
 			} else {
 				reportBudgetMonth = "M" + reportBudgetMonth;
 				if(Integer.parseInt(previousBudgetMonth) > 0 ) {
@@ -88,6 +90,7 @@ public class TrialBalanceDetailDAO extends BasicDAO implements ITrialBalanceDeta
 				}
 				
 				amountColumn = "localAmount";
+				obalColumn   ="oBal";
 			}
 
 			StringBuffer queryString = new StringBuffer("SELECT ACODE,ACNAME,ACTYPE,SUM(mDEBIT),SUM(mCREDIT),SUM(DEBIT),SUM(CREDIT) FROM (");
@@ -139,14 +142,19 @@ public class TrialBalanceDetailDAO extends BasicDAO implements ITrialBalanceDeta
 			if(previousMonthvalue< 1 ) {
 				//for first month
 				queryString.append("SELECT C.ACTYPE AS ACTYPE, CC.DEPARTMENTID  , C.ACCODE AS ACODE  , C.ACNAME AS ACNAME ");
-				queryString.append(" ,CASE WHEN ( ");
-				queryString.append(" (ACTYPE IN ('I','L')  AND CC." + reportBudgetMonth + " < 0 ) OR ");
-				queryString.append(" (ACTYPE IN ('A','E')  AND CC." + reportBudgetMonth + " > 0 ) ");
-				queryString.append(" ) THEN ABS(CC." + reportBudgetMonth + ") ELSE 0 END AS mDEBIT ");
-				queryString.append(" ,CASE WHEN ( ");
-				queryString.append(" (ACTYPE IN ('I','L')  AND CC." + reportBudgetMonth + " > 0 ) OR ");
-				queryString.append(" (ACTYPE IN ('A','E')  AND CC." + reportBudgetMonth + " < 0 ) ");
-				queryString.append(" ) THEN ABS(CC." + reportBudgetMonth + ") ELSE 0 END AS mCREDIT ,0 AS DEBIT,0 AS CREDIT ");
+				queryString.append(" ,CASE WHEN  ");
+				//queryString.append(" (ACTYPE IN ('I','L')  AND CC." + reportBudgetMonth + " < 0 ) OR ");
+				//queryString.append(" (ACTYPE IN ('A','E')  AND CC." + reportBudgetMonth + " > 0 ) ");
+				queryString.append(" ACTYPE IN ('A','E') ");
+				//queryString.append(" ) THEN ABS(CC." +reportBudgetMonth+" ) ELSE 0 END AS mDEBIT ");
+				queryString.append("  THEN (CC." +reportBudgetMonth+" - " +"CC."+ obalColumn +  ") ELSE 0 END AS mDEBIT ");
+				
+				queryString.append(" ,CASE WHEN  ");
+				//queryString.append(" (ACTYPE IN ('I','L')  AND CC." + reportBudgetMonth + " > 0 ) OR ");
+				//queryString.append(" (ACTYPE IN ('A','E')  AND CC." + reportBudgetMonth + " < 0 ) ");
+				//queryString.append(" ) THEN ABS(CC." + reportBudgetMonth + ") ELSE 0 END AS mCREDIT ,0 AS DEBIT,0 AS CREDIT ");
+				queryString.append(" ACTYPE IN ('I','L')");
+				queryString.append("  THEN (CC." +reportBudgetMonth+" - " +"CC."+ obalColumn +  ") ELSE 0 END AS mCREDIT ,0 AS DEBIT,0 AS CREDIT ");
 				queryString.append(" FROM COA AS C INNER JOIN VW_CCOA AS CC ON C.ID=CC.COAID WHERE CC.BUDGET=?budget ");
 				
 				if (dto.isGroup()) {

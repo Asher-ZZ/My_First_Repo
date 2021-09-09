@@ -379,4 +379,22 @@ public class CoaDAO extends BasicDAO implements ICoaDAO {
 		emf.close();
 
 	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<ChartOfAccount> findForIbsCode(String ibsCode) throws DAOException {
+		List<ChartOfAccount> result = new ArrayList<>();
+		try {
+			StringBuffer bf = new StringBuffer();
+			bf.append("SELECT c FROM ChartOfAccount c WHERE c.acCode like('" + ibsCode + "%') AND c.acCodeType = org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL");
+			Query q = em.createQuery(bf.toString());
+			result = q.getResultList();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find all of COA for IBS Closing", pe);
+		}
+
+		return result;
+	}
 }

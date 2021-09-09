@@ -37,7 +37,8 @@ import org.ace.java.component.idgen.service.IDInterceptor;
 		@NamedQuery(name = "CurrencyChartOfAccount.findCCOAByIdAndBranch", query = "Select ccoa from CurrencyChartOfAccount ccoa WHERE ccoa.coa.id=:coaId AND ccoa.branch=:branch AND ccoa.currency=:currency "),
 		@NamedQuery(name = "CurrencyChartOfAccount.findAllBudget", query = "Select distinct ccoa.budget from CurrencyChartOfAccount ccoa WHERE ccoa.budget IS NOT NULL UNION ALL Select distinct ccoahist.budget from CcoaHistory ccoahist WHERE ccoahist.budget IS NOT NULL"),
 		@NamedQuery(name = "CurrencyChartOfAccount.findCCOAByCurrencyID", query = "SELECT c FROM CurrencyChartOfAccount c where c.currency.id=:curid"),
-		@NamedQuery(name = "CurrencyChartOfAccount.findCCOAByBranchID", query = "SELECT c FROM CurrencyChartOfAccount c where c.branch.id=:branchid") })
+		@NamedQuery(name = "CurrencyChartOfAccount.findCCOAByBranchID", query = "SELECT c FROM CurrencyChartOfAccount c where c.branch.id=:branchid") ,
+		@NamedQuery(name = "CurrencyChartOfAccount.updateByBranchId", query = "UPDATE CurrencyChartOfAccount c SET c.acName=:acName, c.department=:departmentId WHERE c.coa.acCode = :acCode AND c.branch.branchCode = :branchCode") })
 
 @EntityListeners(IDInterceptor.class)
 public class CurrencyChartOfAccount implements Serializable {

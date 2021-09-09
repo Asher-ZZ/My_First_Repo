@@ -25,6 +25,7 @@ public class YearlyPostingCoaDialogActionBean extends BaseBean {
 	}
 	
 	private List<YPDto> dtoList;
+	private List<YPDto> filteredDtoList;
 
 	@SuppressWarnings("unchecked")
 	@PostConstruct
@@ -39,6 +40,14 @@ public class YearlyPostingCoaDialogActionBean extends BaseBean {
 	
 	public List<YPDto> getDtoList() {
 		return dtoList;
+	}
+	
+	public List<YPDto> getFilteredDtoList() {
+		return filteredDtoList;
+	}
+
+	public void setFilteredDtoList(List<YPDto> filteredDtoList) {
+		this.filteredDtoList = filteredDtoList;
 	}
 
 	public void returnDto(YPDto dto) {

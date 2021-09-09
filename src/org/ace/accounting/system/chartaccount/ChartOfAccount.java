@@ -35,7 +35,7 @@ import org.ace.java.component.idgen.service.IDInterceptor;
 		@NamedQuery(name = "ChartOfAccount.findByHeadACId", query = "SELECT c FROM ChartOfAccount c WHERE c.id = :headId"),
 		@NamedQuery(name = "ChartOfAccount.findByGroupACId", query = "SELECT c FROM ChartOfAccount c WHERE c.id = :groupId"),
 		@NamedQuery(name = "ChartOfAccount.findByAcCodeAndType", query = "SELECT c FROM ChartOfAccount c WHERE c.acCode = :acCode and c.acType = :acType"),
-		@NamedQuery(name = "ChartOfAccount.findCoaByIE", query = "SELECT c FROM ChartOfAccount c WHERE c.acType=org.ace.accounting.system.chartaccount.AccountType.I OR c.acType=org.ace.accounting.system.chartaccount.AccountType.E"),
+		@NamedQuery(name = "ChartOfAccount.findCoaByIE", query = "SELECT c FROM ChartOfAccount c WHERE c.acType=org.ace.accounting.system.chartaccount.AccountType.I AND c.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL OR c.acType=org.ace.accounting.system.chartaccount.AccountType.E AND c.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL  ORDER BY c.acCode ASC"),
 		@NamedQuery(name = "ChartOfAccount.findByIbsbACode", query = "SELECT c FROM ChartOfAccount c WHERE c.ibsbACode = :ibsbACode "),
 		@NamedQuery(name = "ChartOfAccount.findOBALUsedCOA", query = "SELECT SUM(ccoa.oBal) FROM ChartOfAccount coa INNER JOIN CurrencyChartOfAccount ccoa WHERE ccoa.coa.id=coa.id AND coa.id=:coaId "),
 		@NamedQuery(name = "ChartOfAccount.findTLFUsedCOA", query = "SELECT	t1 FROM TLF t1 INNER JOIN t1.ccoa ccoa1 "

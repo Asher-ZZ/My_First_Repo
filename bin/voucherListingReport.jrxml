@@ -359,11 +359,11 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{acName}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField textAdjust="StretchHeight">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="270" y="0" width="115" height="59" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" uuid="55bc1e10-92f7-4521-b62f-63accd6d9c79"/>
 				<box leftPadding="3"/>
 				<textElement textAlignment="Justified" verticalAlignment="Middle">
-					<font fontName="Zawgyi-One" size="6"/>
+					<font fontName="Zawgyi-One" size="4"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{narration}]]></textFieldExpression>
 			</textField>

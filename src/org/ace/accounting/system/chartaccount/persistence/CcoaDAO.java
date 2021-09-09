@@ -1,6 +1,7 @@
 package org.ace.accounting.system.chartaccount.persistence;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
@@ -10,6 +11,7 @@ import javax.annotation.Resource;
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceException;
 import javax.persistence.Query;
+import javax.persistence.TypedQuery;
 
 import org.ace.accounting.common.utils.BusinessUtil;
 import org.ace.accounting.dto.CCOADialogDTO;
@@ -27,6 +29,7 @@ import org.ace.accounting.system.chartaccount.ChartOfAccount;
 import org.ace.accounting.system.chartaccount.CurrencyChartOfAccount;
 import org.ace.accounting.system.chartaccount.persistence.interfaces.ICcoaDAO;
 import org.ace.accounting.system.currency.Currency;
+import org.ace.accounting.system.department.Department;
 import org.ace.accounting.user.User;
 import org.ace.java.component.SystemException;
 import org.ace.java.component.persistence.BasicDAO;
@@ -615,4 +618,61 @@ public class CcoaDAO extends BasicDAO implements ICcoaDAO {
 		}
 		return list;
 	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<CurrencyChartOfAccount> findCCOAforBranchClosing(String branchId) throws DAOException {
+		try {
+			// branchId = "BANCH00000000000000129032013";
+			StringBuffer bf = new StringBuffer();
+			bf.append(
+					"SELECT c FROM CurrencyChartOfAccount c WHERE c.branch.id =:branchId AND c.monthlyRate.m12 <> 0 AND c.coa.acType IN(org.ace.accounting.system.chartaccount.AccountType.I,org.ace.accounting.system.chartaccount.AccountType.E) AND c.coa.acCodeType = org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL ");
+
+			TypedQuery<CurrencyChartOfAccount> query = em.createQuery(bf.toString(), CurrencyChartOfAccount.class);
+			query.setParameter("branchId", branchId);
+			List<CurrencyChartOfAccount> resultList = query.getResultList();
+			return resultList;
+		} catch (NoResultException ne) {
+			return new ArrayList<>();
+		} catch (PersistenceException e) {
+			throw translate("Fail to find CCOA ", e);
+		}
+
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<CurrencyChartOfAccount> findCCOAByCOAIDAndBranchId(String coaId, String branchId) throws DAOException {
+		try {
+			TypedQuery<CurrencyChartOfAccount> q = em.createQuery(
+					"SELECT c FROM CurrencyChartOfAccount c where c.coa.id =:coaId and c.branch.id=:branchId",
+					CurrencyChartOfAccount.class);
+			q.setParameter("coaId", coaId);
+			q.setParameter("branchId", branchId);
+			return q.getResultList();
+		} catch (NoResultException pe) {
+			return new ArrayList<>();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find CurrencyChartOfAccount with coaId " + coaId, pe);
+		}
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void updateByBranch(String acName, String acCode, String branchCode, Department departmentId)
+			throws DAOException {
+		try {
+			TypedQuery<CurrencyChartOfAccount> query = em.createNamedQuery("CurrencyChartOfAccount.updateByBranchId",
+					CurrencyChartOfAccount.class);
+			query.setParameter("acName", acName);
+			query.setParameter("acCode", acCode);
+			query.setParameter("branchCode", branchCode);
+			query.setParameter("departmentId", departmentId);
+			query.executeUpdate();
+			em.flush();
+		} catch (PersistenceException e) {
+			throw translate("Fail to update CCOA By Branch!!", e);
+		}
+	}
+
 }

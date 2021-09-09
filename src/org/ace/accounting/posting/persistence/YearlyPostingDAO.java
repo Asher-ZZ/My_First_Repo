@@ -28,6 +28,7 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void moveTlfToHistory(Date postingDate) throws DAOException {
 		try {
+			postingDate	= DateUtils.resetEndDate(postingDate);
 			insertTLFHISTByPostingDate(postingDate);
 			deleteTLFByPostingDate(postingDate);
 		} catch (PersistenceException pe) {

@@ -296,7 +296,8 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(sDate);
 
-		int month = (cal.get(Calendar.MONTH)) == 0 ? 1 : (cal.get(Calendar.MONTH));
+		//int month = (cal.get(Calendar.MONTH)) == 0 ? 1 : (cal.get(Calendar.MONTH));
+		int month = (cal.get(Calendar.MONTH));
 		month = month + 1;
 		Date startDate = DateUtils.formatStringToDate("1" + "-" + month + "-" + (cal.get(Calendar.YEAR)));
 		Date endDate = DateUtils.minusDays(sDate, 1);

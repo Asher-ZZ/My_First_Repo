@@ -45,6 +45,8 @@ public interface ITLFService {
 	public void reverseVoucher(List<TLF> oldList, boolean reverse, VoucherType voucherType);
 
 	public String addNewTlfByDto(List<JVdto> dtoList);
+	
+	String getVoucherNoForVocherTypes(TranCode tranCode);
 
 	List<GainAndLossDTO> findGainAndLosttList(GainAndLossDTO dto);
 

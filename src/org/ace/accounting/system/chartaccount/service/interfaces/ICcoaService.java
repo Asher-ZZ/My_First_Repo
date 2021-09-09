@@ -69,4 +69,8 @@ public interface ICcoaService {
 	public List<CurrencyChartOfAccount> findCCOAByBranchID(String branchID);
 
 	public List<YearlyBudgetDto> findAllYearlyBudget(YearlyBudgetDto dto);
+	
+	public List<CurrencyChartOfAccount> findCCOAforBranchClosing(String branchId);
+	
+	void updateCCOAByAllBranch(CurrencyChartOfAccount ccoa);
 }
