@@ -165,9 +165,9 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = trialBalanceCriteriaDto.getCurrency().getCurrencyCode();
-			}
-			if (trialBalanceCriteriaDto.isHomeCurrencyConverted()) {
-				currency = currency + " By Home Currency Converted";
+				if (trialBalanceCriteriaDto.isHomeCurrencyConverted()) {
+					currency = currency + " By Home Amount";
+				}
 			}
 			String month = null;
 			int monthVal = trialBalanceCriteriaDto.getRequiredMonth();
@@ -236,9 +236,9 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = trialBalanceCriteriaDto.getCurrency().getCurrencyCode();
-			}
-			if (trialBalanceCriteriaDto.isHomeCurrencyConverted()) {
-				currency = currency + " By Home Currency Converted";
+				if (trialBalanceCriteriaDto.isHomeCurrencyConverted()) {
+					currency = currency + " By Home Amount";
+				}
 			}
 			String month = null;
 			int monthVal = trialBalanceCriteriaDto.getRequiredMonth();

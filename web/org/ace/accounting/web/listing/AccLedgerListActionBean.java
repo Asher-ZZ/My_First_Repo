@@ -57,7 +57,6 @@ import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
 
-
 @ManagedBean(name = "AccLedgerListActionBean")
 @ViewScoped
 public class AccLedgerListActionBean extends BaseBean {
@@ -173,33 +172,45 @@ public class AccLedgerListActionBean extends BaseBean {
 	private boolean generateReport(List<AccountLedgerDto> dtoList) {
 		try {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("accLedgerListingReport.jrxml");
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
+			String currencyString = "";
+			if (ledgerDto.getCurrency() == null) {
+				currencyString = "All Currencies";
+			} else {
+				currencyString = ledgerDto.getCurrency().getCurrencyCode();
+				if (ledgerDto.isHomeCurrencyConverted()) {
+					currencyString = currencyString + " By Home Amount";
+				}
+			}
 			parameters.put("reportTitle", "AcePlus Accounting System");
 			parameters.put("logoPath", image);
-			parameters.put("reportDate", new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
-			parameters.put("reportDate", new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+			// parameters.put("reportDate", new
+			// SimpleDateFormat("dd-MM-yyyy").format(new Date()));
+			parameters.put("reportDate", new SimpleDateFormat("dd-MM-yyyy").format(new Date()));
 			parameters.put("startDate", ledgerDto.getStartDate());
 			parameters.put("endDate", ledgerDto.getEndDate());
 			parameters.put("branches", (ledgerDto.isAllBranch() && ledgerDto.isAdmin()) ? "All Branches" : ledgerDto.getBranch().getName());
-			parameters.put("currency", (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ? "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+			// parameters.put("currency",
+			// (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ?
+			// "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+			parameters.put("currency", currencyString);
 			List<ChartOfAccount> coaList = new ArrayList<>();
 			selectedNodes = Stream.of(selectedNodes).filter(node -> !node.getData().equals("ChartOfAccount")).toArray(TreeNode[]::new);
 			for (TreeNode node : selectedNodes) {
 				coaList.add((ChartOfAccount) node.getData());
 			}
 			List<AccountLedgerGroupDto> groupList = new ArrayList<>();
-			
+
 			for (ChartOfAccount selectedCoa : coaList) {
 				AccountLedgerGroupDto genLedgerGroup = new AccountLedgerGroupDto();
-					genLedgerGroup.setCoa(selectedCoa);
-					List<AccountLedgerDto> accList = new ArrayList<>();
-					accList = dtoList.stream().filter(a -> a.getCoaId().equals(selectedCoa.getId())).collect(Collectors.toList());
-					genLedgerGroup.setAccountLedgerList(accList);
-					groupList.add(genLedgerGroup);
-				}
-				
-			
+				genLedgerGroup.setCoa(selectedCoa);
+				List<AccountLedgerDto> accList = new ArrayList<>();
+				accList = dtoList.stream().filter(a -> a.getCoaId().equals(selectedCoa.getId())).collect(Collectors.toList());
+				genLedgerGroup.setAccountLedgerList(accList);
+				groupList.add(genLedgerGroup);
+			}
+
 			groupList = groupList.stream().distinct().collect(Collectors.toList());
 			parameters.put("ledgerList", new JRBeanCollectionDataSource(groupList));
 
@@ -236,29 +247,42 @@ public class AccLedgerListActionBean extends BaseBean {
 					return null;
 				} else {
 					InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("accLedgerListingExcelReport.jrxml");
-					String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+					String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 					Map<String, Object> parameters = new HashMap<String, Object>();
+					String currencyString = "";
+					if (ledgerDto.getCurrency() == null) {
+						currencyString = "All Currencies";
+					} else {
+						currencyString = ledgerDto.getCurrency().getCurrencyCode();
+						if (ledgerDto.isHomeCurrencyConverted()) {
+							currencyString = currencyString + " By Home Amount";
+						}
+					}
 					parameters.put("reportTitle", "AcePlus Accounting System");
 					parameters.put("logoPath", image);
-					parameters.put("reportDate", new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
-					parameters.put("reportDate", new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+					// parameters.put("reportDate", new
+					// SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+					parameters.put("reportDate", new SimpleDateFormat("dd-MM-yyyy").format(new Date()));
 					parameters.put("startDate", ledgerDto.getStartDate());
 					parameters.put("endDate", ledgerDto.getEndDate());
 					parameters.put("branches", (ledgerDto.isAllBranch() && ledgerDto.isAdmin()) ? "All Branches" : ledgerDto.getBranch().getName());
-					parameters.put("currency", (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ? "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+					// parameters.put("currency",
+					// (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY))
+					// ? "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+					parameters.put("currency", currencyString);
 					for (TreeNode node : selectedNodes) {
 						coaList.add((ChartOfAccount) node.getData());
 					}
 					List<AccountLedgerGroupDto> groupList = new ArrayList<>();
 					for (ChartOfAccount selectedCoa : coaList) {
 						AccountLedgerGroupDto genLedgerGroup = new AccountLedgerGroupDto();
-							genLedgerGroup.setCoa(selectedCoa);
-							List<AccountLedgerDto> accList = new ArrayList<>();
-							accList = dtoList.stream().filter(a -> a.getCoaId().equals(selectedCoa.getId())).collect(Collectors.toList());
-							genLedgerGroup.setAccountLedgerList(accList);
-							groupList.add(genLedgerGroup);
-						}
-						
+						genLedgerGroup.setCoa(selectedCoa);
+						List<AccountLedgerDto> accList = new ArrayList<>();
+						accList = dtoList.stream().filter(a -> a.getCoaId().equals(selectedCoa.getId())).collect(Collectors.toList());
+						genLedgerGroup.setAccountLedgerList(accList);
+						groupList.add(genLedgerGroup);
+					}
+
 					groupList = groupList.stream().distinct().collect(Collectors.toList());
 					parameters.put("ledgerList", new JRBeanCollectionDataSource(groupList));
 
@@ -278,7 +302,7 @@ public class AccLedgerListActionBean extends BaseBean {
 					exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
 					exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(destFile));
 					SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
-					
+
 					// configuration.setOnePagePerSheet(false);
 					configuration.setDetectCellType(true);
 					configuration.setIgnoreCellBorder(false);

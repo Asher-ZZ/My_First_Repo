@@ -28,7 +28,7 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void moveTlfToHistory(Date postingDate) throws DAOException {
 		try {
-			postingDate	= DateUtils.resetEndDate(postingDate);
+			postingDate = DateUtils.resetEndDate(postingDate);
 			insertTLFHISTByPostingDate(postingDate);
 			deleteTLFByPostingDate(postingDate);
 		} catch (PersistenceException pe) {
@@ -107,7 +107,7 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateCcoaBal() throws DAOException {
 		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= c.monthlyRate.m12 , c.msrcRate.msrc1=c.msrcRate.msrc12, "
-				+ " c.cBal= c.monthlyRate.m12, c.oBal = c.monthlyRate.m12, c.hOBal = c.monthlyRate.m12");
+				+ " c.cBal= c.monthlyRate.m12, c.oBal = c.monthlyRate.m12, c.hOBal = c.msrcRate.msrc12");
 		try {
 			Query q = em.createQuery(sf.toString());
 			q.executeUpdate();

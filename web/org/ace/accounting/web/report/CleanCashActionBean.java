@@ -261,9 +261,9 @@ public class CleanCashActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = criteria.getCurrency().getCurrencyCode();
-			}
-			if (criteria.isByHome()) {
-				currency = currency + " By Home Amount";
+				if (criteria.isByHome()) {
+					currency = currency + " By Home Amount";
+				}
 			}
 			date = criteria.getDate();
 			parameters.put("logoPath", image);
@@ -361,9 +361,9 @@ public class CleanCashActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = criteria.getCurrency().getCurrencyCode();
-			}
-			if (criteria.isByHome()) {
-				currency = currency + " By Home Amount";
+				if (criteria.isByHome()) {
+					currency = currency + " By Home Amount";
+				}
 			}
 			date = criteria.getDate();
 			parameters.put("logoPath", image);

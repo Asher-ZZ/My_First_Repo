@@ -92,10 +92,10 @@ public class VoucherPrintingActionBean extends BaseBean {
 		chkVoucherNo = false;
 		ftdto = new VPFTdto();
 		ftdto.setStartDate(startDate);
-
 		tidto = new VPFTdto();
 		tidto.setEndDate(endDate);
-
+		startDate = new Date();
+		endDate = new Date();
 		User user = userProcessService.getLoginUser();
 		if (user != null) {
 			if (user.isAdmin()) {

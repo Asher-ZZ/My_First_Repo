@@ -212,7 +212,7 @@
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="25" rowSpan="1">
-							<textField>
+							<textField textAdjust="StretchHeight">
 								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="310" height="25" isPrintWhenDetailOverflows="true" uuid="593ff24f-9cea-4173-98ec-64e3ec9bc050"/>
 								<textElement verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="10"/>

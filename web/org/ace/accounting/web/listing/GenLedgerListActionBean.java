@@ -161,15 +161,27 @@ public class GenLedgerListActionBean extends BaseBean {
 	public boolean generateReport(List<GenLedgerDto> dtoList) throws IOException, JRException {
 		try {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("genLedgerListingReport.jrxml");
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
+			String currencyString = "";
+			if (ledgerDto.getCurrency() == null) {
+				currencyString = "All Currencies";
+			} else {
+				currencyString = ledgerDto.getCurrency().getCurrencyCode();
+				if (ledgerDto.isHomeCurrencyConverted()) {
+					currencyString = currencyString + " By Home Amount";
+				}
+			}
 			parameters.put("reportTitle", "AcePlus Accounting System");
 			parameters.put("logoPath", image);
 			parameters.put("reportDate", new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
 			parameters.put("startDate", ledgerDto.getStartDate());
 			parameters.put("endDate", ledgerDto.getEndDate());
 			parameters.put("branches", (ledgerDto.isAllBranch() && ledgerDto.isAdmin()) ? "All Branches" : ledgerDto.getBranch().getName());
-			parameters.put("currency", (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ? "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+			// parameters.put("currency",
+			// (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ?
+			// "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+			parameters.put("currency", currencyString);
 			parameters.put("ledgerList", new JRBeanCollectionDataSource(dtoList));
 
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);

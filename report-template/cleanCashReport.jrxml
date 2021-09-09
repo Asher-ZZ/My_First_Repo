@@ -211,7 +211,7 @@
 							</staticText>
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="15" rowSpan="1">
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="43" height="15" isPrintWhenDetailOverflows="true" uuid="57aa6d6c-1ce2-42df-bea4-9b4a8d2c994a"/>
 								<box>
 									<pen lineWidth="0.0"/>
@@ -350,7 +350,7 @@
 							</staticText>
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="15" rowSpan="1">
-							<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+							<textField  isBlankWhenNull="true">
 								<reportElement x="0" y="0" width="189" height="15" isPrintWhenDetailOverflows="true" uuid="eb2c98d6-c3ec-4915-96ba-2cc43030cbc5"/>
 								<textElement verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="9"/>

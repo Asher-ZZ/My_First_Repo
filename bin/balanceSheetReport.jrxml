@@ -83,7 +83,7 @@
 			<variableExpression><![CDATA[$F{m12}]]></variableExpression>
 		</variable>
 		<variable name="rowTotal" class="java.math.BigDecimal" resetType="Column" calculation="Sum">
-			<variableExpression><![CDATA[$F{m1}.doubleValue()+$F{m2}.doubleValue()+ $F{m3}.doubleValue()+$F{m4}.doubleValue()+$F{m5}.doubleValue()+$F{m6}.doubleValue()+$F{m7}.doubleValue()+$F{m8}.doubleValue()+$F{m9}.doubleValue()+$F{m10}.doubleValue()+$F{m11}.doubleValue()+$F{m12}.doubleValue() ]]></variableExpression>
+			<variableExpression><![CDATA[$F{m1}.doubleValue()+$F{m2}.doubleValue()+ $F{m3}.doubleValue()+$F{m4}.doubleValue()+$F{m5}.doubleValue()+$F{m6}.doubleValue()+$F{m7}.doubleValue()+$F{m8}.doubleValue()+$F{m9}.doubleValue()+$F{m10}.doubleValue()+$F{m11}.doubleValue()+$F{m12}.doubleValue()]]></variableExpression>
 			<initialValueExpression><![CDATA[0]]></initialValueExpression>
 		</variable>
 		<group name="groupParent">
@@ -278,7 +278,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[OCT-2019]]></text>
+								<text><![CDATA[OCT-2020]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -305,7 +305,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[NOV-2019]]></text>
+								<text><![CDATA[NOV-2020]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -332,7 +332,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[DEC-2019]]></text>
+								<text><![CDATA[DEC-2020]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -359,7 +359,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[JAN-2020]]></text>
+								<text><![CDATA[JAN-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -386,7 +386,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[FEB-2020]]></text>
+								<text><![CDATA[FEB-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -413,7 +413,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[MAR-2020]]></text>
+								<text><![CDATA[MAR-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -440,7 +440,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[APR-2020]]></text>
+								<text><![CDATA[APR-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -467,7 +467,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[MAY-2020]]></text>
+								<text><![CDATA[MAY-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -494,7 +494,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[JUN-2020]]></text>
+								<text><![CDATA[JUN-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -521,7 +521,7 @@
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[JUL-2020	]]></text>
+								<text><![CDATA[JUL-2021	]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -546,9 +546,9 @@
 							<staticText>
 								<reportElement style="table_TH" positionType="FixRelativeToBottom" x="0" y="0" width="56" height="30" uuid="3e04a946-09c8-40f1-a0dc-64721135f992"/>
 								<textElement textAlignment="Center" verticalAlignment="Middle">
-									<font isBold="true"/>
+									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[AUG-2020]]></text>
+								<text><![CDATA[AUG-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -573,9 +573,9 @@
 							<staticText>
 								<reportElement style="table_TH" positionType="FixRelativeToBottom" x="0" y="0" width="56" height="30" uuid="c2984b32-b91f-4fb3-963b-16f78e14b389"/>
 								<textElement textAlignment="Center" verticalAlignment="Middle">
-									<font isBold="true"/>
+									<font size="8" isBold="true"/>
 								</textElement>
-								<text><![CDATA[SEPT-2020]]></text>
+								<text><![CDATA[SEPT-2021]]></text>
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="45" rowSpan="1">
@@ -599,7 +599,7 @@
 									<printWhenExpression><![CDATA[$P{isDateRange}]]></printWhenExpression>
 								</reportElement>
 								<textElement textAlignment="Center" verticalAlignment="Middle">
-									<font isBold="true"/>
+									<font size="8" isBold="true"/>
 								</textElement>
 								<text><![CDATA[Total]]></text>
 							</staticText>
@@ -613,7 +613,7 @@
 								<textElement textAlignment="Right" verticalAlignment="Middle">
 									<paragraph rightIndent="3"/>
 								</textElement>
-								<textFieldExpression><![CDATA[$F{m1} == null ? "":$F{m1}.doubleValue()+$F{m2}.doubleValue()+ $F{m3}.doubleValue()+$F{m4}.doubleValue()+$F{m5}.doubleValue()+$F{m6}.doubleValue()+$F{m7}.doubleValue()+$F{m8}.doubleValue()+$F{m9}.doubleValue()+$F{m10}.doubleValue()+$F{m11}.doubleValue()+$F{m12}.doubleValue() ]]></textFieldExpression>
+								<textFieldExpression><![CDATA[$F{m1} == null ? "":$F{m1}.doubleValue()+$F{m2}.doubleValue()+ $F{m3}.doubleValue()+$F{m4}.doubleValue()+$F{m5}.doubleValue()+$F{m6}.doubleValue()+$F{m7}.doubleValue()+$F{m8}.doubleValue()+$F{m9}.doubleValue()+$F{m10}.doubleValue()+$F{m11}.doubleValue()+$F{m12}.doubleValue()]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>

@@ -165,12 +165,17 @@ public class DayBookActionBean extends BaseBean {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("dayBookReport.jrxml");
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
-
+			String currencyCode = dayBookDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY) ? "All Currencies" : dayBookDto.getCurrency().getCurrencyCode();
+			if (dayBookDto.isHomeCurrencyConverted()) {
+				currencyCode = currencyCode + " By Home Amount";
+			}
 			parameters.put("logoPath", image);
 			parameters.put("startDate", dayBookDto.getRequiredDate());
 			parameters.put("branches", dayBookDto.isAllBranch() ? "All Branches" : dayBookDto.getBranch().getName());
-			parameters.put("currency", (dayBookDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ? "MMK" : dayBookDto.getCurrency().getCurrencyCode());
-
+			// parameters.put("currency",
+			// (dayBookDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY))
+			// ? "All Currencies" : dayBookDto.getCurrency().getCurrencyCode());
+			parameters.put("currency", currencyCode);
 			parameters.put("dayBookList", new JRBeanCollectionDataSource(dtoList));
 			parameters.put("homeCurrency", dayBookDto.isHomeCurrency());
 			parameters.put("homeCurrencyConverted", dayBookDto.isHomeCurrencyConverted());
@@ -213,12 +218,17 @@ public class DayBookActionBean extends BaseBean {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("dayBookReport.jrxml");
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
-
+			String currencyCode = dayBookDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY) ? "All Currencies" : dayBookDto.getCurrency().getCurrencyCode();
+			if (dayBookDto.isHomeCurrencyConverted()) {
+				currencyCode = currencyCode + " By Home Amount";
+			}
 			parameters.put("logoPath", image);
 			parameters.put("startDate", dayBookDto.getRequiredDate());
 			parameters.put("branches", dayBookDto.isAllBranch() ? "All Branches" : dayBookDto.getBranch().getName());
-			parameters.put("currency", (dayBookDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ? "MMK" : dayBookDto.getCurrency().getCurrencyCode());
-
+			// parameters.put("currency",
+			// (dayBookDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY))
+			// ? "MMK" : dayBookDto.getCurrency().getCurrencyCode());
+			parameters.put("currency", currencyCode);
 			parameters.put("dayBookList", new JRBeanCollectionDataSource(dtoList));
 			parameters.put("homeCurrency", dayBookDto.isHomeCurrency());
 

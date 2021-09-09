@@ -70,6 +70,7 @@ public class JournalVoucherActionBean extends BaseBean {
 	private boolean admin;
 	private Date todayDate;
 	private Date minDate;
+	private String confirmEdit;
 
 	private BigDecimal totalDebitAmount = BigDecimal.ZERO;
 	private BigDecimal totalDebitHomeAmount = BigDecimal.ZERO;
@@ -83,6 +84,7 @@ public class JournalVoucherActionBean extends BaseBean {
 	public void init() {
 		rebindData();
 		createNewDto();
+		setConfirmEdit("New");
 		minDate = BusinessUtil.getBackDate();
 	}
 
@@ -99,6 +101,7 @@ public class JournalVoucherActionBean extends BaseBean {
 		createNew = false;
 		dtoIndex = dtoList.indexOf(dto);
 		this.dto = dto;
+		setConfirmEdit("Edit");
 	}
 
 	public void createNewDto() {
@@ -108,6 +111,11 @@ public class JournalVoucherActionBean extends BaseBean {
 			dto.setCur(cur);
 			dto.setExchangeRate(BigDecimal.valueOf(exchangeRate));
 			dto.setSettlementDate(dtoList.get(0).getSettlementDate());
+			if (confirmEdit.equals("New") && dtoList.size() == 0) {
+				dto.setNarration(null);
+			} else {
+				dto.setNarration(dtoList.get(0).getNarration());
+			}
 		} else {
 			dto.setCur(currencyService.findHomeCurrency());
 			cur = dto.getCur();
@@ -193,6 +201,7 @@ public class JournalVoucherActionBean extends BaseBean {
 			dtoList.set(dtoIndex, dto);
 			calculatTotalAmount();
 			calculateDifferentAmount();
+			setConfirmEdit("New");
 			createNewDto();
 		} catch (SystemException ex) {
 			handleSysException(ex);
@@ -300,6 +309,13 @@ public class JournalVoucherActionBean extends BaseBean {
 		return dtoList.size() != 0 ? true : false;
 	}
 
+	public boolean isNarrationDisabled() {
+		if (confirmEdit.equals("Edit")) {
+			return false;
+		}
+		return dtoList.size() != 0 ? true : false;
+	}
+
 	public boolean isAdmin() {
 		return admin;
 	}
@@ -358,6 +374,14 @@ public class JournalVoucherActionBean extends BaseBean {
 
 	public void setDifferentHomeAmount(BigDecimal differentHomeAmount) {
 		this.differentHomeAmount = differentHomeAmount;
+	}
+
+	public String getConfirmEdit() {
+		return confirmEdit;
+	}
+
+	public void setConfirmEdit(String confirmEdit) {
+		this.confirmEdit = confirmEdit;
 	}
 
 }

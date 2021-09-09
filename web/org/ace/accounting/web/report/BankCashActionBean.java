@@ -150,7 +150,7 @@ public class BankCashActionBean extends BaseBean {
 	private void generateReport(List<BankCashDto> bankCashDtoList) throws Exception {
 		try {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("bankCashScroll.jrxml");
-//			Map parameters = new HashMap();
+			// Map parameters = new HashMap();
 			Map<String, Object> parameters = new HashMap<String, Object>();
 			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 
@@ -166,9 +166,9 @@ public class BankCashActionBean extends BaseBean {
 				currencyString = "All Currencies";
 			} else {
 				currencyString = currency.getCurrencyCode();
-			}
-			if (isCurConverted || currencyReportType.equals(CurrencyType.HOMECURRENCY)) {
-				currencyString = currencyString + " By Home Amount";
+				if (isCurConverted || currencyReportType.equals(CurrencyType.HOMECURRENCY)) {
+					currencyString = currencyString + " By Home Amount";
+				}
 			}
 
 			BigDecimal debitTotal = BigDecimal.ZERO;
@@ -258,7 +258,7 @@ public class BankCashActionBean extends BaseBean {
 			List<JasperPrint> prints = new ArrayList<JasperPrint>();
 
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("bankCashScroll.jrxml");
-//			Map parameters = new HashMap();
+			// Map parameters = new HashMap();
 			Map<String, Object> parameters = new HashMap<String, Object>();
 
 			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
@@ -275,9 +275,9 @@ public class BankCashActionBean extends BaseBean {
 				currencyString = "All Currencies";
 			} else {
 				currencyString = currency.getCurrencyCode();
-			}
-			if (isCurConverted || currencyReportType.equals(CurrencyType.HOMECURRENCY)) {
-				currencyString = currencyString + " By Home Amount";
+				if (isCurConverted || currencyReportType.equals(CurrencyType.HOMECURRENCY)) {
+					currencyString = currencyString + " By Home Amount";
+				}
 			}
 
 			BigDecimal debitTotal = BigDecimal.ZERO;

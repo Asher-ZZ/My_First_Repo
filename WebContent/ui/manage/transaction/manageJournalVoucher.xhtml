@@ -80,7 +80,7 @@
 						<h:outputText value="" />
 						<p:message display="text" for="narration" />
 						<h:outputText value="#{label['MANAGE_VNARR_LABEL']}" styleClass="input-label mandatory" />
-						<p:inputTextarea value="#{JournalVoucherActionBean.dto.narration}" required="true" id="narration" />
+							<p:inputTextarea value="#{JournalVoucherActionBean.dto.narration}" required="true" id="narration" disabled="#{JournalVoucherActionBean.narrationDisabled}" />
 					</p:panelGrid>
 				</p:panelGrid>
 			</p:panel>

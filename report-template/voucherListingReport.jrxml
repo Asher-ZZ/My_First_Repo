@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="voucherListingReport" printOrder="Horizontal" pageWidth="595" pageHeight="842" whenNoDataType="BlankPage" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="LANGUAGE_en" uuid="316d0598-afc2-4a38-aa31-499d1382c636">
-	<property name="ireport.zoom" value="1.610510000000001"/>
+	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<property name="net.sf.jasperreports.export.xls.exclude.origin.keep.first.band.3" value="pageHeader"/>
@@ -93,7 +92,7 @@
 		<groupExpression><![CDATA[$F{curCode}]]></groupExpression>
 		<groupFooter>
 			<band height="20">
-				<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<textField isBlankWhenNull="true">
 					<reportElement key="" style="Table_TD" positionType="Float" x="0" y="0" width="450" height="20" uuid="f9df4bce-ad64-46b3-8373-dffedc49a46b">
 						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
@@ -105,7 +104,7 @@
 					</textElement>
 					<textFieldExpression><![CDATA["Total : "+$F{curCode}]]></textFieldExpression>
 				</textField>
-				<textField textAdjust="StretchHeight" pattern="#,##0.00" isBlankWhenNull="true">
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
 					<reportElement style="Table_TD" positionType="Float" x="450" y="0" width="52" height="20" uuid="7ec93747-a922-44bd-8852-c1ce4dabcbf0">
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
@@ -116,7 +115,7 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{DebitSubTotalByCur}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
 				</textField>
-				<textField textAdjust="StretchHeight" pattern="#,##0.00" isBlankWhenNull="true">
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
 					<reportElement style="Table_TD" positionType="Float" x="502" y="0" width="52" height="20" uuid="652145d8-9fbf-4338-bb46-2778dfd76eff"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Zawgyi-One" size="6" isBold="true"/>
@@ -132,7 +131,7 @@
 		<groupFooter>
 			<band height="20">
 				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
-				<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<textField isBlankWhenNull="true">
 					<reportElement style="Table_TD" positionType="Float" x="0" y="0" width="450" height="20" uuid="ffb52554-e265-457f-857c-0ee052d31152">
 						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
@@ -146,7 +145,7 @@
 					</textElement>
 					<textFieldExpression><![CDATA["Total : "+new SimpleDateFormat("dd/MM/yyyy").format($F{settlementDate})]]></textFieldExpression>
 				</textField>
-				<textField textAdjust="StretchHeight" pattern="#,##0.00" isBlankWhenNull="true">
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
 					<reportElement style="Table_TD" positionType="Float" x="450" y="0" width="52" height="20" uuid="bccb8299-d49e-41e9-8fc1-a21d801e62ec">
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
@@ -157,7 +156,7 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{DebitSubTotalByDate}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
 				</textField>
-				<textField textAdjust="StretchHeight" pattern="#,##0.00" isBlankWhenNull="true">
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
 					<reportElement style="Table_TD" positionType="Float" x="502" y="0" width="52" height="20" uuid="54482cae-1187-4073-9170-9502de9267d4"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Zawgyi-One" size="6" isBold="true"/>
@@ -171,14 +170,14 @@
 	<title>
 		<band height="50">
 			<textField>
-				<reportElement x="110" y="13" width="300" height="25" uuid="83dfd6b9-2f4d-463c-a192-541d59900a21"/>
+				<reportElement x="149" y="13" width="292" height="25" uuid="83dfd6b9-2f4d-463c-a192-541d59900a21"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="12" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$R{CLIENT_COMPANY_LABEL}]]></textFieldExpression>
 			</textField>
 			<image>
-				<reportElement x="110" y="0" width="50" height="50" uuid="c446a126-fbbb-4b09-8bef-4179a10696ce"/>
+				<reportElement x="0" y="0" width="121" height="50" uuid="c446a126-fbbb-4b09-8bef-4179a10696ce"/>
 				<imageExpression><![CDATA[$P{LOGO}]]></imageExpression>
 			</image>
 		</band>
@@ -187,35 +186,42 @@
 		<band height="94" splitType="Stretch">
 			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
 			<textField>
-				<reportElement x="0" y="37" width="554" height="30" uuid="a042eac1-654a-41fe-9e86-4e8a0b5ae3aa">
+				<reportElement x="78" y="0" width="469" height="44" uuid="a042eac1-654a-41fe-9e86-4e8a0b5ae3aa">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="12" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{ACCOUNT_TYPE}+" By Transaction Date From "+new SimpleDateFormat("dd/MM/yyyy").format($P{START_DATE})+" To "+new SimpleDateFormat("dd/MM/yyyy").format($P{END_DATE})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{ACCOUNT_TYPE}+" By Transaction Date From "+new SimpleDateFormat("dd-MM-yyyy").format($P{START_DATE})+" To "+new SimpleDateFormat("dd-MM-yyyy").format($P{END_DATE})]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="0" y="70" width="100" height="20" uuid="014a8286-77c9-4e45-9824-22a4a9b3ad18"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement x="0" y="74" width="160" height="20" uuid="fa0e7992-1062-4f58-9541-bd95b6311f2e"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{BRANCH}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Currency   :   "+$P{CURRENCY}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="230" y="70" width="100" height="20" uuid="f2f7ed85-e81c-456a-8be7-42493b091268"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement x="0" y="51" width="160" height="20" uuid="4533f565-5897-44f0-8202-d8b17ae8f8dd"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{CURRENCY}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Branch      :   "+$P{BRANCH}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="450" y="70" width="100" height="20" uuid="e47d3474-aac9-44a5-bf1a-7ead29180242"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement x="479" y="74" width="76" height="20" uuid="6d87eef7-4dc3-4ed4-81ee-5b0d763308cb"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{NEWDATE}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement x="450" y="74" width="29" height="20" uuid="23692799-d279-43c5-823c-0ce40a0c6eec"/>
+				<textElement textAlignment="Right">
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[Date]]></text>
+			</staticText>
 		</band>
 	</pageHeader>
 	<columnHeader>
@@ -318,7 +324,7 @@
 	</columnHeader>
 	<detail>
 		<band height="59">
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="0" y="0" width="20" height="59" isRemoveLineWhenBlank="true" uuid="fcdbc15f-e1e3-432e-8f27-37aadb7cb9c5">
 					<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
 				</reportElement>
@@ -328,14 +334,14 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="20" y="0" width="40" height="59" isRemoveLineWhenBlank="true" uuid="b2ef7add-3d1e-4218-a91b-437ed8a40391"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new SimpleDateFormat("dd/MM/yyyy").format($F{settlementDate})]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="60" y="0" width="100" height="59" isRemoveLineWhenBlank="true" uuid="07080a95-335d-4765-92b2-275e7d216dfe"/>
 				<box leftPadding="3"/>
 				<textElement verticalAlignment="Middle">
@@ -343,7 +349,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{voucherNo}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="160" y="0" width="55" height="59" isRemoveLineWhenBlank="true" uuid="912d60d1-d2d2-40fd-bfd5-528be0a22590"/>
 				<box leftPadding="0"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -351,7 +357,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{acCode}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="215" y="0" width="55" height="59" isRemoveLineWhenBlank="true" uuid="07648b63-f86d-4391-b84a-dd87f3689767"/>
 				<box leftPadding="3"/>
 				<textElement verticalAlignment="Middle">
@@ -359,7 +365,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{acName}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight">
+			<textField>
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="270" y="0" width="115" height="59" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" uuid="55bc1e10-92f7-4521-b62f-63accd6d9c79"/>
 				<box leftPadding="3"/>
 				<textElement textAlignment="Justified" verticalAlignment="Middle">
@@ -367,7 +373,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{narration}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="385" y="0" width="30" height="59" isRemoveLineWhenBlank="true" uuid="cf840b61-a44d-43b2-9562-330c5087a2ab">
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -377,7 +383,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{exchangeRate}.setScale(2, RoundingMode.CEILING)]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="415" y="0" width="35" height="59" isRemoveLineWhenBlank="true" uuid="a6bb072b-b2da-4525-b08c-528ab3ee60a9"/>
 				<box leftPadding="0"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -385,7 +391,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{curCode}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="450" y="0" width="52" height="59" isRemoveLineWhenBlank="true" uuid="8417ca37-7145-4b0e-937f-51bdb4722ee7"/>
 				<box rightPadding="3"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -393,7 +399,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{debit}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement key="" style="Table_TD" positionType="Float" mode="Opaque" x="502" y="0" width="52" height="59" isRemoveLineWhenBlank="true" uuid="55e06595-55e8-4000-bf00-4e08fd8d7f31"/>
 				<box rightPadding="3"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
