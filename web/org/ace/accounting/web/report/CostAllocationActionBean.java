@@ -47,14 +47,14 @@ import net.sf.jasperreports.engine.xml.JRXmlLoader;
 @ManagedBean(name = "CostAllocationActionBean")
 @ViewScoped
 public class CostAllocationActionBean extends BaseBean {
-	
-	
+
 	@ManagedProperty(value = "#{PropertiesManager}")
 	private PropertiesManager propertiesManager;
 
 	public void setPropertiesManager(PropertiesManager propertiesManager) {
 		this.propertiesManager = propertiesManager;
 	}
+
 	@ManagedProperty(value = "#{UserProcessService}")
 	private IUserProcessService userProcessService;
 
@@ -152,7 +152,8 @@ public class CostAllocationActionBean extends BaseBean {
 				if (previewReport(dtoList)) {
 					PrimeFaces.current().executeScript("PF('costAllocationDialog').show();");
 					/*
-					 * RequestContext context = RequestContext.getCurrentInstance();
+					 * RequestContext context =
+					 * RequestContext.getCurrentInstance();
 					 * context.execute("PF('costAllocationDialog').show();");
 					 */
 				}
@@ -174,12 +175,12 @@ public class CostAllocationActionBean extends BaseBean {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("costAllocationReport.jrxml");
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
 			Map parameters = new HashMap();
-			String reportDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+			String reportDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("logoPath", image);
 			parameters.put("reportDate", reportDate);
 			parameters.put("reportTime", DateUtils.formatDateToStringTime(new Date()));
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
-			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getCurrencyCode() + (isCurrencyConverted ? " By Home Currency Converted" : ""));
+			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getCurrencyCode() + (isCurrencyConverted ? " By Home Amount" : ""));
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
 			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, new JRBeanCollectionDataSource(dtoList));

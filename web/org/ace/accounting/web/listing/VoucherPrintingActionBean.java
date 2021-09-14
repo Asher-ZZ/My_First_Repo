@@ -187,8 +187,8 @@ public class VoucherPrintingActionBean extends BaseBean {
 		try {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherPrintingReport.jrxml");
 			Map parameters = new HashMap();
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
-			String runDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
+			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("runDate", runDate);
 			parameters.put("logoPath", image);
 			parameters.put("branch", userProcessService.getLoginUser().getBranch().getName());
@@ -248,8 +248,8 @@ public class VoucherPrintingActionBean extends BaseBean {
 			List<JasperPrint> prints = new ArrayList<JasperPrint>();
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherPrintingReport.jrxml");
 			Map parameters = new HashMap();
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
-			String runDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
+			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("runDate", runDate);
 			parameters.put("logoPath", image);
 			parameters.put("branch", userProcessService.getLoginUser().getBranch().getName());

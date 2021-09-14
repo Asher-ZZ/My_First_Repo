@@ -2167,9 +2167,9 @@ public class BalanceSheetReportActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = criteria.getCurrency().getCurrencyCode();
-			}
-			if (criteria.isHomeConverted() && criteria.getCurrency() != null) {
-				currency = currency + " By Home Currency Converted";
+				if (criteria.isHomeConverted() && criteria.getCurrency() != null) {
+					currency = currency + " By Home Amount";
+				}
 			}
 
 			if (criteria.getReportType().equalsIgnoreCase("B")) {
@@ -2260,9 +2260,9 @@ public class BalanceSheetReportActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = criteria.getCurrency().getCurrencyCode();
-			}
-			if (criteria.isHomeConverted()) {
-				currency = currency + " By Home Currency Converted";
+				if (criteria.isHomeConverted()) {
+					currency = currency + " By Home Amount";
+				}
 			}
 			parameters.put("currency", currency);
 

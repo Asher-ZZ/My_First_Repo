@@ -279,7 +279,7 @@
 									<font size="6" isBold="false" isPdfEmbedded="true"/>
 									<paragraph rightIndent="3"/>
 								</textElement>
-								<textFieldExpression><![CDATA[$F{debit}]]></textFieldExpression>
+								<textFieldExpression><![CDATA[$F{debit}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -317,7 +317,7 @@
 									<font size="6" isBold="false" isPdfEmbedded="true"/>
 									<paragraph rightIndent="3"/>
 								</textElement>
-								<textFieldExpression><![CDATA[$F{credit}]]></textFieldExpression>
+								<textFieldExpression><![CDATA[$F{credit}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -353,7 +353,7 @@
 									<font size="6" isBold="false" isPdfEmbedded="true"/>
 									<paragraph rightIndent="3"/>
 								</textElement>
-								<textFieldExpression><![CDATA[$F{dblBalance}]]></textFieldExpression>
+								<textFieldExpression><![CDATA[$F{dblBalance}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>

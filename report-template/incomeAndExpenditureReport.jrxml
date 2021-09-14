@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="incomeAndExpenditureReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" isFloatColumnFooter="true" resourceBundle="LANGUAGE_en" uuid="7c89f7b9-11d9-49cb-af93-beeb9a019ec3">
-	<property name="ireport.zoom" value="1.4641000000000008"/>
+	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<property name="net.sf.jasperreports.export.xls.exclude.origin.band.3" value="columnFooter"/>
@@ -188,7 +187,7 @@
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="20" rowSpan="1">
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="253" height="20" uuid="799a33c0-bc36-4fec-af35-38bb22a8af44"/>
 								<textElement verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="8"/>

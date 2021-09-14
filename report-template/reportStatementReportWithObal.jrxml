@@ -239,7 +239,7 @@
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="25" rowSpan="1">
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="110" height="25" isPrintWhenDetailOverflows="true" uuid="593ff24f-9cea-4173-98ec-64e3ec9bc050"/>
 								<textElement verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="10"/>
@@ -326,7 +326,7 @@
 							</staticText>
 						</jr:tableHeader>
 						<jr:detailCell style="table_TD" height="25">
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="110" height="25" isPrintWhenDetailOverflows="true" uuid="e7a76f2e-844b-4940-88e2-d47b825d638b"/>
 								<textElement verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="10"/>

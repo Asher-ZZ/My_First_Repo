@@ -257,9 +257,9 @@ public class IncomeAndExpenditureActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = criteria.getCurrency().getCurrencyCode();
-			}
-			if (criteria.isHomeConverted()) {
-				currency = currency + " By Home Currency Converted";
+				if (criteria.isHomeConverted()) {
+					currency = currency + " By Home Amount";
+				}
 			}
 			String month = null;
 			int monthVal = criteria.getMonth();
@@ -277,12 +277,11 @@ public class IncomeAndExpenditureActionBean extends BaseBean {
 				parameters.put("budsmth", BusinessUtil.getBudSmth());
 			}
 
-			
-			//TODO FIXME PSH
+			// TODO FIXME PSH
 			/**
 			 * Remove this line for 0 Case by PSH
 			 */
-			
+
 			if (!criteria.isQuarterly()) {
 				incomeAndExpenseList = incomeAndExpenseList.stream().filter(dto -> dto.getYearToDate().compareTo(BigDecimal.ZERO) != 0).collect(Collectors.toList());
 			}
@@ -345,9 +344,9 @@ public class IncomeAndExpenditureActionBean extends BaseBean {
 				currency = "All Currencies";
 			} else {
 				currency = criteria.getCurrency().getCurrencyCode();
-			}
-			if (criteria.isHomeConverted()) {
-				currency = currency + " By Home Currency Converted";
+				if (criteria.isHomeConverted()) {
+					currency = currency + " By Home Amount";
+				}
 			}
 			String month = null;
 			int monthVal = criteria.getMonth();
