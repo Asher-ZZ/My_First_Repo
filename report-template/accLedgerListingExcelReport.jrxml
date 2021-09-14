@@ -42,7 +42,7 @@
 		<groupExpression><![CDATA[$F{coa}]]></groupExpression>
 		<groupHeader>
 			<band height="38">
-				<textField textAdjust="StretchHeight">
+				<textField>
 					<reportElement x="4" y="14" width="100" height="20" isPrintWhenDetailOverflows="true" printWhenGroupChanges="groupCOA Group Header" uuid="0f5beaa8-1062-4850-a81e-3d44c1e25a8e">
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
 					</reportElement>
@@ -157,7 +157,7 @@
 							</staticText>
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="43" height="28" isPrintWhenDetailOverflows="true" uuid="57aa6d6c-1ce2-42df-bea4-9b4a8d2c994a"/>
 								<box>
 									<pen lineWidth="0.0"/>
@@ -192,7 +192,7 @@
 							</staticText>
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
-							<textField textAdjust="StretchHeight" pattern="dd-MM-yyyy">
+							<textField pattern="dd-MM-yyyy">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="73" height="28" isPrintWhenDetailOverflows="true" uuid="fb6bc955-0743-4716-aee8-c297a1d9d6b8"/>
 								<box>
 									<pen lineWidth="0.0"/>
@@ -229,7 +229,7 @@
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
 							<property name="com.jaspersoft.studio.unit.height" value="px"/>
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="163" height="28" isPrintWhenDetailOverflows="true" uuid="92f31f6f-0135-43ca-a845-df695b972102"/>
 								<box>
 									<pen lineWidth="0.0"/>
@@ -265,7 +265,7 @@
 							</staticText>
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
-							<textField textAdjust="StretchHeight" pattern="#,##0.00" isBlankWhenNull="true">
+							<textField  pattern="#,##0.00" isBlankWhenNull="true">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="94" height="28" isPrintWhenDetailOverflows="true" uuid="218f1aad-3696-46bd-b2a6-f10ff9d672b0">
 									<printWhenExpression><![CDATA[$F{debit}.equals(BigDecimal.ZERO) ? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
 								</reportElement>
@@ -303,7 +303,7 @@
 							</staticText>
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
-							<textField textAdjust="StretchHeight" pattern="#,##0.00" isBlankWhenNull="true">
+							<textField  pattern="#,##0.00" isBlankWhenNull="true">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="97" height="28" isPrintWhenDetailOverflows="true" uuid="dad77338-6ab0-4542-8c30-8c8b1b921bd2">
 									<printWhenExpression><![CDATA[$F{credit}.equals(BigDecimal.ZERO) ? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
 								</reportElement>
@@ -341,7 +341,7 @@
 							</staticText>
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
-							<textField textAdjust="StretchHeight" pattern="#,##0.00">
+							<textField  pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="84" height="28" isPrintWhenDetailOverflows="true" uuid="9405dace-800b-4161-941b-be6a9eddceb4"/>
 								<box>
 									<pen lineWidth="0.0"/>
@@ -358,9 +358,7 @@
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-					<jr:columnHeader>
-						<printWhenExpression><![CDATA[$F{srNo} == 1]]></printWhenExpression>
-					</jr:columnHeader>
+					
 				</jr:table>
 			</componentElement>
 		</band>
