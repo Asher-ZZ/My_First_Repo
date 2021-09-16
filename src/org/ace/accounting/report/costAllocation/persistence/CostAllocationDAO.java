@@ -134,12 +134,12 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 				queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
 				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
 				queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
-				queryString.append("(SELECT CUR FROM CUR where CUR='KYT') AS CURRENCY,");
+				queryString.append("(SELECT CUR FROM CUR where CUR='MMK'),");
 				queryString.append("(SELECT BRANCHCODE FROM BRANCH WHERE ID=BRANCHID)AS BRANCH,1 as RATE, TOTAL, " + strDept + " FROM ");
 				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
 				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
 				queryString.append("cc.GROUPID AS ALCODEHEADID,");
-				queryString.append("a.BUDGET , v.CURRENCYID ,v.BRANCHID  ");
+				queryString.append("a.BUDGET , v.BRANCHID  ");
 				// queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID ,
 				// ");
 				// queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0
@@ -148,7 +148,7 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 				// )/SUM(v." + localMonth + " )),4) END as Rate ");
 				queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
 				queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
-				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.BRANCHID,v.CURRENCYID )  ");
+				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.BRANCHID )  ");
 				queryString.append("P PIVOT  (SUM(BALANCE) FOR DCODE IN (" + dept + ")) AS PVT   where PVT.BUDGET=?1 ");
 			}
 
@@ -305,7 +305,7 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 			} else {
 				queryString.append("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID) AS ACCODE,BALANCE,");
 				queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
-				queryString.append("(SELECT CUR FROM CUR where  CUR='KYT')AS CURRENCY,");
+				queryString.append("(SELECT CUR FROM CUR where  CUR='MMK')AS CURRENCY,");
 				queryString.append(" RATE FROM ");
 				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
 				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
@@ -452,7 +452,7 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 				queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
 				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
 				queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
-				queryString.append("(SELECT CUR FROM CUR where cur = 'KYT') AS Cur,");
+				queryString.append("(SELECT CUR FROM CUR where cur = 'MMK') AS Cur,");
 				queryString.append("RATE, TOTAL, " + strDept + " FROM ");
 				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
 				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");

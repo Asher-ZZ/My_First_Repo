@@ -30,6 +30,7 @@ import org.ace.accounting.system.branch.service.interfaces.IBranchService;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
 import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
+import org.ace.java.component.SystemException;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
 import org.primefaces.PrimeFaces;
@@ -125,7 +126,7 @@ public class CostAllocationActionBean extends BaseBean {
 		yearList = DateUtils.getActiveYears();
 		dto = new CostAllocationReportDto();
 		isCurrencyConverted = false;
-		currency = currencyService.findHomeCurrency();
+		// currency = currencyService.findHomeCurrency();
 		currencyType = CurrencyType.HOMECURRENCY;
 
 		Calendar cal = Calendar.getInstance();
@@ -175,12 +176,12 @@ public class CostAllocationActionBean extends BaseBean {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("costAllocationReport.jrxml");
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
 			Map parameters = new HashMap();
-			String reportDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
+			String reportDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
 			parameters.put("logoPath", image);
 			parameters.put("reportDate", reportDate);
 			parameters.put("reportTime", DateUtils.formatDateToStringTime(new Date()));
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
-			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getCurrencyCode() + (isCurrencyConverted ? " By Home Amount" : ""));
+			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getCurrencyCode() + (isCurrencyConverted ? " By Home Currency Converted" : ""));
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
 			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, new JRBeanCollectionDataSource(dtoList));
@@ -203,9 +204,24 @@ public class CostAllocationActionBean extends BaseBean {
 	/**
 	 * To allocate amount.
 	 */
+	/*
+	 * public void allocationProcess() { if (isAllocateProcess == true) {
+	 * allocationService.allocateProcess(currencyType, branch, currency,
+	 * String.valueOf(allocateYear), String.valueOf(allocateMonth),
+	 * isCurrencyConverted); } }
+	 */
 	public void allocationProcess() {
 		if (isAllocateProcess == true) {
-			allocationService.allocateProcess(currencyType, branch, currency, String.valueOf(allocateYear), String.valueOf(allocateMonth), isCurrencyConverted);
+			try {
+				allocationService.allocateProcess(currencyType, branch, currency, String.valueOf(allocateYear), String.valueOf(allocateMonth), isCurrencyConverted);
+				// addInfoMessage(null, "Allocation process Successfully
+				// finished.");
+				addInfoMessage(null, MessageId.COST_ALLOCATION);
+
+			} catch (SystemException e) {
+				handleException(e);
+			}
+
 		}
 	}
 

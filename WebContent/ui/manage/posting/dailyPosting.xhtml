@@ -8,6 +8,9 @@
    <ui:param name="headerRendered" value="true" />
    <ui:define name="content">
    		<h:form id="dailyPostingForm">
+   		<p:panelGrid id="panelMessage" columns="1" columnClasses="ui-grid-col-12" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
+				<p:messages id="messages" showDetail="true" closable="true" globalOnly="true" />
+			</p:panelGrid>
  			<p:growl escape="false" globalOnly="true" life="5000" showDetail="true" />
 			<p:panel>
 				<p:panelGrid id="dailyPostingPanel" columns="2" columnClasses="ui-grid-col-2,ui-grid-col-3" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">

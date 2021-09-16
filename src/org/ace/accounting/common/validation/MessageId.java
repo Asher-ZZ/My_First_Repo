@@ -57,7 +57,7 @@ public class MessageId {
 	public static final String REPORT_ERROR = "REPORT_ERROR";
 
 	public static final String NO_RESULT = "NO_RESULT";
-	
+
 	/*
 	 * Report Format Entry
 	 */
@@ -137,7 +137,7 @@ public class MessageId {
 	public static final String POSTING_EXCEDDED_ERROR = "POSTING_EXCEDDED_ERROR";
 	public static final String POSTING_DONE_ERROR = "POSTING_DONE_ERROR";
 	public static final String POSTING_SUCCESS = "POSTING_SUCCESS";
-	public static final String VALID_POSTING="VALID_POSTING";
+	public static final String VALID_POSTING = "VALID_POSTING";
 
 	/**
 	 * Yearly Posting
@@ -164,4 +164,9 @@ public class MessageId {
 	public static final String CUR_REQUIRED = "CUR_REQUIRED";
 	public static final String MONTH_EXCEEDED = "MONTH_EXCEEDED";
 	public static final String NO_SUITABLE_ACCOUNT = "NO_SUITABLE_ACCOUNT";
+
+	/**
+	 * COST_ALLOCATION
+	 */
+	public static final String COST_ALLOCATION = "COST_ALLOCATION";
 }

@@ -86,15 +86,20 @@ public class IbsClosingService implements IibsClosingService {
 			TranType tranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType : DTranType;
 			TranType iTranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType : CTranType;
 
-			if (ccoa.getCurrency().getIsHomeCur()) {
-				homeAmount = ccoa.getMonthlyRate().getM12();
-			} else {
-				homeExchangeRate = rateList.stream().filter(rateInfo -> rateInfo.getCurrency().equals(ccoa.getCurrency()))
-						.filter(rateInfo -> rateInfo.getRateType().equals(RateType.TT)).findAny().get().getExchangeRate();
-				homeAmount = ccoa.getMonthlyRate().getM12().multiply(homeExchangeRate);
-			}
-
-			localAmount = ccoa.getMonthlyRate().getM12();
+			/*
+			 * if (ccoa.getCurrency().getIsHomeCur()) { homeAmount =
+			 * ccoa.getMonthlyRate().getM12(); } else { homeExchangeRate =
+			 * rateList.stream().filter(rateInfo ->
+			 * rateInfo.getCurrency().equals(ccoa.getCurrency()))
+			 * .filter(rateInfo ->
+			 * rateInfo.getRateType().equals(RateType.TT)).findAny().get().
+			 * getExchangeRate(); homeAmount =
+			 * ccoa.getMonthlyRate().getM12().multiply(homeExchangeRate); }
+			 * 
+			 * localAmount = ccoa.getMonthlyRate().getM12();
+			 */
+			localAmount = ccoa.getMsrcRate().getMsrc12();
+			homeAmount = ccoa.getMsrcRate().getMsrc12();
 			currency = ccoa.getCurrency();
 
 			TLF tlf = new TLF(ccoa, voucherNo, homeAmount, localAmount, narration, iTranType, currency, homeExchangeRate, branch, reverse, paid, referenceType, settlementDate);

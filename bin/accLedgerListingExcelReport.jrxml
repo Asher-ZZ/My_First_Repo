@@ -358,9 +358,7 @@
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-					<jr:columnHeader>
-						<printWhenExpression><![CDATA[$F{srNo} == 1]]></printWhenExpression>
-					</jr:columnHeader>
+					
 				</jr:table>
 			</componentElement>
 		</band>
