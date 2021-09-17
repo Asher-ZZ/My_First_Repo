@@ -1,9 +1,11 @@
 package org.ace.accounting.web.report;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.EnumSet;
@@ -15,6 +17,7 @@ import javax.annotation.PostConstruct;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ManagedProperty;
 import javax.faces.bean.ViewScoped;
+import javax.faces.context.ExternalContext;
 import javax.faces.context.FacesContext;
 
 import org.ace.accounting.common.CurrencyType;
@@ -34,6 +37,8 @@ import org.ace.java.component.SystemException;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
 import org.primefaces.PrimeFaces;
+import org.primefaces.model.DefaultStreamedContent;
+import org.primefaces.model.StreamedContent;
 
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperCompileManager;
@@ -43,7 +48,11 @@ import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import net.sf.jasperreports.engine.design.JasperDesign;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
 import net.sf.jasperreports.engine.xml.JRXmlLoader;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import net.sf.jasperreports.export.SimpleXlsReportConfiguration;
 
 @ManagedBean(name = "CostAllocationActionBean")
 @ViewScoped
@@ -164,6 +173,18 @@ public class CostAllocationActionBean extends BaseBean {
 		}
 	}
 
+	public StreamedContent getDownload() {
+		dtoList = allocationService.findCostAllocationReport(currencyType, branch, currency, String.valueOf(allocateYear), String.valueOf(allocateMonth), isCurrencyConverted);
+		if (dtoList.size() == 0) {
+			addErrorMessage(null, MessageId.NO_RESULT);
+		} else {
+			return getDownloadValue(dtoList);
+			// exportExcel(dtoList);
+		}
+		return null;
+
+	}
+
 	/**
 	 * To generate Cost Allocation Report.
 	 * 
@@ -192,6 +213,65 @@ public class CostAllocationActionBean extends BaseBean {
 			e.printStackTrace();
 			addErrorMessage(null, MessageId.REPORT_ERROR);
 			return false;
+		}
+
+	}
+
+	public StreamedContent getDownloadValue(List<CostAllocationReportDto> dtoList) {
+		try {
+			List<JasperPrint> prints = new ArrayList<JasperPrint>();
+			dtoList = allocationService.findCostAllocationReport(currencyType, branch, currency, String.valueOf(allocateYear), String.valueOf(allocateMonth), isCurrencyConverted);
+			if (dtoList.size() == 0) {
+				addErrorMessage(null, MessageId.NO_RESULT);
+				return null;
+			} else {
+				InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("costAllocationReport.jrxml");
+				String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+				Map<String, Object> parameters = new HashMap<String, Object>();
+				String reportDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+				parameters.put("logoPath", image);
+				parameters.put("reportDate", reportDate);
+				parameters.put("reportTime", DateUtils.formatDateToStringTime(new Date()));
+				parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
+				parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getCurrencyCode() + (isCurrencyConverted ? " By Home Currency Converted" : ""));
+				JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
+				JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
+
+				JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, new JRBeanCollectionDataSource(dtoList));
+				prints.add(jasperPrint);
+
+				FileUtils.forceMkdir(new File(dirPath));
+
+				File destFile = new File(dirPath + fileName.concat(".xls"));
+
+				JRXlsExporter exporter = new JRXlsExporter();
+
+				exporter.setExporterInput(SimpleExporterInput.getInstance(prints));
+				exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(destFile));
+				SimpleXlsReportConfiguration configuration = new SimpleXlsReportConfiguration();
+
+				configuration.setDetectCellType(true);
+				configuration.setIgnoreCellBorder(false);
+				configuration.setAutoFitPageHeight(true);
+				configuration.setCollapseRowSpan(true);
+				configuration.setFontSizeFixEnabled(true);
+				configuration.setColumnWidthRatio(1.5F);
+
+				exporter.setConfiguration(configuration);
+
+				exporter.exportReport();
+
+				StreamedContent download = new DefaultStreamedContent();
+				File file = new File(dirPath + fileName.concat(".xls"));
+				InputStream input = new FileInputStream(file);
+				ExternalContext externalContext = FacesContext.getCurrentInstance().getExternalContext();
+				download = new DefaultStreamedContent(input, externalContext.getMimeType(file.getName()), file.getName());
+				return download;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			addErrorMessage(null, MessageId.REPORT_ERROR);
+			return null;
 		}
 
 	}

@@ -55,7 +55,10 @@
 		   		<p:outputPanel id="btnPanel">
 			   		<p:commandButton id="previewBtn" value="#{label['COMMON_PREVIEW_BTN']}" style="width: 80px;" action="#{CostAllocationActionBean.preview}" 
 			   				update="costAllocationForm costAllocationReportForm" rendered="#{!CostAllocationActionBean.allocateProcess}"/>
-			   		<p:commandButton id="allocateBtn" value="#{label['COMMON_ALLOCATE_BTN']}" style="width: 80px;" update="costAllocationForm" oncomplete="PF('confirmationDialog').show()" rendered="#{CostAllocationActionBean.allocateProcess}"/> 
+			   		<p:commandButton id="allocateBtn" value="#{label['COMMON_ALLOCATE_BTN']}" style="width: 80px;" update="costAllocationForm" oncomplete="PF('confirmationDialog').show()" rendered="#{CostAllocationActionBean.allocateProcess}"/>
+			   		 <p:commandButton id="downloadLink" value="Download" ajax="false" style="width: 80px;">
+						<p:fileDownload value="#{CostAllocationActionBean.download}" />
+					</p:commandButton> 
 		            <p:commandButton id="cancelBtn" action="home" style="width: 80px;" value="#{label['COMMON_CANCEL_BTN']}" ajax="false" immediate="true"/>
             	</p:outputPanel>
             </p:panelGrid>
