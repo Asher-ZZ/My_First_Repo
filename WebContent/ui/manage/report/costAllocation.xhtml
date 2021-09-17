@@ -30,7 +30,7 @@
 	   		
 	   			<h:outputText id="branchLabel" value="#{label['MANAGE_COSTALLOCATION_BRANCH_LABEL']}" styleClass="input-label"/>
 	   			<p:selectOneMenu id="branch" value="#{CostAllocationActionBean.branch}" converter="omnifaces.SelectItemsIndexConverter" disabled="#{CostAllocationActionBean.branchDisabled}">
-	   				<f:selectItem itemLabel="All Branches"/>
+	   				<!-- <f:selectItem itemLabel="All Branches"/> -->
 	   				<f:selectItems value="#{CostAllocationActionBean.branchList}" var="branch" itemValue="#{branch}" itemLabel="#{branch.name}"/>
 	   			</p:selectOneMenu>
 	   			
