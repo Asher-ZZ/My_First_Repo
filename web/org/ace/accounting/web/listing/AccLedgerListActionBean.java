@@ -302,16 +302,20 @@ public class AccLedgerListActionBean extends BaseBean {
 					exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
 					exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(destFile));
 					SimpleXlsxReportConfiguration configuration = new SimpleXlsxReportConfiguration();
-
+					configuration.setPrintPageWidth(100);
+					configuration.setDetectCellType(true);
+					configuration.setColumnWidthRatio(1.5F);
+					// configuration.setRemoveEmptySpaceBetweenRows(true);
 					// configuration.setOnePagePerSheet(false);
-					configuration.setDetectCellType(true);
-					configuration.setIgnoreCellBorder(false);
-					configuration.setAutoFitPageHeight(true);
-					configuration.setCollapseRowSpan(false);
-					configuration.setFontSizeFixEnabled(true);
-					configuration.setColumnWidthRatio(2.5F);
-					configuration.setRemoveEmptySpaceBetweenRows(true);
-					configuration.setDetectCellType(true);
+					/*
+					 * configuration.setDetectCellType(true);
+					 * configuration.setIgnoreCellBorder(false);
+					 * configuration.setAutoFitPageHeight(true);
+					 * configuration.setCollapseRowSpan(false);
+					 * configuration.setFontSizeFixEnabled(true);
+					 * configuration.setColumnWidthRatio(2F);
+					 */
+					// configuration.setRemoveEmptySpaceBetweenRows(true);
 
 					exporter.setConfiguration(configuration);
 
