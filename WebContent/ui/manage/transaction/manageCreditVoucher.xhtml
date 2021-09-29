@@ -40,7 +40,7 @@
 					<h:outputText value="" />
 					<p:message display="text" for="exchangeRate" />
 					<h:outputText value="ExchangeRate" styleClass="input-label mandatory " />
-					<p:inputNumber id="exchangeRate" value="#{CreditVoucherActionBean.voucherDto.homeExchangeRate}" decimalPlaces="4" required="#{not empty param[isRequired.clientId]}"/>
+					<p:inputNumber id="exchangeRate" value="#{CreditVoucherActionBean.voucherDto.homeExchangeRate}" decimalPlaces="2" required="#{not empty param[isRequired.clientId]}"/>
 					<h:outputText value="#{label['MANAGE_CREDITVOUCHER_DESP_LABEL']}" styleClass="input-label"></h:outputText>
 					<p:inputTextarea id="description" readonly="true" value="#{CreditVoucherActionBean.voucherDto.ccoa.coa.acName}" />
 					<h:outputText value="" />
@@ -50,7 +50,7 @@
 					<h:outputText value="" />
 					<p:message display="text" for="creditAmount" />
 					<h:outputText value="#{label['MANAGE_CREDITVOUCHER_CREDITAMOUNT_LABEL']}" styleClass="input-label mandatory" />
-					<p:inputNumber id="creditAmount" value="#{CreditVoucherActionBean.voucherDto.amount}" decimalPlaces="4" required="#{not empty param[isRequired.clientId]}">
+					<p:inputNumber id="creditAmount" value="#{CreditVoucherActionBean.voucherDto.amount}" decimalPlaces="2" required="#{not empty param[isRequired.clientId]}">
 					</p:inputNumber>
 				</p:panelGrid>
 			</p:panel>

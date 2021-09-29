@@ -64,11 +64,8 @@
 						
 						<h:outputText value="" />
 						<p:message display="text" for="amount"/>
-						<h:outputText value="#{label['MANAGE_EDITVOUCHER_AMOUNT_LABEL']}" styleClass="input-label mandatory" />
-						<p:inputText id="amount" value="#{ManageEditVoucherActionBean.editVoucherDto.localAmount}" onkeypress="isDecimalKey(event,this)" />
-						
-						
-						
+						<h:outputText value="#{label['MANAGE_EDITVOUCHER_AMOUNT_LABEL']}" styleClass="input-label mandatory"/>
+						<p:inputText id="amount" value="#{ManageEditVoucherActionBean.editVoucherDto.localAmount}" decimalPlaces="2" onkeypress="isDecimalKey(event,this)" />
 					</p:panelGrid>
 					
 					<p:panelGrid columns="2" columnClasses="ui-grid-col-4,ui-grid-col-8" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">

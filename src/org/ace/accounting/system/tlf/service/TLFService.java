@@ -1,6 +1,7 @@
 package org.ace.accounting.system.tlf.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -207,8 +208,8 @@ public class TLFService extends BaseService implements ITLFService {
 			String voucherNo = getVoucherNoForVocherTypes(tranCode);
 			branch = userProcessService.getLoginUser().getBranch();
 			// .round(new MathContext(6))
-			voucherDto.setHomeAmount(voucherDto.getAmount().multiply(voucherDto.getHomeExchangeRate()));
-			voucherDto.setLocalAmount(voucherDto.getAmount());
+			voucherDto.setHomeAmount(voucherDto.getAmount().multiply(voucherDto.getHomeExchangeRate()).setScale(2, RoundingMode.HALF_UP));
+			voucherDto.setLocalAmount(voucherDto.getAmount().setScale(2, RoundingMode.HALF_UP));
 
 			// credit account
 			tranType = tranTypeDAO.findByTransCode(tranCode);
@@ -261,16 +262,38 @@ public class TLFService extends BaseService implements ITLFService {
 	}
 
 	public void prepareSaveVoucher(List<EditVoucherDto> voucherList, Currency currency, Date settlementDate) {
+		BigDecimal totalCreditHomeAmount = BigDecimal.ZERO;
+		BigDecimal totalCreditAmount = BigDecimal.ZERO;
+		BigDecimal totalDebitHomeAmount = BigDecimal.ZERO;
+		BigDecimal totalDebitAmount = BigDecimal.ZERO;
+		BigDecimal differentAmount = BigDecimal.ZERO;
+		BigDecimal differentHomeAmount = BigDecimal.ZERO;
+		BigDecimal homeAmount = BigDecimal.ZERO;
 		for (EditVoucherDto dto : voucherList) {
 			BigDecimal homeExchangeRate = BigDecimal.valueOf(getExchangeRate(currency, RateType.CS, settlementDate));
-			BigDecimal localAmount = dto.getLocalAmount();
-			BigDecimal homeAmount = localAmount.multiply(homeExchangeRate);
+			BigDecimal localAmount = dto.getLocalAmount().setScale(2, RoundingMode.HALF_UP);
+			homeAmount = (localAmount.multiply(homeExchangeRate).setScale(2, RoundingMode.HALF_UP));
+			if (differentAmount.equals(localAmount)) {
+				dto.setHomeAmount(differentHomeAmount);
+			} else {
+				dto.setHomeAmount(homeAmount);
+			}
 			dto.setRate(homeExchangeRate);
-			dto.setHomeAmount(homeAmount);
+
 			dto.setSettlementDate(settlementDate);
 			dto.setReverse(false);
 			dto.setPaid(true);
+			if (dto.getTranType().getTranCode().equals(TranCode.CSCREDIT) || dto.getTranType().getTranCode().equals(TranCode.TRCREDIT)) {
+				totalCreditHomeAmount = totalCreditHomeAmount.add(dto.getHomeAmount()).setScale(2, RoundingMode.HALF_UP);
+				totalCreditAmount = totalCreditAmount.add(dto.getLocalAmount()).setScale(2, RoundingMode.HALF_UP);
+			} else {
+				totalDebitHomeAmount = totalDebitHomeAmount.add(dto.getHomeAmount()).setScale(2, RoundingMode.HALF_UP);
+				totalDebitAmount = totalDebitAmount.add(dto.getLocalAmount()).setScale(2, RoundingMode.HALF_UP);
+			}
+			differentAmount = totalDebitAmount.subtract(totalCreditAmount).setScale(2, RoundingMode.HALF_UP);
+			differentHomeAmount = totalDebitHomeAmount.subtract(totalCreditHomeAmount).setScale(2, RoundingMode.HALF_UP);
 		}
+
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)

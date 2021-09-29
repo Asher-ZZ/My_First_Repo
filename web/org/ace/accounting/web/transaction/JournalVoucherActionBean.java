@@ -79,6 +79,7 @@ public class JournalVoucherActionBean extends BaseBean {
 
 	private BigDecimal differentAmount = BigDecimal.ZERO;
 	private BigDecimal differentHomeAmount = BigDecimal.ZERO;
+	private BigDecimal homeAmt = BigDecimal.ZERO;
 
 	@PostConstruct
 	public void init() {
@@ -158,7 +159,14 @@ public class JournalVoucherActionBean extends BaseBean {
 	public void addNewDto() {
 		try {
 			exchangeRate = dto.getExchangeRate().doubleValue();
-			dto.setHomeAmount(dto.getAmount().multiply(dto.getExchangeRate()));
+			homeAmt = dto.getAmount().multiply(dto.getExchangeRate()).setScale(2, RoundingMode.HALF_UP);
+			// if (homeAmt.compareTo(differentHomeAmount) <= 1) {
+			if (differentAmount.equals(dto.getAmount())) {
+				dto.setHomeAmount(differentHomeAmount);
+			} else {
+				dto.setHomeAmount(homeAmt);
+			}
+			// }
 			dtoList.add(dto);
 			calculatTotalAmount();
 			calculateDifferentAmount();
