@@ -42,13 +42,19 @@
 		<groupHeader>
 			<band height="38">
 				<textField>
-					<reportElement x="4" y="14" width="100" height="20" isPrintWhenDetailOverflows="true" printWhenGroupChanges="groupCOA Group Header" uuid="0f5beaa8-1062-4850-a81e-3d44c1e25a8e">
+					<reportElement x="4" y="14" width="162" height="20" isPrintWhenDetailOverflows="true" printWhenGroupChanges="groupCOA Group Header" uuid="0f5beaa8-1062-4850-a81e-3d44c1e25a8e">
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
 					</reportElement>
+					<textElement>
+						<font fontName="Zawgyi-One"/>
+					</textElement>
 					<textFieldExpression><![CDATA[$F{coa}.getAcName()]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="104" y="14" width="127" height="21" uuid="f7c414de-4c71-4e2a-a1dc-0c138bf5519c"/>
+					<reportElement x="166" y="14" width="127" height="21" uuid="f7c414de-4c71-4e2a-a1dc-0c138bf5519c"/>
+					<textElement>
+						<font fontName="Zawgyi-One"/>
+					</textElement>
 					<textFieldExpression><![CDATA[$F{coa}.getAcCode()]]></textFieldExpression>
 				</textField>
 			</band>
