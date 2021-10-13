@@ -42,20 +42,14 @@
 		<groupHeader>
 			<band height="38">
 				<textField>
-					<reportElement x="63" y="14" width="480" height="20" isPrintWhenDetailOverflows="true" printWhenGroupChanges="groupCOA Group Header" uuid="0f5beaa8-1062-4850-a81e-3d44c1e25a8e">
+					<reportElement x="4" y="14" width="54" height="21" isPrintWhenDetailOverflows="true" printWhenGroupChanges="groupCOA Group Header" uuid="0f5beaa8-1062-4850-a81e-3d44c1e25a8e">
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
 					</reportElement>
-					<textElement>
-						<font fontName="Zawgyi-One"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{coa}.getAcName()]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{coa}.getAcCode()]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="4" y="14" width="59" height="21" uuid="f7c414de-4c71-4e2a-a1dc-0c138bf5519c"/>
-					<textElement>
-						<font fontName="Zawgyi-One"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{coa}.getAcCode()]]></textFieldExpression>
+					<reportElement x="58" y="14" width="492" height="20" uuid="f7c414de-4c71-4e2a-a1dc-0c138bf5519c"/>
+					<textFieldExpression><![CDATA[$F{coa}.getAcName()]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupHeader>
@@ -67,39 +61,39 @@
 		<band height="113" splitType="Stretch">
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			<textField>
-				<reportElement x="122" y="5" width="350" height="20" uuid="e703593e-5fda-48cb-9e45-0217a4f504a9"/>
-				<textElement textAlignment="Center">
+				<reportElement x="191" y="7" width="311" height="20" uuid="e703593e-5fda-48cb-9e45-0217a4f504a9"/>
+				<textElement textAlignment="Justified">
 					<font size="12" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$R{CLIENT_COMPANY_LABEL}]]></textFieldExpression>
 			</textField>
 			<image>
-				<reportElement x="0" y="0" width="104" height="58" uuid="1df1a6d9-396a-47b2-a271-9b1c32cad76e"/>
+				<reportElement x="146" y="0" width="42" height="27" uuid="1df1a6d9-396a-47b2-a271-9b1c32cad76e"/>
 				<imageExpression><![CDATA[$P{logoPath}]]></imageExpression>
 			</image>
-			<textField pattern="dd-MM-yyyy">
-				<reportElement x="369" y="28" width="87" height="20" uuid="97717c8e-dcf1-409f-8a40-1bb50a4c91c8"/>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="384" y="38" width="100" height="20" uuid="97717c8e-dcf1-409f-8a40-1bb50a4c91c8"/>
 				<textElement textAlignment="Center">
 					<font size="12" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{endDate}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="353" y="28" width="17" height="20" uuid="96ad023e-056b-4665-8585-78466f447266"/>
+				<reportElement x="366" y="38" width="17" height="20" uuid="96ad023e-056b-4665-8585-78466f447266"/>
 				<textElement textAlignment="Center">
 					<font size="12" isBold="true"/>
 				</textElement>
 				<text><![CDATA[To]]></text>
 			</staticText>
-			<textField pattern="d-M-yyyy">
-				<reportElement x="292" y="28" width="62" height="20" uuid="0b0a95f2-6966-4830-9be8-8d7761407182"/>
+			<textField pattern="d/M/yyyy">
+				<reportElement x="286" y="38" width="80" height="20" uuid="0b0a95f2-6966-4830-9be8-8d7761407182"/>
 				<textElement textAlignment="Center">
 					<font size="12" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{startDate}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="152" y="28" width="140" height="20" uuid="3cc9a1a3-16b6-4777-8a14-24892fcf87dc"/>
+				<reportElement x="146" y="38" width="140" height="20" uuid="3cc9a1a3-16b6-4777-8a14-24892fcf87dc"/>
 				<textElement>
 					<font size="12" isBold="true"/>
 				</textElement>
@@ -120,14 +114,14 @@
 				<textFieldExpression><![CDATA[$P{reportDate}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="0" y="78" width="203" height="18" uuid="0d8415a7-bb69-4163-bd33-6de716b52606"/>
+				<reportElement x="0" y="77" width="203" height="18" uuid="640e08c5-dbd4-402e-acc5-d812b146c4c3"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[" Branch     : "+$P{branches}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="0" y="95" width="203" height="18" uuid="bcb25bcb-0855-45c9-b683-9314093ad64b"/>
+				<reportElement x="0" y="95" width="203" height="18" uuid="6baf20c5-045f-4fc8-b0a0-63f81fda385b"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
@@ -285,7 +279,7 @@
 									<font size="6" isBold="false" isPdfEmbedded="true"/>
 									<paragraph rightIndent="3"/>
 								</textElement>
-								<textFieldExpression><![CDATA[$F{debit}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
+								<textFieldExpression><![CDATA[$F{debit}]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -323,7 +317,7 @@
 									<font size="6" isBold="false" isPdfEmbedded="true"/>
 									<paragraph rightIndent="3"/>
 								</textElement>
-								<textFieldExpression><![CDATA[$F{credit}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
+								<textFieldExpression><![CDATA[$F{credit}]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -359,10 +353,13 @@
 									<font size="6" isBold="false" isPdfEmbedded="true"/>
 									<paragraph rightIndent="3"/>
 								</textElement>
-								<textFieldExpression><![CDATA[$F{dblBalance}.setScale(2,BigDecimal. ROUND_HALF_UP)]]></textFieldExpression>
+								<textFieldExpression><![CDATA[$F{dblBalance}]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
+                    <jr:columnHeader>
+						<printWhenExpression><![CDATA[$F{srNo} == 1]]></printWhenExpression>
+					</jr:columnHeader>
 				</jr:table>
 			</componentElement>
 		</band>
