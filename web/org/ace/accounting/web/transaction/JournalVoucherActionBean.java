@@ -160,13 +160,13 @@ public class JournalVoucherActionBean extends BaseBean {
 		try {
 			exchangeRate = dto.getExchangeRate().doubleValue();
 			homeAmt = dto.getAmount().multiply(dto.getExchangeRate()).setScale(2, RoundingMode.HALF_UP);
-			// if (homeAmt.compareTo(differentHomeAmount) <= 1) {
-			/*
-			 * if (differentAmount.equals(dto.getAmount().setScale(2,
-			 * RoundingMode.HALF_UP))) { dto.setHomeAmount(differentHomeAmount);
-			 * } else { dto.setHomeAmount(homeAmt); }
-			 */
-			// }
+
+			if (differentAmount.equals(dto.getAmount().setScale(2, RoundingMode.HALF_UP))) {
+				dto.setHomeAmount(differentHomeAmount);
+			} else {
+				dto.setHomeAmount(homeAmt);
+			}
+
 			dto.setHomeAmount(homeAmt);
 			dtoList.add(dto);
 			calculatTotalAmount();
