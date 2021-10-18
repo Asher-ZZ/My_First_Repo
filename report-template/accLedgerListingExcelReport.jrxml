@@ -228,7 +228,7 @@
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
 							<property name="com.jaspersoft.studio.unit.height" value="px"/>
-							<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+							<textField textAdjust="StretchHeight">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="163" height="28" isPrintWhenDetailOverflows="true" uuid="92f31f6f-0135-43ca-a845-df695b972102"/>
 								<box>
 									<pen lineWidth="0.0"/>
