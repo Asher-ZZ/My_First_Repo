@@ -102,7 +102,7 @@ public class CreditVoucherActionBean extends BaseBean {
 	}
 
 	public void changeRate() {
-		// voucherDto.setCcoa(null);
+		voucherDto.setCcoa(null);
 		if (voucherDto.getCurrency() != null) {
 			double exchangeRate = 0.0;
 			if (null != voucherDto.getSettlementDate()) {

@@ -302,21 +302,33 @@ public class TLFService extends BaseService implements ITLFService {
 			if (voucherType.equals(VoucherType.JOURNAL)) {
 				for (TLF tlf : oldList) {
 					tlfDao.updateReverseByID(tlf.getId(), reverse);
-					TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(), tlf.getHomeAmount(), tlf.getLocalAmount(), tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
-							tlf.getRate(), tlf.getBranch(), reverse, tlf.getSettlementDate(), tlf.getChequeNo());
-					if (tlf.getTranType().getTranCode().equals(TranCode.TRDEBIT)) {
-						reverseVoucher.setTranType(tranTypeDAO.findByTransCode(TranCode.TRCREDIT));
-					} else {
-						reverseVoucher.setTranType(tranTypeDAO.findByTransCode(TranCode.TRDEBIT));
-					}
-					dataRepService.insert(reverseVoucher);
+					/*
+					 * TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(),
+					 * tlf.getHomeAmount(), tlf.getLocalAmount(),
+					 * tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
+					 * tlf.getRate(), tlf.getBranch(), reverse,
+					 * tlf.getSettlementDate(), tlf.getChequeNo()); if
+					 * (tlf.getTranType().getTranCode().equals(TranCode.TRDEBIT)
+					 * ) {
+					 * reverseVoucher.setTranType(tranTypeDAO.findByTransCode(
+					 * TranCode.TRCREDIT)); } else {
+					 * reverseVoucher.setTranType(tranTypeDAO.findByTransCode(
+					 * TranCode.TRDEBIT)); }
+					 * dataRepService.insert(reverseVoucher);
+					 */
 				}
 			} else {
 				for (TLF tlf : oldList) {
 					tlfDao.updateReverseByID(tlf.getId(), reverse);
-					TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(), tlf.getHomeAmount(), tlf.getLocalAmount(), tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
-							tlf.getRate(), tlf.getBranch(), reverse, tlf.getSettlementDate(), tlf.getChequeNo());
-					dataRepService.insert(reverseVoucher);
+					/*
+					 * TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(),
+					 * tlf.getHomeAmount(), tlf.getLocalAmount(),
+					 * tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
+					 * tlf.getRate(), tlf.getBranch(), reverse,
+					 * tlf.getSettlementDate(), tlf.getChequeNo()); //
+					 * dataRepService.insert(reverseVoucher);
+					 * tlf.setReverse(reverse);
+					 */
 				}
 			}
 

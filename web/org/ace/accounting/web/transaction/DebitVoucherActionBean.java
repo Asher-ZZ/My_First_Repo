@@ -104,7 +104,7 @@ public class DebitVoucherActionBean extends BaseBean {
 	}
 
 	public void selectRate() {
-		// voucherDto.setCcoa(null);
+		voucherDto.setCcoa(null);
 		if (voucherDto.getCurrency() != null) {
 			double exchangeRate = 0.0;
 			if (null != voucherDto.getSettlementDate()) {
