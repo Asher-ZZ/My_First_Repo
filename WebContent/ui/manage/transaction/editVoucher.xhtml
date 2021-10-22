@@ -76,12 +76,12 @@
 						<p:panelGrid styleClass="ui-panelgrid-blank" id="accountCodePanel">
 							<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="accountCodePanel">
 								<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
-									<p:commandButton styleClass="green-button" icon="fa fa-search" actionListener="#{ManageEditVoucherActionBean.selectCCOAAccountCode()}" id="selectAccountCodeDialogLink" process="@this">
+									<p:commandButton styleClass="green-button" icon="fa fa-search" disabled="#{ManageEditVoucherActionBean.cashAccountDisable}" actionListener="#{ManageEditVoucherActionBean.selectCCOAAccountCode()}" id="selectAccountCodeDialogLink" process="@this">
 								       <p:ajax event="dialogReturn" listener="#{ManageEditVoucherActionBean.returnCCOAAccountCode}" update="accountCode accountDesp"/>
 								    </p:commandButton>
 								  	<p:inputText id="accountCode" value="#{ManageEditVoucherActionBean.editVoucherDto.ccoa.coa == null ? '' : ManageEditVoucherActionBean.editVoucherDto.ccoa.coa.acCode}"
 										readonly="true" disabled="#{ManageEditVoucherActionBean.cashAccountDisable}" />
-								    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{ManageEditVoucherActionBean.editVoucherDto.setCcoa(null)}" process="@this" update="accountCode accountDesp"/>
+								    <p:commandButton styleClass="red-button" icon="fa fa-times" disabled="#{ManageEditVoucherActionBean.cashAccountDisable}" action="#{ManageEditVoucherActionBean.editVoucherDto.setCcoa(null)}" process="@this" update="accountCode accountDesp"/>
 								</div>
 							</div>
 						</p:panelGrid>
