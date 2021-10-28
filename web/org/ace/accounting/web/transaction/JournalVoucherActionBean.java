@@ -205,24 +205,28 @@ public class JournalVoucherActionBean extends BaseBean {
 
 	public void updateDto() {
 		try {
-			calculatTotalAmount();
-			calculateDifferentAmount();
-			double d = 0.01;
-			BigDecimal diff = new BigDecimal(d);
+			// calculatTotalAmount();
 			exchangeRate = dto.getExchangeRate().doubleValue();
 			homeAmt = (dto.getAmount().multiply(dto.getExchangeRate())).setScale(2, RoundingMode.HALF_UP);
-			if (differentAmount != diff) {
-				dto.setHomeAmount(diff.add(homeAmt));
-			} else {
+			dto.setHomeAmount(homeAmt);
+			calculatTotalAmount();
+			calculateDifferentAmount();
+			if (totalCreditHomeAmount.equals(totalDebitHomeAmount)) {
 				dto.setHomeAmount(homeAmt);
+
+			} else {
+				if (differentAmount.equals(differentHomeAmount)) {
+					dto.setHomeAmount(homeAmt);
+				} else {
+					dto.setHomeAmount(homeAmt.add(differentHomeAmount));
+				}
 			}
-			// dto.setHomeAmount(dto.getAmount().multiply(dto.getExchangeRate()).setScale(2,
-			// RoundingMode.HALF_UP));
 
 			dtoList.set(dtoIndex, dto);
-			/*
-			 * calculatTotalAmount(); calculateDifferentAmount();
-			 */
+
+			calculatTotalAmount();
+			calculateDifferentAmount();
+
 			setConfirmEdit("New");
 			createNewDto();
 		} catch (SystemException ex) {
