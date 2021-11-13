@@ -146,6 +146,7 @@ public class JournalVoucherActionBean extends BaseBean {
 	public void saveDtos() {
 		if (validateDtoList()) {
 			try {
+				adjustedAmount();
 				String voucherNo = tlfService.addNewTlfByDto(dtoList);
 				addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
 				rebindData();
@@ -160,14 +161,7 @@ public class JournalVoucherActionBean extends BaseBean {
 		try {
 			exchangeRate = dto.getExchangeRate().doubleValue();
 			homeAmt = dto.getAmount().multiply(dto.getExchangeRate()).setScale(2, RoundingMode.HALF_UP);
-
-			if (differentAmount.equals(dto.getAmount().setScale(2, RoundingMode.HALF_UP))) {
-				dto.setHomeAmount(differentHomeAmount);
-			} else {
-				dto.setHomeAmount(homeAmt);
-			}
-
-			// dto.setHomeAmount(homeAmt);
+			dto.setHomeAmount(homeAmt);
 			dtoList.add(dto);
 			calculatTotalAmount();
 			calculateDifferentAmount();
@@ -203,6 +197,28 @@ public class JournalVoucherActionBean extends BaseBean {
 		this.differentHomeAmount = totalDebitHomeAmount.subtract(totalCreditHomeAmount).setScale(2, RoundingMode.HALF_UP);
 	}
 
+	private void adjustedAmount() {
+
+		if (!this.differentHomeAmount.equals(BigDecimal.ZERO) && totalDebitHomeAmount.compareTo(totalCreditHomeAmount) == 1) {
+			for (JVdto dto : dtoList) {
+				if (dto.getTranCode().equals(TranCode.CSCREDIT) || dto.getTranCode().equals(TranCode.TRCREDIT)) {
+					dto.setHomeAmount(dto.getHomeAmount().add(this.differentHomeAmount).setScale(2, RoundingMode.HALF_UP));
+					break;
+				}
+			}
+
+		}
+		if (!this.differentHomeAmount.equals(BigDecimal.ZERO) && totalCreditHomeAmount.compareTo(totalDebitHomeAmount) == 1) {
+			for (JVdto dto : dtoList) {
+				if (dto.getTranCode().equals(TranCode.CSDEBIT) || dto.getTranCode().equals(TranCode.TRDEBIT)) {
+					dto.setHomeAmount(dto.getHomeAmount().subtract(this.differentHomeAmount).setScale(2, RoundingMode.HALF_UP));
+					break;
+				}
+			}
+
+		}
+	}
+
 	public void updateDto() {
 		try {
 			// calculatTotalAmount();
@@ -210,22 +226,21 @@ public class JournalVoucherActionBean extends BaseBean {
 			exchangeRate = dto.getExchangeRate().doubleValue();
 			homeAmt = (dto.getAmount().multiply(dto.getExchangeRate())).setScale(2, RoundingMode.HALF_UP);
 			dto.setHomeAmount(homeAmt);
-			calculatTotalAmount();
-			calculateDifferentAmount();
-			comp = differentHomeAmount.compareTo(differentAmount);
-			if (totalCreditHomeAmount.equals(totalDebitHomeAmount)) {
-				dto.setHomeAmount(homeAmt);
-
-			} else {
-				if (comp == 0) {
-					dto.setHomeAmount(homeAmt);
-				} else if (comp == 1) {
-					dto.setHomeAmount(homeAmt.subtract(differentHomeAmount));
-				} else {
-					dto.setHomeAmount(homeAmt.add(differentHomeAmount));
-				}
-			}
-
+			/*
+			 * dto.setHomeAmount(homeAmt); calculateDifferentAmount();
+			 * calculatTotalAmount(); // calculateDifferentAmount(); // comp =
+			 * differentHomeAmount.compareTo(differentAmount); if
+			 * (totalCreditHomeAmount.equals(totalDebitHomeAmount)) {
+			 * dto.setHomeAmount(homeAmt);
+			 * 
+			 * } else {
+			 * 
+			 * comp = differentHomeAmount.compareTo(differentAmount); if (comp
+			 * == 0) { dto.setHomeAmount(homeAmt); } else if (comp == 1) {
+			 * dto.setHomeAmount(homeAmt.subtract(differentHomeAmount)); } else
+			 * { dto.setHomeAmount(homeAmt.add(differentHomeAmount)); } }
+			 */
+			// adjustedAmount();
 			dtoList.set(dtoIndex, dto);
 
 			calculatTotalAmount();

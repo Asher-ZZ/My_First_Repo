@@ -1,5 +1,5 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:h="http://java.sun.com/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
-	xmlns:p="http://primefaces.org/ui" template="/common/commonLayout.xhtml">
+	xmlns:p="http://primefaces.org/ui" template="/common/commonLayout.xhtml" xmlns:o="http://omnifaces.org/ui">
 	<ui:param name="header" value="#{label['MANAGE_EDITVOUCHER_LABEL']}" />
 	<ui:param name="headerRendered" value="true" />
 	<ui:define name="content">
@@ -101,7 +101,14 @@
 					</p:panelGrid>
 					
 					<p:panelGrid columns="2" columnClasses="ui-grid-col-4,ui-grid-col-8" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
-						
+					<h:outputText value="" />
+						<p:message display="text" for="exchangeRate" />
+						<h:outputText value="ExchangeRate" styleClass="input-label mandatory " />
+						<p:inputNumber id="exchangeRate" value="#{ManageEditVoucherActionBean.editVoucherDto.rate}" validatorMessage="Value is required"
+							decimalPlaces="2" required="true">
+							<o:validator minimum="1" validatorId="javax.faces.LongRange" />
+							<p:ajax process="@this" />
+						</p:inputNumber> 
 						<h:outputText value="" />
 						<p:message display="text" for="narration"/>
 						<h:outputText value="#{label['MANAGE_EDITVOUCHER_NARRATION_LABEL']}" styleClass="input-label mandatory" />
@@ -143,8 +150,18 @@
 				<p:column headerText="#{label['MANAGE_EDITVOUCHER_CHEQUENO_LABEL']}">
 					<h:outputText value="#{voucher.chequeNo}" />
 				</p:column>
+				<p:column headerText="#{label['MANAGE_EDITVOUCHER_RATE_LABEL']}">
+					<h:outputText value="#{voucher.rate}">
+					<f:convertNumber pattern="#{ApplicationSetting.currencyFormat}" />
+					</h:outputText>
+				</p:column>
+				<p:column headerText="#{label['MANAGE_EDITVOUCHER_HAMOUNT_LABEL']}">
+					<h:outputText value="#{voucher.homeAmount}" />
+				</p:column>
 				<p:column headerText="#{label['MANAGE_EDITVOUCHER_AMOUNT_LABEL']}">
-					<h:outputText value="#{voucher.localAmount}" />
+					<h:outputText value="#{voucher.localAmount}">
+					<f:convertNumber pattern="#{ApplicationSetting.currencyFormat}" />
+					</h:outputText>
 				</p:column>
 				<p:column headerText="#{label['MANAGE_EDITVOUCHER_NARRATION_LABEL']}">
 					<h:outputText value="#{voucher.narration}" />

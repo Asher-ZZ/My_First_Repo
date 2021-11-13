@@ -1,6 +1,7 @@
 package org.ace.accounting.web.transaction;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -74,7 +75,6 @@ public class EditVoucherActionBean extends BaseBean {
 	public void setCoaSetupService(ICOASetupService coaSetupService) {
 		this.coaSetupService = coaSetupService;
 	}
-	
 
 	public final String formID = "voucherEditForm";
 	private VoucherType voucherType;
@@ -102,10 +102,9 @@ public class EditVoucherActionBean extends BaseBean {
 	private Date minDate;
 	private boolean admin;
 
-	
 	@PostConstruct
 	public void init() {
-		
+
 		// cashAccountList = coaSetupService.findAllCashAccount();
 		createNewEditVoucher();
 		voucherType = VoucherType.CASH;
@@ -114,7 +113,6 @@ public class EditVoucherActionBean extends BaseBean {
 		admin = userProcessService.getLoginUser().isAdmin();
 		minDate = BusinessUtil.getBackDate();
 	}
-	
 
 	public void rebindData() {
 		currencyList = currencyService.findAllCurrency();
@@ -150,6 +148,7 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public void addNewVoucher() {
 		TranType tranType = new TranType();
+		BigDecimal homeAmt = BigDecimal.ZERO;
 		branch = userProcessService.getLoginUser().getBranch();
 		if (validateEditedVoucher()) {
 			createNew = false;
@@ -167,9 +166,11 @@ public class EditVoucherActionBean extends BaseBean {
 
 				}
 			}
+			homeAmt = editVoucherDto.getLocalAmount().multiply(editVoucherDto.getRate()).setScale(2, RoundingMode.HALF_UP);
 			editVoucherDto.setTranType(tranType);
 			editVoucherDto.seteNo(voucherNo);
 			editVoucherDto.setCurrency(currency);
+			editVoucherDto.setHomeAmount(homeAmt);
 			editVoucherDto.setReverse(false);
 			editVoucherDto.setBranch(branch);
 			voucherList.add(editVoucherDto);
@@ -181,6 +182,8 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public void updateVoucher() {
 		TranType tranType = null;
+		BigDecimal homeAmt = BigDecimal.ZERO;
+
 		if (validateEditedVoucher()) {
 			createNew = false;
 			if (voucherType.equals(VoucherType.JOURNAL)) {
@@ -196,8 +199,12 @@ public class EditVoucherActionBean extends BaseBean {
 					tranType = tranTypeService.findByTransCode(TranCode.CSCREDIT);
 				}
 			}
+			homeAmt = editVoucherDto.getLocalAmount().multiply(editVoucherDto.getRate()).setScale(2, RoundingMode.HALF_UP);
 			editVoucherDto.setTranType(tranType);
 			editVoucherDto.setCurrency(currency);
+			editVoucherDto.setRate(editVoucherDto.getRate());
+			editVoucherDto.setHomeAmount(homeAmt);
+
 			cancelNewVoucher();
 		}
 
@@ -216,8 +223,9 @@ public class EditVoucherActionBean extends BaseBean {
 
 				voucherList.forEach(voucher -> {
 					voucher.setSettlementDate(settlementDate);
-					voucher.setRate(oldVoucherList.get(0).getRate());
+					voucher.setRate(voucherList.get(0).getRate());
 				});
+
 				tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
 				addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
 				createNewEditVoucher();
@@ -323,7 +331,7 @@ public class EditVoucherActionBean extends BaseBean {
 			if (dto.getTranType().getTranCode().equals(TranCode.CSCREDIT) || dto.getTranType().getTranCode().equals(TranCode.TRCREDIT)) {
 				creditAmount = creditAmount.add(dto.getLocalAmount());
 			} else {
-				debitAmount =debitAmount.add(dto.getLocalAmount());
+				debitAmount = debitAmount.add(dto.getLocalAmount());
 			}
 		}
 		return debitAmount.compareTo(creditAmount) == 0;

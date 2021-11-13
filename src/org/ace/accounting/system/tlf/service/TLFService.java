@@ -270,7 +270,10 @@ public class TLFService extends BaseService implements ITLFService {
 		BigDecimal differentHomeAmount = BigDecimal.ZERO;
 		BigDecimal homeAmount = BigDecimal.ZERO;
 		for (EditVoucherDto dto : voucherList) {
-			BigDecimal homeExchangeRate = BigDecimal.valueOf(getExchangeRate(currency, RateType.CS, settlementDate));
+			// BigDecimal homeExchangeRate =
+			// BigDecimal.valueOf(getExchangeRate(currency, RateType.CS,
+			// settlementDate));
+			BigDecimal homeExchangeRate = dto.getRate();
 			BigDecimal localAmount = dto.getLocalAmount().setScale(2, RoundingMode.HALF_UP);
 			homeAmount = (localAmount.multiply(homeExchangeRate).setScale(2, RoundingMode.HALF_UP));
 			if (differentAmount.equals(localAmount)) {
