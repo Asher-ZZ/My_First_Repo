@@ -112,10 +112,10 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 			sf.append("		t." + amount + " ELSE 0 END ");
 			sf.append("	) )");
 			sf.append(" FROM VwTLF t INNER JOIN ");
-			sf.append("	 VwCcoa cc ON t.ccoa.id = cc.id INNER JOIN ");
-			sf.append("	 cc.coa c ");
+			/* sf.append("	 VwCcoa cc ON t.ccoa.id = cc.id LEFT JOIN "); */
+			sf.append("	 CurrencyChartOfAccount c ON t.ccoa.id = c.id ");
 			if (ledgerDto.isGroupAccount()) {
-				sf.append(" INNER JOIN ChartOfAccount cg on cg.id = c.groupId ");
+				sf.append(" INNER JOIN ChartOfAccount cg on cg.id = c.coa.groupId ");
 			}
 			sf.append(" WHERE (t.reverse = 0) AND t.settlementDate >= :startDate AND t.settlementDate <= :endDate ");
 
@@ -130,8 +130,8 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 				sf.append(" AND cg.id=:groupid ");
 				sf.append(" GROUP BY cg.acCode, cast(t.settlementDate as date)");
 			} else {
-				sf.append(" AND c.id=:coaid ");
-				sf.append(" GROUP BY c.acCode, cast(t.settlementDate as date)");
+				sf.append(" AND c.coa.id=:coaid ");
+				sf.append(" GROUP BY c.coa.acCode, cast(t.settlementDate as date)");
 			}
 
 			Query query = em.createQuery(sf.toString());
@@ -141,7 +141,7 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 				query.setParameter("coaid", coa.getId());
 			}
 			query.setParameter("startDate", DateUtils.resetStartDate(startDate));
-			query.setParameter("endDate", DateUtils.resetEndDate(endDate)	);
+			query.setParameter("endDate", DateUtils.resetEndDate(endDate));
 
 			if (CurrencyType.SOURCECURRENCY.equals(ledgerDto.getCurrencyType()) || ledgerDto.getCurrency() != null) {
 				query.setParameter("currencyId", ledgerDto.getCurrency().getId());
