@@ -71,20 +71,17 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 	public List<VLdto> findVoucherListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean isOnlyVoucher, boolean isReverse) {
 		List<VLdto> result = null;
 		String localAmount = null;
-		if (currency == null) {
-			localAmount = "homeAmount";
-		} else {
-			localAmount = "localAmount";
-		}
+		/*
+		 * if (currency == null) { localAmount = "homeAmount"; } else {
+		 * localAmount = "localAmount"; }
+		 */
 
 		try {
 
 			StringBuffer queryString = new StringBuffer(
 					" SELECT NEW org.ace.accounting.dto.VLdto(tlf.settlementDate, tlf.eNo, tlf.ccoa.coa.acCode, tlf.ccoa.coa.acName, tlf.narration,tlf.currency.currencyCode, tlf.rate, "
-							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf."
-							+ localAmount + " ELSE  0  END ,"
-							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf."
-							+ localAmount + " ELSE  0  END ) FROM TLF tlf "
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf.localAmount ELSE  0  END ,"
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf.localAmount ELSE  0  END ) FROM TLF tlf "
 							+ " WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= :isReverse ");
 
 			if (branch != null) {
