@@ -126,9 +126,9 @@ public class TLFService extends BaseService implements ITLFService {
 		String voucherNo = null;
 		String voucherCodeprefix = "";
 		if (TranCode.CSCREDIT.equals(tranCode)) {
-			voucherCodeprefix = "P";
-		} else if (TranCode.CSDEBIT.equals(tranCode)) {
 			voucherCodeprefix = "R";
+		} else if (TranCode.CSDEBIT.equals(tranCode)) {
+			voucherCodeprefix = "P";
 		} else {
 			voucherCodeprefix = "J";
 		}
