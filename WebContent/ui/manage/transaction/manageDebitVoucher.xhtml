@@ -27,7 +27,7 @@
 								</p:commandButton>
 								<p:inputText id="accountCode" readonly="#{DebitVoucherActionBean.voucherDto.ccoa.coa == null ? facesContext.currentPhaseId.ordinal eq 6 : true}"
 									required="#{not empty param[isRequired.clientId]}" value="#{DebitVoucherActionBean.voucherDto.ccoa.coa == null ? ' ' : DebitVoucherActionBean.voucherDto.ccoa.coa.acCode}" />
-								<p:commandButton styleClass="red-button" icon="fa fa-times" action="#{DebitVoucherActionBean.voucherDto.setCcoa(null)}" process="@this" update="accountCode description" />
+								<p:commandButton styleClass="red-button" icon="fa fa-times" action="#{DebitVoucherActionBean.voucherDto.setCcoa(null)}" process="@this" update=" accountCode description" />
 							</div>
 						</div>
 					</p:panelGrid>

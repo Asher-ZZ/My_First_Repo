@@ -26,7 +26,7 @@
 								</p:commandButton>
 								<p:inputText id="accountCode" readonly="#{CreditVoucherActionBean.voucherDto.ccoa == null ? facesContext.currentPhaseId.ordinal eq 6 : true}" required="#{not empty param[isRequired.clientId]}"
 									value="#{CreditVoucherActionBean.voucherDto.ccoa == null ? '' : CreditVoucherActionBean.voucherDto.ccoa.coa.acCode}" />
-								<p:commandButton styleClass="red-button" icon="fa fa-times" action="#{CreditVoucherActionBean.voucherDto.setCcoa(null)}" process="@this" update="accountCode description" />
+								<p:commandButton styleClass="red-button" icon="fa fa-times" action="#{CreditVoucherActionBean.voucherDto.setCcoa(null)}" process="@this" update=" currency accountCode description" />
 							</div>
 						</div>
 					</p:panelGrid>
