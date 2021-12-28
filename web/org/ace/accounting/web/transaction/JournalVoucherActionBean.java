@@ -110,6 +110,7 @@ public class JournalVoucherActionBean extends BaseBean {
 		dto = new JVdto();
 		if (dtoList.size() > 0) {
 			dto.setCur(cur);
+			dto.setVoucherNo(dtoList.get(0).getVoucherNo());
 			dto.setExchangeRate(BigDecimal.valueOf(exchangeRate));
 			dto.setSettlementDate(dtoList.get(0).getSettlementDate());
 			if (confirmEdit.equals("New") && dtoList.size() == 0) {
@@ -121,6 +122,7 @@ public class JournalVoucherActionBean extends BaseBean {
 			dto.setCur(currencyService.findHomeCurrency());
 			cur = dto.getCur();
 			dto.setExchangeRate(BigDecimal.ONE);
+		//	dto.setVoucherNo(dto.getVoucherNo());
 		}
 		todayDate = new Date();
 

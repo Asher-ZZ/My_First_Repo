@@ -52,7 +52,11 @@
 					<h:outputText value="#{label['MANAGE_CREDITVOUCHER_CREDITAMOUNT_LABEL']}" styleClass="input-label mandatory" />
 					<p:inputNumber id="creditAmount" value="#{CreditVoucherActionBean.voucherDto.amount}" decimalPlaces="2" required="#{not empty param[isRequired.clientId]}">
 					</p:inputNumber>
-				</p:panelGrid>
+					<h:outputText value="" />
+					<p:message display="text" for="voucherNo" />
+					<h:outputText value="#{label['MANAGE_VOUCHERNO_LABEL']}"  styleClass="input-label mandatory" />
+					<p:inputText id="voucherNo" value="#{CreditVoucherActionBean.voucherDto.voucherNo}"  required="#{not empty param[isRequired.clientId]}" />
+					</p:panelGrid>
 			</p:panel>
 			<br />
 			<p:commandButton id="btnSave" value="#{label['COMMON_ADDNEW_BTN']}" binding="#{isRequired}" action="#{CreditVoucherActionBean.addVoucher}" update="voucherForm" style="width:65px;" />

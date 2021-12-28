@@ -205,7 +205,8 @@ public class TLFService extends BaseService implements ITLFService {
 			TLF tlf = null;
 			Branch branch = null;
 			COASetup coaSetup = null;
-			String voucherNo = getVoucherNoForVocherTypes(tranCode);
+			/* String voucherNo = getVoucherNoForVocherTypes(tranCode); */
+			String voucherNo = voucherDto.getVoucherNo();
 			branch = userProcessService.getLoginUser().getBranch();
 			// .round(new MathContext(6))
 			voucherDto.setHomeAmount(voucherDto.getAmount().multiply(voucherDto.getHomeExchangeRate()).setScale(2, RoundingMode.HALF_UP));
@@ -346,9 +347,10 @@ public class TLFService extends BaseService implements ITLFService {
 		Branch branch = null;
 		String voucherCodePrefix = "J";
 		try {
-			voucherNo = customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null, voucherCodePrefix);
+			//voucherNo = customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null, voucherCodePrefix);
 			// voucherNo =
 			// customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null);
+			voucherNo = dtoList.get(0).getVoucherNo();
 			for (JVdto dto : dtoList) {
 				branch = userProcessService.getLoginUser().getBranch();
 				TLF tlf = new TLF(dto);

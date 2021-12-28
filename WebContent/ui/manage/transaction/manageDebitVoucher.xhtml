@@ -53,6 +53,10 @@
 					<h:outputText value="#{label['MANAGE_DEBITVOUCHER_DEBITAMOUNT_LABEL']}" styleClass="input-label mandatory" />
 					<p:inputNumber id="debitAmount" value="#{DebitVoucherActionBean.voucherDto.amount}" required="#{not empty param[isRequired.clientId]}">
 					</p:inputNumber>
+					<h:outputText value="" />
+					<p:message display="text" for="voucherNo" />
+					<h:outputText value="#{label['MANAGE_VOUCHERNO_LABEL']}"  styleClass="input-label mandatory" />
+					<p:inputText id="voucherNo" value="#{DebitVoucherActionBean.voucherDto.voucherNo}"  required="#{not empty param[isRequired.clientId]}" />
 				</p:panelGrid>
 			</p:panel>
 			<br />
