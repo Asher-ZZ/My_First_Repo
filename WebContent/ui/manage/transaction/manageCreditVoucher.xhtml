@@ -7,6 +7,10 @@
 			<p:growl globalOnly="true" showDetail="true" sticky="true" life="50000000" />
 			<p:panel>
 				<p:panelGrid id="creditVoucherPanel" columns="2" columnClasses="ui-grid-col-2,ui-grid-col-3" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
+				<h:outputText value="" />
+					<p:message display="text" for="voucherNo" />
+					<h:outputText value="#{label['MANAGE_VOUCHERNO_LABEL']}"  styleClass="input-label mandatory" />
+					<p:inputText id="voucherNo" value="#{CreditVoucherActionBean.voucherDto.voucherNo}"  required="#{not empty param[isRequired.clientId]}" />
 					<h:outputText value="" />
 					<p:message display="text" for="currency" />
 					<h:outputText value="#{label['MANAGE_CREDITVOUCHER_CURRENCY_LABEL']}" styleClass="input-label mandatory" />
@@ -52,10 +56,6 @@
 					<h:outputText value="#{label['MANAGE_CREDITVOUCHER_CREDITAMOUNT_LABEL']}" styleClass="input-label mandatory" />
 					<p:inputNumber id="creditAmount" value="#{CreditVoucherActionBean.voucherDto.amount}" decimalPlaces="2" required="#{not empty param[isRequired.clientId]}">
 					</p:inputNumber>
-					<h:outputText value="" />
-					<p:message display="text" for="voucherNo" />
-					<h:outputText value="#{label['MANAGE_VOUCHERNO_LABEL']}"  styleClass="input-label mandatory" />
-					<p:inputText id="voucherNo" value="#{CreditVoucherActionBean.voucherDto.voucherNo}"  required="#{not empty param[isRequired.clientId]}" />
 					</p:panelGrid>
 			</p:panel>
 			<br />
