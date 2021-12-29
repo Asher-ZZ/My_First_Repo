@@ -393,17 +393,20 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" B.NAME \"BRANCH\",");
 			query.append(" CR.CUR \"CURRENCY\",");
 			query.append(" FORMAT(T.SETTLEMENTDATE, 'MMMM') \"MONTHOFBUSINESS\"");
-			query.append(" FROM TLF  T");
+			/* query.append(" FROM TLF  T"); */
+			query.append(" FROM VW_TLF  T");
 			query.append(" LEFT JOIN CCOA CC");
 			query.append(" ON CC.ID = T.CCOAID");
 			query.append(" LEFT JOIN COA C");
 			query.append(" ON C.ID = CC.COAID");
 			query.append(" LEFT JOIN TRANTYPE TP");
-			query.append(" ON TP.ID = T.TRANTYPEID");
+			/* query.append(" ON TP.ID = T.TRANTYPEID"); */
+			query.append(" ON TP.TRANCODE = T.TRANCODE");
 			query.append(" LEFT JOIN BRANCH B");
 			query.append(" ON B.ID = T.BRANCHID");
 			query.append(" LEFT JOIN CUR CR");
-			query.append(" ON CR.ID = T.CURRENCYID");
+			/* query.append(" ON CR.ID = T.CURRENCYID"); */
+			query.append(" ON CR.ID = T.CURID");
 			query.append(" WHERE");
 			query.append(" T.REVERSE =0 AND T.PAID=1");
 
@@ -420,10 +423,10 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			}
 
 			if (null != currencyId) {
-				query.append(" AND T.CURRENCYID=?4");
+				query.append(" AND T.CURID=?4");
 			}
 
-			query.append(" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
+			query.append(" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
 			query.append(" UNION ALL ");
 			query.append(" SELECT");
 			query.append(" 0 \"CREDIT\",0 \"DEBIT\",");
