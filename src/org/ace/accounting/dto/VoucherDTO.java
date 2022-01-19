@@ -28,31 +28,28 @@ public class VoucherDTO implements Serializable {
 	private String narration;
 
 	private Date settlementDate;
-	
-	private String createdUserId;
-	
-	private BigDecimal rate;
-	
-	private String voucherNo;
 
-	
-	
+	private String createdUserId;
+
+	private BigDecimal rate;
+
+	// private String voucherNo;
 
 	public VoucherDTO() {
 		super();
 	}
-	
-	public VoucherDTO(CurrencyChartOfAccount ccoa,BigDecimal rate, BigDecimal homeAmount, BigDecimal localAmount) {
+
+	public VoucherDTO(CurrencyChartOfAccount ccoa, BigDecimal rate, BigDecimal homeAmount, BigDecimal localAmount) {
 		super();
 		this.ccoa = ccoa;
 		this.rate = rate;
 		this.homeAmount = homeAmount;
 		this.localAmount = localAmount;
-		
+
 	}
 
 	public VoucherDTO(Currency currency, CurrencyChartOfAccount ccoa, BigDecimal homeExchangeRate, BigDecimal homeAmount, BigDecimal localAmount, String narration,
-			Date settlementDate, String voucherNo) {
+			Date settlementDate) {
 		super();
 		this.currency = currency;
 		this.ccoa = ccoa;
@@ -61,11 +58,7 @@ public class VoucherDTO implements Serializable {
 		this.localAmount = localAmount;
 		this.narration = narration;
 		this.settlementDate = settlementDate;
-		this.voucherNo = voucherNo;
 	}
-
-	
-	
 
 	public Currency getCurrency() {
 		return currency;
@@ -130,7 +123,7 @@ public class VoucherDTO implements Serializable {
 	public void setSettlementDate(Date settlementDate) {
 		this.settlementDate = settlementDate;
 	}
-	
+
 	public BigDecimal getRate() {
 		return rate;
 	}
@@ -145,14 +138,6 @@ public class VoucherDTO implements Serializable {
 
 	public void setCreatedUserId(String createdUserId) {
 		this.createdUserId = createdUserId;
-	}
-	
-	public String getVoucherNo() {
-		return voucherNo;
-	}
-
-	public void setVoucherNo(String voucherNo) {
-		this.voucherNo = voucherNo;
 	}
 
 	@Override
@@ -234,5 +219,4 @@ public class VoucherDTO implements Serializable {
 		return true;
 	}
 
-	
 }
