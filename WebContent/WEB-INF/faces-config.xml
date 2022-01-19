@@ -247,6 +247,13 @@
 			<to-view-id>/ui/manage/listing/voucherPrinting.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>generalJournalListing</from-outcome>
+			<to-view-id>/ui/manage/listing/generalJournalListing.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
 
 		<!-- Posting -->
 		<navigation-case>

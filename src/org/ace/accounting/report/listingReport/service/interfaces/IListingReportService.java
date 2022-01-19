@@ -11,6 +11,7 @@ import org.ace.accounting.dto.VPdto;
 import org.ace.accounting.report.CashBookCriteria;
 import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.currency.Currency;
+import org.ace.accounting.web.listing.TransactionType;
 import org.ace.accounting.web.listing.VoucherListingType;
 
 /**
@@ -24,10 +25,9 @@ import org.ace.accounting.web.listing.VoucherListingType;
 public interface IListingReportService {
 	public List<CoaListingDto> findAllCoaList();
 
-
 	/**
 	 * @param {@link
-	 * 			CashBookCriteria} criteria
+	 *            CashBookCriteria} criteria
 	 * @return {@link List} of {@link CashBookDTO} instance
 	 * @throws SystemException
 	 *             An Exception which occurs during the operation
@@ -36,13 +36,14 @@ public interface IListingReportService {
 
 	public List<VPFTdto> findFromVoucherNo(Date startDate, Date endDate, Branch branch);
 
+	public List<VPFTdto> findFromVoucherNoForGenJournal(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType);
+
 	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromId, String toId);
 
 	public List<VPdto> findVoucherPrinting(Date startDate, Date endDate);
 
+	List<VLdto> findVoucherListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean isOnlyVoucher, boolean reverse);
 
-
-	List<VLdto> findVoucherListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch,
-			Currency currency, Boolean isOnlyVoucher,boolean reverse);
+	List<VLdto> findGenJournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType);
 
 }
