@@ -7,17 +7,13 @@
 			<p:growl globalOnly="true" showDetail="true" sticky="true" life="50000000" />
 			<p:panel>
 				<p:panelGrid id="creditVoucherPanel" columns="2" columnClasses="ui-grid-col-2,ui-grid-col-3" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
-				<h:outputText value="" />
-					<p:message display="text" for="voucherNo" />
-					<h:outputText value="#{label['MANAGE_VOUCHERNO_LABEL']}"  styleClass="input-label mandatory" />
-					<p:inputText id="voucherNo" value="#{DebitVoucherActionBean.voucherDto.voucherNo}"  required="#{not empty param[isRequired.clientId]}" />
 					<h:outputText value="" />
 					<p:message display="text" for="currency" />
 					<h:outputText value="#{label['MANAGE_DEBITVOUCHER_CURRENCY_LABEL']}" styleClass="input-label mandatory" />
 					<p:selectOneMenu id="currency" value="#{DebitVoucherActionBean.voucherDto.currency}" converter="omnifaces.SelectItemsConverter"
 						required="#{not empty param[isRequired.clientId]}">
 						<f:selectItems value="#{DebitVoucherActionBean.currencyList}" var="cur" itemLabel="#{cur.currencyCode}" itemValue="#{cur}"></f:selectItems>
-						<p:ajax listener="#{DebitVoucherActionBean.selectRate}" update="currency accountCode description exchangeRate" />
+						<p:ajax listener="#{DebitVoucherActionBean.changeCurrency}" update="currency accountCode description exchangeRate" />
 					</p:selectOneMenu>
 					<h:outputText value="" />
 					<p:message display="text" for="accountCode" />
@@ -40,7 +36,7 @@
 					<h:outputText for="startDate" value="Voucher Date" escape="false" />
 					<p:calendar id="startDate" value="#{DebitVoucherActionBean.voucherDto.settlementDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true"
 						maxdate="#{DebitVoucherActionBean.todayDate}" mindate="#{DebitVoucherActionBean.admin? '': DebitVoucherActionBean.minDate}">
-						<p:ajax event="dateSelect" listener="#{DebitVoucherActionBean.selectRate}" update="startDate exchangeRate" />
+						<p:ajax event="dateSelect" listener="#{DebitVoucherActionBean.changeDate}" update="startDate exchangeRate" />
 					</p:calendar>
 					<h:outputText value="" />
 					<p:message display="text" for="exchangeRate" />

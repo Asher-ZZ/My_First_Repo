@@ -1,7 +1,6 @@
 package org.ace.accounting.report.LedgerListingReport.service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -53,15 +52,12 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 
 		budgetYear = BusinessUtil.getBudgetInfo(ledgerDto.getStartDate(), 2);
 		if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-			openingField = BusinessUtil
-					.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
+			openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
 		} else {
 			if (ledgerDto.isHomeCurrencyConverted()) {
-				openingField = BusinessUtil
-						.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
+				openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
 			} else {
-				openingField = BusinessUtil
-						.getMonthStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
+				openingField = BusinessUtil.getMonthStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
 			}
 		}
 
@@ -71,8 +67,7 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 			openingField = "oBal";
 		}
 
-		sf = new StringBuffer(
-				"SELECT Sum(c." + openingField + ") FROM VwCcoa c WHERE c.coa=:coa AND c.budget=:budgetYear");
+		sf = new StringBuffer("SELECT Sum(c." + openingField + ") FROM VwCcoa c WHERE c.coa=:coa AND c.budget=:budgetYear");
 		// if (coa == null) {
 		// sf = new StringBuffer("SELECT Sum(c." + openingField
 		// + ") FROM CurrencyChartOfAccount c WHERE
@@ -107,6 +102,7 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 		List<AccountLedgerDto> debitCreditList1 = new ArrayList<AccountLedgerDto>();
 		List<AccountLedgerDto> accLedgerList = new ArrayList<AccountLedgerDto>();
 		StringBuffer sf;
+		StringBuffer sf1;
 		Date startDate = ledgerDto.getStartDate();
 		Date endDate = ledgerDto.getEndDate();
 		endDate = DateUtils.resetEndDate(endDate);
@@ -116,161 +112,207 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 		boolean allBranch = ledgerDto.isAllBranch();
 		boolean homeCurrencyConverted = ledgerDto.isHomeCurrencyConverted();
 		boolean admin = ledgerDto.isAdmin();
+		String tableName = "TLF";
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if (ledgerDto.getStartDate().before(budgetStartDate)) {
+			tableName = "TLFHIST";
+		}
 
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(startDate);
 		sDate = cal.get(Calendar.DATE);
 
-		for(ChartOfAccount coa:coaList) {
-			
-		
-		BigDecimal dblBalance = findCCOAOpeningBalance(coa, ledgerDto);
+		for (ChartOfAccount coa : coaList) {
 
-		int srNo = 0;
-		if (sDate > 1) {
-			sf = new StringBuffer(
-					"SELECT NEW org.ace.accounting.dto.AccountLedgerDto(t.ccoa.coa.id,t.ccoa.coa.acType, t.localAmount, t.localAmount, t.homeAmount, t.homeAmount,t.narration, t.currency.id, t.branch.id, t.tranType.tranCode) FROM TLF t WHERE t.reverse=0 AND t.paid=1 AND t.settlementDate BETWEEN "
-							+ ":startDate AND :endDate" + " AND t.ccoa.coa=:coa ORDER BY t.settlementDate");
-			accLedgerList = findDebitCreditByStartDate(sf, coa, startDate);
-			if (allBranch && admin) { // For All Branch
-				if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-					// if Currency is homecurrency
-					// home debit, home credit
-					debitCreditList = accLedgerList.stream()
-							.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
-				} else { // Not Home Currency
-					if (homeCurrencyConverted) { // By Home Currency Converted
-						//// homeDebit, homeCredit
-						debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId()))
-								.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate()))
+			BigDecimal dblBalance = findCCOAOpeningBalance(coa, ledgerDto);
+
+			int srNo = 0;
+			if (sDate > 1) {
+				sf = new StringBuffer(
+						"SELECT NEW org.ace.accounting.dto.AccountLedgerDto(t.ccoa.coa.id,t.ccoa.coa.acType, t.localAmount, t.localAmount, t.homeAmount, t.homeAmount,t.narration,t.settlementDate, t.currency.id, t.branch.id, t.tranType.tranCode, t.eNo) FROM "
+								+ tableName + " t WHERE t.reverse=0 AND t.paid=1 AND t.settlementDate BETWEEN " + ":startDate AND :endDate" + " AND t.ccoa.coa=:coa");
+				if (tableName.equalsIgnoreCase("TLFHIST")) {
+					sf.append(" UNION ALL ");
+					sf1 = new StringBuffer(
+							"SELECT t.ccoa.coa.id,t.ccoa.coa.acType, t.localAmount, t.localAmount, t.homeAmount, t.homeAmount,t.narration,t.settlementDate, t.currency.id, t.branch.id, t.tranType.tranCode, t.eNo FROM TLF t WHERE t.reverse=0 AND t.paid=1 AND t.settlementDate BETWEEN "
+									+ ":startDate AND :endDate" + " AND t.ccoa.coa=:coa");
+					sf.append(sf1);
+				}
+				accLedgerList = findDebitCreditByStartDate(sf, coa, startDate);
+				if (allBranch && admin) { // For All Branch
+					if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
+						// if Currency is homecurrency
+						// home debit, home credit
+						debitCreditList = accLedgerList.stream().map(
+								p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
 								.collect(Collectors.toList());
-					} else {
-						//// Debit, Credit
-						debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId()))
-								.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
+					} else { // Not Home Currency
+						if (homeCurrencyConverted) { // By Home Currency
+														// Converted
+							//// homeDebit, homeCredit
+							debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId())).map(p -> new AccountLedgerDto(p.getCoaId(),
+									p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo())).collect(Collectors.toList());
+						} else {
+							//// Debit, Credit
+							debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId()))
+									.map(p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+									.collect(Collectors.toList());
+						}
+					}
+				} else { // Not All Branch
+					if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
+						// homeDebit, homeCredit
+						debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId())).map(
+								p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+								.collect(Collectors.toList());
+					} else {// Not Home currency
+						if (homeCurrencyConverted) {// By Home Currency
+													// Converted
+							// homeDebit, homeCredit
+							debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()) && p.getCurrencyId().equals(currency.getId()))
+									.map(p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(),
+											p.geteNo()))
+									.collect(Collectors.toList());
+						} else {
+							// Debit, Credit
+							debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()) && p.getCurrencyId().equals(currency.getId()))
+									.map(p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+									.collect(Collectors.toList());
+						}
 					}
 				}
-			} else { // Not All Branch
+				for (AccountLedgerDto dto : debitCreditList) {
+					if (dto.getAcType().equals(AccountType.A) || dto.getAcType().equals(AccountType.E)) {
+						dblBalance = dblBalance.subtract(dto.getCredit());
+						dblBalance = dblBalance.add(dto.getDebit());
+					} else if (dto.getAcType().equals(AccountType.I) || dto.getAcType().equals(AccountType.L)) {
+						dblBalance = dblBalance.add(dto.getCredit());
+						dblBalance = dblBalance.subtract(dto.getDebit());
+					}
+					dto.setDblBalance(dblBalance);
+					dto.setSrNo(srNo);
+				}
+
+				// for (AccountLedgerDto dto : debitCreditList) {
+				// if (dto.getAcType().equals(AccountType.A) ||
+				// dto.getAcType().equals(AccountType.E)) {
+				// dblBalance =
+				// dblBalance.subtract(dto.getCredit()).setScale(2,RoundingMode.HALF_UP);
+				// dblBalance =
+				// dblBalance.add(dto.getDebit()).setScale(2,RoundingMode.HALF_UP);
+				// } else if (dto.getAcType().equals(AccountType.I) ||
+				// dto.getAcType().equals(AccountType.L)) {
+				// dblBalance =
+				// dblBalance.add(dto.getCredit()).setScale(2,RoundingMode.HALF_UP);
+				// dblBalance =
+				// dblBalance.subtract(dto.getDebit()).setScale(2,RoundingMode.HALF_UP);
+				// }
+				// dto.setDblBalance(dblBalance);
+				// dto.setSrNo(srNo);
+				// }
+			} // End of if sDate>1
+
+			srNo = 1;
+			debitCreditList1.add(new AccountLedgerDto(coa.getId(), coa.getAcType(), BigDecimal.ZERO, BigDecimal.ZERO, "Opening Balance", dblBalance, startDate, srNo));
+			sf = new StringBuffer(
+					"SELECT NEW org.ace.accounting.dto.AccountLedgerDto(t.ccoa.coa.id,t.ccoa.coa.acType,t.localAmount, t.localAmount, t.homeAmount, t.homeAmount, t.narration,t.settlementDate, t.currency.id, t.branch.id, t.tranType.tranCode, t.eNo) FROM "
+							+ tableName + " t WHERE t.reverse=0 AND t.paid=1 AND t.settlementDate BETWEEN " + ":startDate" + " AND " + ":endDate" + " AND t.ccoa.coa=:coa ");
+			if (tableName.equalsIgnoreCase("TLFHIST")) {
+				sf.append(" UNION ALL ");
+				sf1 = new StringBuffer(
+						"SELECT t.ccoa.coa.id,t.ccoa.coa.acType, t.localAmount, t.localAmount, t.homeAmount, t.homeAmount,t.narration,t.settlementDate, t.currency.id, t.branch.id, t.tranType.tranCode, t.eNo FROM TLF t WHERE t.reverse=0 AND t.paid=1 AND t.settlementDate BETWEEN "
+								+ ":startDate AND :endDate" + " AND t.ccoa.coa=:coa ");
+				sf.append(sf1);
+			}
+			accLedgerList = new ArrayList<AccountLedgerDto>();
+			debitCreditList = new ArrayList<AccountLedgerDto>();
+			accLedgerList = findDebitCreditBySDateAndEDate(sf, coa, startDate, endDate).stream().sorted((o1, o2) -> o1.getSettlementDate().compareTo(o2.getSettlementDate()))
+					.collect(Collectors.toList());
+
+			// Collections.sort(accLedgerList);
+
+			// Find debit credit by startDate and EndDate
+			if (allBranch && admin) { // For All Branch
 				if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-					// homeDebit, homeCredit
-					debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()))
-							.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
-				} else {// Not Home currency
-					if (homeCurrencyConverted) {// By Home Currency Converted
-						// homeDebit, homeCredit
-						debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()) && p.getCurrencyId().equals(currency.getId()))
-								.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate()))
+					debitCreditList = accLedgerList.stream()
+							.map(p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+							.collect(Collectors.toList());
+				} else {
+					if (homeCurrencyConverted) {
+						debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId())).map(
+								p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
 								.collect(Collectors.toList());
 					} else {
-						// Debit, Credit
+						debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId()))
+								.map(p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+								.collect(Collectors.toList());
+					}
+				}
+			} else {
+				if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
+					debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()))
+							.map(p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+							.collect(Collectors.toList());
+				} else {
+					if (homeCurrencyConverted) {
+						debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()) && p.getCurrencyId().equals(currency.getId())).map(
+								p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+								.collect(Collectors.toList());
+					} else {
 						debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()) && p.getCurrencyId().equals(currency.getId()))
-								.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
+								.map(p -> new AccountLedgerDto(p.getCoaId(), p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate(), p.geteNo()))
+								.collect(Collectors.toList());
 					}
 				}
 			}
+			// TODO FIXME PSH For Test
+
+			// for (AccountLedgerDto dto : debitCreditList) {
+			// dto.setCredit(dto.getCredit().setScale(2,RoundingMode.HALF_UP));
+			// dto.setDebit(dto.getDebit().setScale(2,RoundingMode.HALF_UP));
+			// }
+
 			for (AccountLedgerDto dto : debitCreditList) {
+				srNo += 1;
+
 				if (dto.getAcType().equals(AccountType.A) || dto.getAcType().equals(AccountType.E)) {
 					dblBalance = dblBalance.subtract(dto.getCredit());
 					dblBalance = dblBalance.add(dto.getDebit());
+					// dblBalance = new BigDecimal(dblBalance.doubleValue() -
+					// dto.getCredit().doubleValue());
+					// dblBalance = new BigDecimal(dblBalance.doubleValue() +
+					// dto.getDebit().doubleValue());
 				} else if (dto.getAcType().equals(AccountType.I) || dto.getAcType().equals(AccountType.L)) {
 					dblBalance = dblBalance.add(dto.getCredit());
 					dblBalance = dblBalance.subtract(dto.getDebit());
+					// dblBalance = new BigDecimal(dblBalance.doubleValue() +
+					// dto.getCredit().doubleValue());
+					// dblBalance = new BigDecimal(dblBalance.doubleValue() -
+					// dto.getDebit().doubleValue());
 				}
+				// if (dto.getCoa().getAcType().equals(AccountType.A) ||
+				// dto.getCoa().getAcType().equals(AccountType.E)) {
+				// dblBalance = new BigDecimal(dblBalance.doubleValue() -
+				// dto.getCredit().doubleValue());
+				// dblBalance = new BigDecimal(dblBalance.doubleValue() +
+				// dto.getDebit().doubleValue());
+				// } else if (dto.getCoa().getAcType().equals(AccountType.I) ||
+				// dto.getCoa().getAcType().equals(AccountType.L)) {
+				// dblBalance = new BigDecimal(dblBalance.doubleValue() +
+				// dto.getCredit().doubleValue());
+				// dblBalance = new BigDecimal(dblBalance.doubleValue() -
+				// dto.getDebit().doubleValue());
+				// }
 				dto.setDblBalance(dblBalance);
 				dto.setSrNo(srNo);
+				debitCreditList1.add(dto);
 			}
-			
-//			for (AccountLedgerDto dto : debitCreditList) {
-//				if (dto.getAcType().equals(AccountType.A) || dto.getAcType().equals(AccountType.E)) {
-//					dblBalance = dblBalance.subtract(dto.getCredit()).setScale(2,RoundingMode.HALF_UP);
-//					dblBalance = dblBalance.add(dto.getDebit()).setScale(2,RoundingMode.HALF_UP);
-//				} else if (dto.getAcType().equals(AccountType.I) || dto.getAcType().equals(AccountType.L)) {
-//					dblBalance = dblBalance.add(dto.getCredit()).setScale(2,RoundingMode.HALF_UP);
-//					dblBalance = dblBalance.subtract(dto.getDebit()).setScale(2,RoundingMode.HALF_UP);
-//				}
-//				dto.setDblBalance(dblBalance);
-//				dto.setSrNo(srNo);
-//			}
-		} // End of if sDate>1
-
-		srNo = 1;
-		debitCreditList1.add(new AccountLedgerDto(coa.getId(),coa.getAcType(), BigDecimal.ZERO, BigDecimal.ZERO, "Opening Balance", dblBalance, startDate, srNo));
-		sf = new StringBuffer(
-				"SELECT NEW org.ace.accounting.dto.AccountLedgerDto(t.ccoa.coa.id,t.ccoa.coa.acType, t.localAmount, t.localAmount, t.homeAmount, t.homeAmount, t.narration, t.settlementDate, t.currency.id, t.branch.id, t.tranType.tranCode) FROM TLF t WHERE t.reverse=0 AND t.paid=1 AND t.settlementDate BETWEEN "
-						+ ":startDate" + " AND " + ":endDate" + " AND t.ccoa.coa=:coa ORDER BY t.settlementDate");
-		accLedgerList = new ArrayList<AccountLedgerDto>();
-		debitCreditList = new ArrayList<AccountLedgerDto>();
-		accLedgerList = findDebitCreditBySDateAndEDate(sf, coa, startDate, endDate);
-
-		// Collections.sort(accLedgerList);
-
-		// Find debit credit by startDate and EndDate
-		if (allBranch && admin) { // For All Branch
-			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-				debitCreditList = accLedgerList.stream().map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate()))
-						.collect(Collectors.toList());
-			} else {
-				if (homeCurrencyConverted) {
-					debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId()))
-							.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(),p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
-				} else {
-					debitCreditList = accLedgerList.stream().filter(p -> p.getCurrencyId().equals(currency.getId()))
-							.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
-				}
-			}
-		} else {
-			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-				debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()))
-						.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
-			} else {
-				if (homeCurrencyConverted) {
-					debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()) && p.getCurrencyId().equals(currency.getId()))
-							.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getHomeDebit(), p.getHomeCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
-				} else {
-					debitCreditList = accLedgerList.stream().filter(p -> p.getBranchId().equals(branch.getId()) && p.getCurrencyId().equals(currency.getId()))
-							.map(p -> new AccountLedgerDto(p.getCoaId(),p.getAcType(), p.getDebit(), p.getCredit(), p.getNarration(), p.getSettlementDate())).collect(Collectors.toList());
-				}
-			}
-		}
-		//TODO FIXME PSH For Test
-		
-//		for (AccountLedgerDto dto : debitCreditList) {
-//			dto.setCredit(dto.getCredit().setScale(2,RoundingMode.HALF_UP));
-//			dto.setDebit(dto.getDebit().setScale(2,RoundingMode.HALF_UP));
-//		}
-
-		for (AccountLedgerDto dto : debitCreditList) {
 			srNo += 1;
-			
-			if (dto.getAcType().equals(AccountType.A) || dto.getAcType().equals(AccountType.E)) {
-				dblBalance = dblBalance.subtract(dto.getCredit());
-				dblBalance = dblBalance.add(dto.getDebit());
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() - dto.getCredit().doubleValue());
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() + dto.getDebit().doubleValue());
-			} else if (dto.getAcType().equals(AccountType.I) || dto.getAcType().equals(AccountType.L)) {
-				dblBalance = dblBalance.add(dto.getCredit());
-				dblBalance = dblBalance.subtract(dto.getDebit());
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() + dto.getCredit().doubleValue());
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() - dto.getDebit().doubleValue());
-			}
-//			if (dto.getCoa().getAcType().equals(AccountType.A) || dto.getCoa().getAcType().equals(AccountType.E)) {
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() - dto.getCredit().doubleValue());
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() + dto.getDebit().doubleValue());
-//			} else if (dto.getCoa().getAcType().equals(AccountType.I) || dto.getCoa().getAcType().equals(AccountType.L)) {
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() + dto.getCredit().doubleValue());
-//				dblBalance = new BigDecimal(dblBalance.doubleValue() - dto.getDebit().doubleValue());
-//			}
-			dto.setDblBalance(dblBalance);
-			dto.setSrNo(srNo);
-			debitCreditList1.add(dto);
-		}
-		srNo += 1;
-		debitCreditList1.add(new AccountLedgerDto(coa.getId(),coa.getAcType(), getTotalDebit(debitCreditList), getTotalCredit(debitCreditList), "Closing Balance", dblBalance, endDate, srNo));
+			debitCreditList1.add(new AccountLedgerDto(coa.getId(), coa.getAcType(), getTotalDebit(debitCreditList), getTotalCredit(debitCreditList), "Closing Balance", dblBalance,
+					endDate, srNo));
 		}
 		return debitCreditList1;
 	}
-
-	
 
 	private BigDecimal getTotalCredit(List<AccountLedgerDto> dtoList) {
 		BigDecimal totalValue = BigDecimal.ZERO;
@@ -290,13 +332,13 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public List<AccountLedgerDto> findDebitCreditByStartDate(StringBuffer sf, ChartOfAccount coa, Date sDate)
-			throws SystemException {
+	public List<AccountLedgerDto> findDebitCreditByStartDate(StringBuffer sf, ChartOfAccount coa, Date sDate) throws SystemException {
 		List<AccountLedgerDto> result = null;
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(sDate);
 
-		//int month = (cal.get(Calendar.MONTH)) == 0 ? 1 : (cal.get(Calendar.MONTH));
+		// int month = (cal.get(Calendar.MONTH)) == 0 ? 1 :
+		// (cal.get(Calendar.MONTH));
 		int month = (cal.get(Calendar.MONTH));
 		month = month + 1;
 		Date startDate = DateUtils.formatStringToDate("1" + "-" + month + "-" + (cal.get(Calendar.YEAR)));
@@ -315,8 +357,7 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public List<AccountLedgerDto> findDebitCreditBySDateAndEDate(StringBuffer sf, ChartOfAccount coa, Date startDate,
-			Date endDate) throws SystemException {
+	public List<AccountLedgerDto> findDebitCreditBySDateAndEDate(StringBuffer sf, ChartOfAccount coa, Date startDate, Date endDate) throws SystemException {
 		List<AccountLedgerDto> result = null;
 		try {
 			result = ledgerListingReportDAO.findDebitCreditBySDateAndEDate(sf, coa, startDate, endDate);
@@ -331,8 +372,7 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public List<GenLedgerDto> findGenLedgerListing(LedgerDto ledgerDto, ChartOfAccount targetCoa)
-			throws SystemException {
+	public List<GenLedgerDto> findGenLedgerListing(LedgerDto ledgerDto, ChartOfAccount targetCoa) throws SystemException {
 		List<GenLedgerDto> result = new ArrayList<GenLedgerDto>();
 		try {
 			// List<AccountLedgerDto> debitCreditList = new
@@ -379,23 +419,25 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 
 				// --- between start date and end date start ---
 
-				List<GLDBDto> ledgerList = ledgerListingReportDAO.findGeneralLedgerList(ledgerDto, coa, startDate,
-						endDate);
+				List<GLDBDto> ledgerList = ledgerListingReportDAO.findGeneralLedgerList(ledgerDto, coa, startDate, endDate);
 				for (GLDBDto dto : ledgerList) {
 					srNo += 1;
 					if (coa.getAcType().equals(AccountType.A) || coa.getAcType().equals(AccountType.E)) {
 						dblBalance = dblBalance.subtract(dto.getCredit());
 						dblBalance = dblBalance.add(dto.getDebit());
-//						dblBalance = new BigDecimal(dblBalance.doubleValue() - dto.getCredit().doubleValue());
-//						dblBalance = new BigDecimal(dblBalance.doubleValue() + dto.getDebit().doubleValue());
+						// dblBalance = new BigDecimal(dblBalance.doubleValue()
+						// - dto.getCredit().doubleValue());
+						// dblBalance = new BigDecimal(dblBalance.doubleValue()
+						// + dto.getDebit().doubleValue());
 					} else if (coa.getAcType().equals(AccountType.I) || coa.getAcType().equals(AccountType.L)) {
 						dblBalance = dblBalance.add(dto.getCredit());
 						dblBalance = dblBalance.subtract(dto.getDebit());
-//						dblBalance = new BigDecimal(dblBalance.doubleValue() + dto.getCredit().doubleValue());
-//						dblBalance = new BigDecimal(dblBalance.doubleValue() - dto.getDebit().doubleValue());
+						// dblBalance = new BigDecimal(dblBalance.doubleValue()
+						// + dto.getCredit().doubleValue());
+						// dblBalance = new BigDecimal(dblBalance.doubleValue()
+						// - dto.getDebit().doubleValue());
 					}
-					detailList.add(new GenLedgerDetail(dto.getDebit(), dto.getCredit(), dblBalance,
-							dto.getSettlementDate(), srNo));
+					detailList.add(new GenLedgerDetail(dto.getDebit(), dto.getCredit(), dblBalance, dto.getSettlementDate(), srNo));
 				}
 				srNo += 1;
 				detailList.add(new GenLedgerDetail(BigDecimal.ZERO, BigDecimal.ZERO, dblBalance, endDate, srNo));
@@ -416,8 +458,7 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(DateUtils.resetStartDate(ledgerDto.getStartDate()));
-		Date startDate = DateUtils
-				.formatStringToDate("1" + "-" + (cal.get(Calendar.MONTH) + 1) + "-" + (cal.get(Calendar.YEAR)));
+		Date startDate = DateUtils.formatStringToDate("1" + "-" + (cal.get(Calendar.MONTH) + 1) + "-" + (cal.get(Calendar.YEAR)));
 		Date endDate = DateUtils.resetEndDate(DateUtils.minusDays(ledgerDto.getStartDate(), 1));
 
 		List<GLDBDto> unpostedList = ledgerListingReportDAO.findGeneralLedgerList(ledgerDto, coa, startDate, endDate);
@@ -426,13 +467,17 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 			if (coa.getAcType().equals(AccountType.A) || coa.getAcType().equals(AccountType.E)) {
 				result = result.subtract(dto.getCredit());
 				result = result.add(dto.getDebit());
-//				result = new BigDecimal(result.doubleValue() - dto.getCredit().doubleValue());
-//				result = new BigDecimal(result.doubleValue() + dto.getDebit().doubleValue());
+				// result = new BigDecimal(result.doubleValue() -
+				// dto.getCredit().doubleValue());
+				// result = new BigDecimal(result.doubleValue() +
+				// dto.getDebit().doubleValue());
 			} else if (coa.getAcType().equals(AccountType.I) || coa.getAcType().equals(AccountType.L)) {
 				result = result.add(dto.getCredit());
 				result = result.subtract(dto.getDebit());
-//				result = new BigDecimal(result.doubleValue() + dto.getCredit().doubleValue());
-//				result = new BigDecimal(result.doubleValue() - dto.getDebit().doubleValue());
+				// result = new BigDecimal(result.doubleValue() +
+				// dto.getCredit().doubleValue());
+				// result = new BigDecimal(result.doubleValue() -
+				// dto.getDebit().doubleValue());
 			}
 		}
 

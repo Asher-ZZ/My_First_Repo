@@ -109,7 +109,9 @@ public class TableName {
 	 * View table entity for tlf and tlfhist union all
 	 */
 	public static final String VW_TLF = "VW_TLF";
-	
+
 	/* Gain and Loss */
 	public static final String EXCHANGECONFIG = "EXCHANGECONFIG";
+
+	public static final String CUSTOM_ID_GEN = "CUSTOM_ID_GEN";
 }

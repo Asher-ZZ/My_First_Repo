@@ -34,6 +34,7 @@ import org.ace.accounting.system.trantype.TranCode;
 import org.ace.accounting.system.trantype.TranType;
 import org.ace.accounting.system.trantype.persistence.interfaces.ITranTypeDAO;
 import org.ace.java.component.SystemException;
+import org.ace.java.component.idgen.IDGen;
 import org.ace.java.component.idgen.service.interfaces.ICustomIDGenerator;
 import org.ace.java.component.persistence.exception.DAOException;
 import org.ace.java.component.service.BaseService;
@@ -122,17 +123,63 @@ public class TLFService extends BaseService implements ITLFService {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public String getVoucherNoForVocherTypes(TranCode tranCode) {
+	public String getVoucherNoForVocherTypes(TranCode tranCode, Date settlementDate) {
 		String voucherNo = null;
-		String voucherCodeprefix = "";
+		/*
+		 * String voucherCodeprefix = ""; if
+		 * (TranCode.CSCREDIT.equals(tranCode)) { voucherCodeprefix = "R"; }
+		 * else if (TranCode.CSDEBIT.equals(tranCode)) { voucherCodeprefix =
+		 * "P"; } else { voucherCodeprefix = "J"; }
+		 */
+		int month = DateUtils.getMonthFromDate(settlementDate) + 1;
+		int year = DateUtils.getYearFromDate(settlementDate);
+		IDGen idgen = null;
 		if (TranCode.CSCREDIT.equals(tranCode)) {
-			voucherCodeprefix = "R";
+			idgen = customIDGenerator.findCustomIDGenByBranchCodeMonthandYear(SystemConstants.CREDIT_VOUCHER_NO, month, year,
+					userProcessService.getLoginUser().getBranch().getId());
+			if (null == idgen) {
+				idgen = new IDGen();
+				idgen.setGenerateItem(SystemConstants.CREDIT_VOUCHER_NO);
+				idgen.setPrefix("VOC_/R");
+				idgen.setLength(10);
+				idgen.setMonth(month);
+				idgen.setYear(year);
+				idgen.setBranch(userProcessService.getLoginUser().getBranch());
+				customIDGenerator.insert(idgen);
+
+			}
+			voucherNo = customIDGenerator.getNextId(SystemConstants.CREDIT_VOUCHER_NO, userProcessService.getLoginUser().getBranch().getId(), month, year, settlementDate);
 		} else if (TranCode.CSDEBIT.equals(tranCode)) {
-			voucherCodeprefix = "P";
+			idgen = customIDGenerator.findCustomIDGenByBranchCodeMonthandYear(SystemConstants.DEBIT_VOUCHER_NO, month, year, userProcessService.getLoginUser().getBranch().getId());
+			if (null == idgen) {
+				idgen = new IDGen();
+				idgen.setGenerateItem(SystemConstants.DEBIT_VOUCHER_NO);
+				idgen.setPrefix("VOC_/P");
+				idgen.setLength(10);
+				idgen.setMonth(month);
+				idgen.setYear(year);
+				idgen.setBranch(userProcessService.getLoginUser().getBranch());
+				customIDGenerator.insert(idgen);
+
+			}
+			voucherNo = customIDGenerator.getNextId(SystemConstants.DEBIT_VOUCHER_NO, userProcessService.getLoginUser().getBranch().getId(), month, year, settlementDate);
 		} else {
-			voucherCodeprefix = "J";
+			idgen = customIDGenerator.findCustomIDGenByBranchCodeMonthandYear(SystemConstants.JOURNAL_VOUCHER_NO, month, year,
+					userProcessService.getLoginUser().getBranch().getId());
+			if (null == idgen) {
+				idgen = new IDGen();
+				idgen.setGenerateItem(SystemConstants.JOURNAL_VOUCHER_NO);
+				idgen.setPrefix("VOC_/J");
+				idgen.setLength(10);
+				idgen.setMonth(month);
+				idgen.setYear(year);
+				idgen.setBranch(userProcessService.getLoginUser().getBranch());
+				customIDGenerator.insert(idgen);
+
+			}
+			voucherNo = customIDGenerator.getNextId(SystemConstants.JOURNAL_VOUCHER_NO, userProcessService.getLoginUser().getBranch().getId(), month, year, settlementDate);
 		}
-		voucherNo = customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null, voucherCodeprefix);
+
 		return voucherNo;
 	}
 
@@ -205,8 +252,8 @@ public class TLFService extends BaseService implements ITLFService {
 			TLF tlf = null;
 			Branch branch = null;
 			COASetup coaSetup = null;
-			/* String voucherNo = getVoucherNoForVocherTypes(tranCode); */
-			String voucherNo = voucherDto.getVoucherNo();
+			String voucherNo = getVoucherNoForVocherTypes(tranCode, settlementDate);
+			/* String voucherNo = voucherDto.getVoucherNo(); */
 			branch = userProcessService.getLoginUser().getBranch();
 			// .round(new MathContext(6))
 			voucherDto.setHomeAmount(voucherDto.getAmount().multiply(voucherDto.getHomeExchangeRate()).setScale(2, RoundingMode.HALF_UP));
@@ -345,12 +392,15 @@ public class TLFService extends BaseService implements ITLFService {
 	public String addNewTlfByDto(List<JVdto> dtoList) {
 		String voucherNo;
 		Branch branch = null;
-		String voucherCodePrefix = "J";
+		Date settlementDate = dtoList.get(0).getSettlementDate();
 		try {
-			//voucherNo = customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null, voucherCodePrefix);
+			// voucherNo =
+			// customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null,
+			// voucherCodePrefix);
+			voucherNo = getVoucherNoForVocherTypes(null, settlementDate);
 			// voucherNo =
 			// customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null);
-			voucherNo = dtoList.get(0).getVoucherNo();
+			// voucherNo = dtoList.get(0).getVoucherNo();
 			for (JVdto dto : dtoList) {
 				branch = userProcessService.getLoginUser().getBranch();
 				TLF tlf = new TLF(dto);

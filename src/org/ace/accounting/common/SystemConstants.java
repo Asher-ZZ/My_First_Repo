@@ -10,6 +10,10 @@ public class SystemConstants {
 	public static final int RECORD_COUNT = 5;
 
 	public static final String VOUCHER_NO = "VOUCHER_NO";
+	public static final String DEBIT_VOUCHER_NO = "DEBIT_VOUCHER_NO";
+	public static final String CREDIT_VOUCHER_NO = "CREDIT_VOUCHER_NO";
+	public static final String JOURNAL_VOUCHER_NO = "JOURNAL_VOUCHER_NO";
+
 	public static final String HOME_CURRENCY = "MMK";
 
 	public static final String TRIALPOST = "TRIALPOST";

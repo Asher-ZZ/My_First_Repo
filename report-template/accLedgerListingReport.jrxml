@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="accLedgerListingReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" isFloatColumnFooter="true" resourceBundle="LANGUAGE_en" uuid="dbc8a22b-019f-4dde-a193-e84279b442c6">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="accLedgerListingReport" pageWidth="700" pageHeight="842" columnWidth="660" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" isFloatColumnFooter="true" resourceBundle="LANGUAGE_en" uuid="dbc8a22b-019f-4dde-a193-e84279b442c6">
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -25,6 +25,7 @@
 		<field name="debit" class="java.math.BigDecimal"/>
 		<field name="credit" class="java.math.BigDecimal"/>
 		<field name="dblBalance" class="java.math.BigDecimal"/>
+		<field name="eNo" class="java.lang.String"/>
 	</subDataset>
 	<parameter name="reportTitle" class="java.lang.String"/>
 	<parameter name="startDate" class="java.util.Date"/>
@@ -100,14 +101,14 @@
 				<text><![CDATA[Account Ledger Listing]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="472" y="95" width="29" height="18" uuid="b5d628ac-1681-41ef-af50-1458acade933"/>
+				<reportElement x="576" y="95" width="29" height="18" uuid="b5d628ac-1681-41ef-af50-1458acade933"/>
 				<textElement>
 					<font size="9"/>
 				</textElement>
 				<text><![CDATA[Date]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="501" y="95" width="53" height="18" uuid="20c6a6aa-7460-4e4f-89b6-6ca65ffa857f"/>
+				<reportElement x="605" y="95" width="53" height="18" uuid="20c6a6aa-7460-4e4f-89b6-6ca65ffa857f"/>
 				<textElement textAlignment="Right">
 					<font size="9"/>
 				</textElement>
@@ -132,7 +133,7 @@
 	<detail>
 		<band height="50">
 			<componentElement>
-				<reportElement key="table" x="0" y="0" width="555" height="50" backcolor="#BFE1FF" uuid="2c1c4856-c8f0-4a62-ac30-058f70cc0f8c"/>
+				<reportElement key="table" x="0" y="0" width="660" height="50" backcolor="#BFE1FF" uuid="2c1c4856-c8f0-4a62-ac30-058f70cc0f8c"/>
 				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
 					<datasetRun subDataset="accountLedgerListDataSet" uuid="fa0c0365-fe7a-4939-a728-1eca61a0a376">
 						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{accountLedgerList})]]></dataSourceExpression>
@@ -208,6 +209,41 @@
 							</textField>
 						</jr:detailCell>
 					</jr:column>
+					<jr:column width="90" uuid="edcac2f8-f50d-42e3-8037-0af29fcfca94">
+						<jr:columnHeader height="20" rowSpan="1">
+							<staticText>
+								<reportElement isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="90" height="20" isPrintInFirstWholeBand="true" backcolor="#BFE1FF" uuid="68da4b6c-987f-4d13-97f0-6f6d6bbe9eb6"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font isBold="true"/>
+								</textElement>
+								<text><![CDATA[Voucher No.]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="table_TH" height="28" rowSpan="1">
+							<textField pattern="dd-MM-yyyy">
+								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="90" height="28" isPrintWhenDetailOverflows="true" uuid="77f20c43-ebc1-4f27-9b23-1c2520ee0b93"/>
+								<box>
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement verticalAlignment="Middle">
+									<font isBold="false" isPdfEmbedded="true"/>
+									<paragraph leftIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{eNo} == null? "": $F{eNo}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
 					<jr:column width="163" uuid="7dc4f7a8-7cb4-4e19-a5dc-a716e05b9e39">
 						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column3"/>
 						<jr:columnHeader height="20" rowSpan="1">
@@ -228,7 +264,7 @@
 						</jr:columnHeader>
 						<jr:detailCell style="table_TH" height="28" rowSpan="1">
 							<property name="com.jaspersoft.studio.unit.height" value="px"/>
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="163" height="28" isPrintWhenDetailOverflows="true" uuid="92f31f6f-0135-43ca-a845-df695b972102"/>
 								<box>
 									<pen lineWidth="0.0"/>
@@ -357,9 +393,6 @@
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-                    <jr:columnHeader>
-						<printWhenExpression><![CDATA[$F{srNo} == 1]]></printWhenExpression>
-					</jr:columnHeader>
 				</jr:table>
 			</componentElement>
 		</band>

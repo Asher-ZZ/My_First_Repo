@@ -102,7 +102,6 @@ public class CreditVoucherActionBean extends BaseBean {
 	}
 
 	public void changeRate() {
-		voucherDto.setCcoa(null);
 		if (voucherDto.getCurrency() != null) {
 			double exchangeRate = 0.0;
 			if (null != voucherDto.getSettlementDate()) {
@@ -113,6 +112,15 @@ public class CreditVoucherActionBean extends BaseBean {
 			voucherDto.setHomeExchangeRate(BigDecimal.valueOf(exchangeRate));
 		}
 		PrimeFaces.current().resetInputs("voucherForm:exchangeRate");
+	}
+
+	public void changeDate() {
+		changeRate();
+	}
+
+	public void changeCurrency() {
+		voucherDto.setCcoa(null);
+		changeRate();
 	}
 
 	public void selectCCOAAccountCode() {

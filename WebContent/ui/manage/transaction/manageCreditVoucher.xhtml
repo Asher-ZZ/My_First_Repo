@@ -7,16 +7,12 @@
 			<p:growl globalOnly="true" showDetail="true" sticky="true" life="50000000" />
 			<p:panel>
 				<p:panelGrid id="creditVoucherPanel" columns="2" columnClasses="ui-grid-col-2,ui-grid-col-3" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
-				<h:outputText value="" />
-					<p:message display="text" for="voucherNo" />
-					<h:outputText value="#{label['MANAGE_VOUCHERNO_LABEL']}"  styleClass="input-label mandatory" />
-					<p:inputText id="voucherNo" value="#{CreditVoucherActionBean.voucherDto.voucherNo}"  required="#{not empty param[isRequired.clientId]}" />
 					<h:outputText value="" />
 					<p:message display="text" for="currency" />
 					<h:outputText value="#{label['MANAGE_CREDITVOUCHER_CURRENCY_LABEL']}" styleClass="input-label mandatory" />
 					<p:selectOneMenu id="currency" value="#{CreditVoucherActionBean.voucherDto.currency}" converter="omnifaces.SelectItemsIndexConverter">
 						<f:selectItems value="#{CreditVoucherActionBean.currencyList}" var="cur" itemLabel="#{cur.currencyCode}" itemValue="#{cur}" />
-						<p:ajax process="@this" listener="#{CreditVoucherActionBean.changeRate}" update="currency accountCode description exchangeRate" />
+						<p:ajax process="@this" listener="#{CreditVoucherActionBean.changeCurrency}" update="currency accountCode description exchangeRate" />
 					</p:selectOneMenu>
 					<p:blockUI block="voucherForm" trigger="selectAccountCodeDialogLink" />
 					<p:message display="text" for="accountCode" />
@@ -39,7 +35,7 @@
 					<h:outputText for="startDate" value="Voucher Date" escape="false" />
 					<p:calendar id="startDate" value="#{CreditVoucherActionBean.voucherDto.settlementDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true"
 						maxdate="#{CreditVoucherActionBean.todayDate}" mindate="#{CreditVoucherActionBean.admin ? '':CreditVoucherActionBean.minDate}">
-						<p:ajax event="dateSelect" listener="#{CreditVoucherActionBean.changeRate}" update="startDate exchangeRate " process="@this" />
+						<p:ajax event="dateSelect" listener="#{CreditVoucherActionBean.changeDate}" update="startDate exchangeRate " process="@this" />
 					</p:calendar>
 					<h:outputText value="" />
 					<p:message display="text" for="exchangeRate" />

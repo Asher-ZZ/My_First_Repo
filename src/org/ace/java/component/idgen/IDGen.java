@@ -2,25 +2,37 @@ package org.ace.java.component.idgen;
 
 import java.io.Serializable;
 
+import javax.persistence.Access;
+import javax.persistence.AccessType;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
+import javax.persistence.TableGenerator;
+import javax.persistence.Transient;
 import javax.persistence.Version;
 
+import org.ace.accounting.common.TableName;
 import org.ace.accounting.system.branch.Branch;
+import org.ace.java.component.idgen.service.IDInterceptor;
 
 @Entity
-@Table(name = "CUSTOM_ID_GEN")
+@Table(name = TableName.CUSTOM_ID_GEN)
+@TableGenerator(name = "CUSTOM_GEN", table = "ID_GEN", pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL", pkColumnValue = "CUSTOM_GEN", allocationSize = 10)
 @NamedQueries(value = { @NamedQuery(name = "IDGen.updateIDGen", query = "SELECT r FROM IDGen r WHERE r.generateItem = :generateItem"),
 		@NamedQuery(name = "IDGen.findById", query = "SELECT r FROM IDGen r WHERE r.generateItem = :generateItem") })
+@Access(value = AccessType.FIELD)
+@EntityListeners(IDInterceptor.class)
 public class IDGen implements Serializable {
 	private static final long serialVersionUID = -6752088843819146101L;
-	@Id
+	@Transient
 	private String id;
 	private String generateItem;
 	private int maxValue;
@@ -34,7 +46,31 @@ public class IDGen implements Serializable {
 	private Branch branch;
 	@Version
 	private int version;
+	private int year;
+	private int month;
 
+	public IDGen() {
+
+	}
+
+	public IDGen(String generateItem, int maxValue, String prefix, String suffix, String description, int length, boolean isDateBased, Branch branch, int version, int year,
+			int month) {
+		this.generateItem = generateItem;
+		this.maxValue = maxValue;
+		this.prefix = prefix;
+		this.suffix = suffix;
+		this.description = description;
+		this.length = length;
+		this.isDateBased = isDateBased;
+		this.branch = branch;
+		this.version = version;
+		this.year = year;
+		this.month = month;
+	}
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.TABLE, generator = "CUSTOM_GEN")
+	@Access(value = AccessType.PROPERTY)
 	public String getId() {
 		return id;
 	}
@@ -113,6 +149,22 @@ public class IDGen implements Serializable {
 
 	public void setVersion(int version) {
 		this.version = version;
+	}
+
+	public int getYear() {
+		return year;
+	}
+
+	public void setYear(int year) {
+		this.year = year;
+	}
+
+	public int getMonth() {
+		return month;
+	}
+
+	public void setMonth(int month) {
+		this.month = month;
 	}
 
 	@Override

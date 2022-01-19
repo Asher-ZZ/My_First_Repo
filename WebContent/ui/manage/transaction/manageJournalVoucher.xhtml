@@ -11,17 +11,13 @@
 			<p:panel>
 				<p:panelGrid id="voucherPanel" columns="2" columnClasses="ui-grid-col-6,ui-grid-col-6" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
 					<p:panelGrid columns="2" columnClasses="ui-grid-col-3,ui-grid-col-6" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
-					<h:outputText value="" />
-						<p:message display="text" for="voucherNo" />
-						<h:outputText value="#{label['MANAGE_VOUCHERNO_LABEL']}"  styleClass="input-label mandatory" />
-						<p:inputText id="voucherNo" value="#{JournalVoucherActionBean.dto.voucherNo}"  required="#{not empty param[isRequired.clientId]}"/>
 						<h:outputText value="" />
 						<p:message display="text" for="startDate" />
 						<h:outputText for="startDate" value="Voucher Date" escape="false" />
 						<p:calendar id="startDate" value="#{JournalVoucherActionBean.dto.settlementDate}" disabled="#{JournalVoucherActionBean.curDisabled}" showOn="button"
 							pattern="#{ApplicationSetting.dateFormat}" mask="true" maxdate="#{JournalVoucherActionBean.todayDate}"
 							mindate="#{JournalVoucherActionBean.admin?'': JournalVoucherActionBean.minDate}">
-							<p:ajax event="dateSelect" listener="#{JournalVoucherActionBean.changeRate}" update="startDate exchangeRate acCode acName" process="@this" />
+							<p:ajax event="dateSelect" listener="#{JournalVoucherActionBean.changeDate}" update="startDate exchangeRate" process="@this" />
 						</p:calendar>
 						<h:outputText value="" />
 						<p:message display="text" for="currency" />
@@ -29,7 +25,7 @@
 						<p:selectOneMenu converter="omnifaces.SelectItemsIndexConverter" id="currency" value="#{JournalVoucherActionBean.cur}" required="true"
 							disabled="#{JournalVoucherActionBean.curDisabled}">
 							<f:selectItems itemLabel="#{cur.currencyCode}" itemValue="#{cur}" value="#{JournalVoucherActionBean.curs}" var="cur" />
-							<p:ajax listener="#{JournalVoucherActionBean.changeRate}" process="@this" update="currency acCode acName messages exchangeRate" />
+							<p:ajax listener="#{JournalVoucherActionBean.changeCurrency}" process="@this" update="currency acCode acName messages exchangeRate" />
 						</p:selectOneMenu>
 						<h:outputText value="" />
 						<p:message display="text" for="exchangeRate" />

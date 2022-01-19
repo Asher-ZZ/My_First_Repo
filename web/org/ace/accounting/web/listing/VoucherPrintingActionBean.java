@@ -246,7 +246,7 @@ public class VoucherPrintingActionBean extends BaseBean {
 	private StreamedContent getDownloadValue(List<VPdto> dtoList) {
 		try {
 			List<JasperPrint> prints = new ArrayList<JasperPrint>();
-			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherPrintingReport.jrxml");
+			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherPrintingExcelReport.jrxml");
 			Map parameters = new HashMap();
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
@@ -283,19 +283,14 @@ public class VoucherPrintingActionBean extends BaseBean {
 			exporter.setExporterInput(SimpleExporterInput.getInstance(prints));
 			exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(destFile));
 			SimpleXlsReportConfiguration configuration = new SimpleXlsReportConfiguration();
-			/*
-			 * configuration.setDetectCellType(true);
-			 * configuration.setIgnoreCellBorder(false);
-			 * configuration.setAutoFitPageHeight(true);
-			 * configuration.setCollapseRowSpan(false);
-			 * configuration.setFontSizeFixEnabled(true);
-			 * configuration.setColumnWidthRatio(2F);
-			 * configuration.setRemoveEmptySpaceBetweenRows(false);
-			 * configuration.setDetectCellType(true);
-			 */
-			configuration.setColumnWidthRatio(2F);
-			configuration.setPrintPageWidth(100);
+
 			configuration.setDetectCellType(true);
+			configuration.setIgnoreCellBorder(false);
+			configuration.setAutoFitPageHeight(true);
+			configuration.setFontSizeFixEnabled(true);
+			configuration.setColumnWidthRatio(0.8F);
+			configuration.setRemoveEmptySpaceBetweenRows(true);
+			configuration.setCollapseRowSpan(true);
 
 			exporter.setConfiguration(configuration);
 			exporter.exportReport();

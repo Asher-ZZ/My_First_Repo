@@ -11,6 +11,7 @@ import org.ace.accounting.dto.VPdto;
 import org.ace.accounting.report.CashBookCriteria;
 import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.currency.Currency;
+import org.ace.accounting.web.listing.TransactionType;
 import org.ace.accounting.web.listing.VoucherListingType;
 import org.ace.java.component.persistence.exception.DAOException;
 
@@ -26,7 +27,6 @@ import org.ace.java.component.persistence.exception.DAOException;
 public interface IListingReportDAO {
 	public List<CoaListingDto> findAllCoaList() throws DAOException;
 
-
 	/**
 	 * 
 	 * @param criteria
@@ -38,13 +38,14 @@ public interface IListingReportDAO {
 
 	public List<VPFTdto> findFromVoucherNo(Date startDate, Date endDate, Branch branch);
 
+	public List<VPFTdto> findFromVoucherNoForGenJournal(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType);
+
 	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromId, String toId);
 
 	public List<VPdto> findVoucherPrinting(Date startDate, Date endDate);
 
+	List<VLdto> findVoucherListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean isOnlyVoucher, boolean reverse);
 
-
-	List<VLdto> findVoucherListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch,
-			Currency currency, Boolean isOnlyVoucher,boolean reverse);
+	List<VLdto> findGenLournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType);
 
 }
