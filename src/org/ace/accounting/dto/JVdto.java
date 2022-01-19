@@ -31,8 +31,8 @@ public class JVdto {
 	private Branch branch;
 
 	private Date settlementDate;
-	
-	private String voucherNo;
+
+	// private String voucherNo;
 
 	public JVdto() {
 		homeAmount = BigDecimal.ZERO;
@@ -124,14 +124,6 @@ public class JVdto {
 
 	public BigDecimal getExchangeRate() {
 		return exchangeRate;
-	}
-
-	public String getVoucherNo() {
-		return voucherNo;
-	}
-
-	public void setVoucherNo(String voucherNo) {
-		this.voucherNo = voucherNo;
 	}
 
 	@Override

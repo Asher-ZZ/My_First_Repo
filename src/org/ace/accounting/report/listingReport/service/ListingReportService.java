@@ -1,6 +1,5 @@
 package org.ace.accounting.report.listingReport.service;
 
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -120,32 +119,10 @@ public class ListingReportService extends BaseService implements IListingReportS
 		List<VLdto> result;
 		try {
 			result = listingReportDAO.findGenLournalListingReport(type, startDate, endDate, branch, currency, tType);
-			VLdto grandTotal = getGrandTotal(result);
 		} catch (DAOException e) {
 			throw new SystemException(e.getErrorCode(), "Failed to find General Journal listing report)", e);
 		}
 		return result;
-	}
-
-	public VLdto getGrandTotal(List<VLdto> result) {
-
-		double credit = 0;
-		double debit = 0;
-
-		double credit_Home = 0;
-		double debit_Home = 0;
-
-		for (VLdto dto : result) {
-
-			debit += dto.getDebit() == null ? 0 : dto.getDebit().doubleValue();
-			credit += dto.getCredit() == null ? 0 : dto.getCredit().doubleValue();
-			// crCredit_Home += dto.getCrCredit_Home() == null ? 0 :
-			// dto.getCrCredit_Home().doubleValue();
-			// trCredit_Home += dto.getTrCredit_Home() == null ? 0 :
-			// dto.getTrCredit_Home().doubleValue();
-		}
-		VLdto grandTotal = new VLdto(new BigDecimal(debit), new BigDecimal(credit));
-		return grandTotal;
 	}
 
 }

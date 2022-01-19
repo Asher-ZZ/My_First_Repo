@@ -123,6 +123,21 @@ public class TLFService extends BaseService implements ITLFService {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
+	public String getVoucherNoForVocherTypes(TranCode tranCode) {
+		String voucherNo = null;
+		String voucherCodeprefix = "";
+		if (TranCode.CSCREDIT.equals(tranCode)) {
+			voucherCodeprefix = "P";
+		} else if (TranCode.CSDEBIT.equals(tranCode)) {
+			voucherCodeprefix = "R";
+		} else {
+			voucherCodeprefix = "J";
+		}
+		voucherNo = customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null, voucherCodeprefix);
+		return voucherNo;
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
 	public String getVoucherNoForVocherTypes(TranCode tranCode, Date settlementDate) {
 		String voucherNo = null;
 		/*

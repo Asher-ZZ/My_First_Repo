@@ -48,6 +48,8 @@ public interface ITLFService {
 
 	String getVoucherNoForVocherTypes(TranCode tranCode, Date settlementDate);
 
+	String getVoucherNoForVocherTypes(TranCode tranCode);
+
 	List<GainAndLossDTO> findGainAndLosttList(GainAndLossDTO dto);
 
 	List<BalanceSheetDTO> generateBalanceSheetByGroup() throws SystemException;

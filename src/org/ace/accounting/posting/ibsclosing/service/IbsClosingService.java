@@ -150,8 +150,8 @@ public class IbsClosingService implements IibsClosingService {
 		referenceType = "HO_IBS_CLOSING";
 		settlementDate = new Date();
 
-		String iVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRCREDIT);
-		String eVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT);
+		String iVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRCREDIT, null);
+		String eVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT, null);
 
 		currency = ieList.get(0).getCurrency();
 

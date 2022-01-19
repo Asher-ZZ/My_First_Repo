@@ -524,20 +524,4 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 		this.tType = tType;
 	}
 
-	public VLdto getGrandTotal(List<VLdto> detailList) {
-
-		double debit = 0;
-		double credit = 0;
-
-		for (VLdto dto : detailList) {
-
-			debit += dto.getDebit() == null ? 0 : dto.getDebit().doubleValue();
-			credit += dto.getCredit() == null ? 0 : dto.getCredit().doubleValue();
-
-		}
-		VLdto grandTotal = new VLdto(new BigDecimal(debit), new BigDecimal(credit));
-
-		return grandTotal;
-	}
-
 }
