@@ -281,21 +281,6 @@
 		</groupHeader>
 		<groupFooter>
 			<band height="92">
-				<line>
-					<reportElement x="210" y="30" width="100" height="1" uuid="b0f6a2c3-2dfd-4d45-871c-214d5617e46b">
-						<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					</reportElement>
-				</line>
-				<line>
-					<reportElement x="0" y="29" width="100" height="1" uuid="bb34e930-91e3-48d7-b4cf-26c0cfc7239d">
-						<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					</reportElement>
-				</line>
-				<line>
-					<reportElement x="420" y="30" width="100" height="1" uuid="1d2cdd58-4aed-4ede-8df0-20b0cd75b1dc">
-						<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					</reportElement>
-				</line>
 				<staticText>
 					<reportElement x="430" y="40" width="80" height="20" uuid="7cf47798-dc7e-474b-b52b-cff37ee4018c">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
