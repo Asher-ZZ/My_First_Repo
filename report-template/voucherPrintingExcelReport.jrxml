@@ -165,15 +165,15 @@
 					</textElement>
 					<text><![CDATA[Date]]></text>
 				</staticText>
-				<textField>
-					<reportElement x="418" y="84" width="134" height="20" uuid="8c8bb148-fa8d-413d-b05e-8c57c7b14f33"/>
-					<textElement textAlignment="Left" verticalAlignment="Middle">
-						<font fontName="Zawgyi-One" size="8"/>
+				<textField textAdjust="ScaleFont">
+					<reportElement positionType="FixRelativeToBottom" x="411" y="84" width="139" height="20" uuid="8c8bb148-fa8d-413d-b05e-8c57c7b14f33"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Zawgyi-One" size="9"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{voucherNo}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="336" y="84" width="80" height="20" uuid="d97b9395-b081-45bc-b0cc-07c9b775a7f8">
+					<reportElement x="336" y="84" width="75" height="20" uuid="d97b9395-b081-45bc-b0cc-07c9b775a7f8">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -259,17 +259,17 @@
 					<text><![CDATA[(For Return Amt)]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="0" y="144" width="80" height="20" uuid="b7346fc2-6b31-4bd8-855d-a424991d6941">
+					<reportElement x="0" y="148" width="80" height="20" uuid="b7346fc2-6b31-4bd8-855d-a424991d6941">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
-					<textElement textAlignment="Left" verticalAlignment="Middle">
+					<textElement textAlignment="Left" verticalAlignment="Top">
 						<font fontName="Zawgyi-One" size="10"/>
 					</textElement>
 					<text><![CDATA[Descriptions]]></text>
 				</staticText>
-				<textField>
-					<reportElement x="80" y="145" width="475" height="58" isPrintWhenDetailOverflows="true" uuid="b723ea94-20e2-4c70-8e16-5988c9b6dfc9"/>
+				<textField textAdjust="ScaleFont">
+					<reportElement x="80" y="148" width="475" height="58" isPrintWhenDetailOverflows="true" uuid="b723ea94-20e2-4c70-8e16-5988c9b6dfc9"/>
 					<textElement textAlignment="Left" verticalAlignment="Top">
 						<font fontName="Zawgyi-One" size="8" isUnderline="false"/>
 					</textElement>

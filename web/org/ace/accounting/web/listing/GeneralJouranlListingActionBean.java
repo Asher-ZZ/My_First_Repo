@@ -208,13 +208,13 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			generateFileName = "General Journal";
 			String accountType = "";
 			if (type.equals(VoucherListingType.CC)) {
-				accountType = "Credit Voucher Listing";
+				accountType = "Credit Vouchers";
 			} else if (type.equals(VoucherListingType.CD)) {
-				accountType = "Debit Voucher Listing";
+				accountType = "Debit Vouchers";
 			} else if (type.equals(VoucherListingType.T)) {
-				accountType = "Transfer";
+				accountType = "Journal Vouchers";
 			} else if (type.equals(VoucherListingType.A)) {
-				accountType = "Voucher Listing";
+				accountType = "All Vouchers";
 			}
 			parameters.put("ACCOUNT_TYPE", accountType);
 			parameters.put("START_DATE", startDate);
@@ -298,13 +298,13 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			generateFileName = "General Journal";
 			String accountType = "";
 			if (type.equals(VoucherListingType.CC)) {
-				accountType = "Credit Voucher Listing";
+				accountType = "Credit Vouchers";
 			} else if (type.equals(VoucherListingType.CD)) {
-				accountType = "Debit Voucher Listing";
+				accountType = "Debit Vouchers";
 			} else if (type.equals(VoucherListingType.T)) {
-				accountType = "Transfer";
+				accountType = "Journal Vouchers";
 			} else if (type.equals(VoucherListingType.A)) {
-				accountType = "Voucher Listing";
+				accountType = "All Vouchers";
 			}
 			parameters.put("ACCOUNT_TYPE", accountType);
 			parameters.put("START_DATE", startDate);
