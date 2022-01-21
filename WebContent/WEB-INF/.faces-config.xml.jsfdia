@@ -131,20 +131,20 @@
     TARGET="rules:#ui#manage#transaction#manageJournalVoucher.xhtml"
     TITLE="journalVoucher" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
+    ID="voucherEdit::#ui#manage#transaction#editVoucher.xhtml"
+    NAME="output29" PATH="/ui/manage/transaction/editVoucher.xhtml"
+    TARGET="rules:#ui#manage#transaction#editVoucher.xhtml"
+    TITLE="voucherEdit" model-entity="JSFProcessItemOutput"/>
+   <PROCESS-ITEM-OUTPUT
     ID="enquiryOnLedger::#ui#manage#enquiry#manageEnquiryLedger.xhtml"
-    NAME="output29" PATH="/ui/manage/enquiry/manageEnquiryLedger.xhtml"
+    NAME="output30" PATH="/ui/manage/enquiry/manageEnquiryLedger.xhtml"
     TARGET="rules:#ui#manage#enquiry#manageEnquiryLedger.xhtml"
     TITLE="enquiryOnLedger" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
     ID="vocherListing::#ui#manage#listing#voucherListing.xhtml"
-    NAME="output30" PATH="/ui/manage/listing/voucherListing.xhtml"
+    NAME="output31" PATH="/ui/manage/listing/voucherListing.xhtml"
     TARGET="rules:#ui#manage#listing#voucherListing.xhtml"
     TITLE="vocherListing" model-entity="JSFProcessItemOutput"/>
-   <PROCESS-ITEM-OUTPUT
-    ID="accountLedgerListing::#ui#manage#listing#accLedgerListing.xhtml"
-    NAME="output31" PATH="/ui/manage/listing/accLedgerListing.xhtml"
-    TARGET="rules:#ui#manage#listing#accLedgerListing.xhtml"
-    TITLE="accountLedgerListing" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
     ID="generalLedgerListing::#ui#manage#listing#genLedgerListing.xhtml"
     NAME="output32" PATH="/ui/manage/listing/genLedgerListing.xhtml"
@@ -172,36 +172,37 @@
     TARGET="rules:#ui#manage#listing#voucherPrinting.xhtml"
     TITLE="voucherPrinting" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
+    ID="generalJournalListing::#ui#manage#listing#generalJournalListing.xhtml"
+    NAME="output37"
+    PATH="/ui/manage/listing/generalJournalListing.xhtml"
+    TARGET="rules:#ui#manage#listing#generalJournalListing.xhtml"
+    TITLE="generalJournalListing" model-entity="JSFProcessItemOutput"/>
+   <PROCESS-ITEM-OUTPUT
     ID="dailyPosting::#ui#manage#posting#dailyPosting.xhtml"
-    NAME="output37" PATH="/ui/manage/posting/dailyPosting.xhtml"
+    NAME="output38" PATH="/ui/manage/posting/dailyPosting.xhtml"
     TARGET="rules:#ui#manage#posting#dailyPosting.xhtml"
     TITLE="dailyPosting" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
-    ID="ibsClosing::#ui#manage#posting#ibsClosing.xhtml" NAME="output38"
-    PATH="/ui/manage/posting/ibsClosing.xhtml"
-    TARGET="rules:#ui#manage#posting#ibsClosing.xhtml"
-    TITLE="ibsClosing" model-entity="JSFProcessItemOutput"/>
+    ID="yearlyPosting::#ui#manage#posting#yearlyPosting.xhtml"
+    NAME="output39" PATH="/ui/manage/posting/yearlyPosting.xhtml"
+    TARGET="rules:#ui#manage#posting#yearlyPosting.xhtml"
+    TITLE="yearlyPosting" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT ID="dayBook::#ui#manage#report#dayBook.xhtml"
-    NAME="output39" PATH="/ui/manage/report/dayBook.xhtml"
+    NAME="output40" PATH="/ui/manage/report/dayBook.xhtml"
     TARGET="rules:#ui#manage#report#dayBook.xhtml" TITLE="dayBook" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT ID="bankCash::#ui#manage#report#bankCash.xhtml"
-    NAME="output40" PATH="/ui/manage/report/bankCash.xhtml"
+    NAME="output41" PATH="/ui/manage/report/bankCash.xhtml"
     TARGET="rules:#ui#manage#report#bankCash.xhtml" TITLE="bankCash" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
     ID="trialBalance::#ui#manage#report#trialBalance.xhtml"
-    NAME="output41" PATH="/ui/manage/report/trialBalance.xhtml"
+    NAME="output42" PATH="/ui/manage/report/trialBalance.xhtml"
     TARGET="rules:#ui#manage#report#trialBalance.xhtml"
     TITLE="trialBalance" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
     ID="incomeAndExpenditure::#ui#manage#report#incomeAndExpenditure.xhtml"
-    NAME="output42" PATH="/ui/manage/report/incomeAndExpenditure.xhtml"
+    NAME="output43" PATH="/ui/manage/report/incomeAndExpenditure.xhtml"
     TARGET="rules:#ui#manage#report#incomeAndExpenditure.xhtml"
     TITLE="incomeAndExpenditure" model-entity="JSFProcessItemOutput"/>
-   <PROCESS-ITEM-OUTPUT
-    ID="balanceSheet::#ui#manage#report#balanceSheetReport.xhtml"
-    NAME="output43" PATH="/ui/manage/report/balanceSheetReport.xhtml"
-    TARGET="rules:#ui#manage#report#balanceSheetReport.xhtml"
-    TITLE="balanceSheet" model-entity="JSFProcessItemOutput"/>
    <PROCESS-ITEM-OUTPUT
     ID="reportStatement::#ui#manage#report#reportStatement.xhtml"
     NAME="output44" PATH="/ui/manage/report/reportStatement.xhtml"
@@ -382,4 +383,8 @@
   PATH="/ui/manage/report/balanceSheetReport.xhtml" SHAPE="304,1585,0,0" model-entity="JSFProcessGroup"/>
  <PROCESS-ITEM NAME="rules:#ui#manage#posting#ibsClosing.xhtml"
   PATH="/ui/manage/posting/ibsClosing.xhtml" SHAPE="304,1617,0,0" model-entity="JSFProcessGroup"/>
+ <PROCESS-ITEM
+  NAME="rules:#ui#manage#listing#generalJournalListing.xhtml"
+  PATH="/ui/manage/listing/generalJournalListing.xhtml"
+  SHAPE="304,1617,0,0" model-entity="JSFProcessGroup"/>
 </PROCESS>
