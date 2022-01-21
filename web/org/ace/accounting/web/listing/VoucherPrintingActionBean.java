@@ -291,6 +291,7 @@ public class VoucherPrintingActionBean extends BaseBean {
 			configuration.setColumnWidthRatio(0.8F);
 			configuration.setRemoveEmptySpaceBetweenRows(true);
 			configuration.setCollapseRowSpan(true);
+			configuration.setPrintPageTopMargin(50);
 
 			exporter.setConfiguration(configuration);
 			exporter.exportReport();

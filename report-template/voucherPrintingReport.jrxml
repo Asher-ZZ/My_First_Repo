@@ -133,7 +133,7 @@
 		<groupHeader>
 			<band height="182">
 				<image>
-					<reportElement x="21" y="22" width="86" height="29" uuid="80cbe6b0-846f-4505-8c37-dfcc337dd5ee"/>
+					<reportElement x="7" y="33" width="73" height="23" uuid="80cbe6b0-846f-4505-8c37-dfcc337dd5ee"/>
 					<imageExpression><![CDATA[$P{logoPath}]]></imageExpression>
 				</image>
 				<textField>
@@ -271,12 +271,45 @@
 					<textFieldExpression><![CDATA[$F{narration}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="160" y="21" width="180" height="30" uuid="d7492ccc-8c7e-4289-8d13-043db6d470ed"/>
+					<reportElement x="160" y="33" width="180" height="18" uuid="d7492ccc-8c7e-4289-8d13-043db6d470ed"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font size="14"/>
 					</textElement>
 					<text><![CDATA[Journal Voucher]]></text>
 				</staticText>
+				<line>
+					<reportElement x="80" y="106" width="100" height="1" uuid="2ac50185-0236-4052-9510-206001e38ce9">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					</reportElement>
+				</line>
+				<line>
+					<reportElement x="416" y="106" width="135" height="1" uuid="6f1a735c-f346-480a-bf39-3ac10f8f1ce8">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					</reportElement>
+				</line>
+				<line>
+					<reportElement x="80" y="132" width="100" height="1" uuid="47eb75c8-0af2-4b82-9f8e-555573d9cc91">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					</reportElement>
+				</line>
+				<line>
+					<reportElement x="262" y="132" width="73" height="1" uuid="f7fa22ae-7456-4e47-a4f9-3cd5141a58c5">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+						<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					</reportElement>
+				</line>
+				<line>
+					<reportElement x="415" y="132" width="134" height="2" uuid="616dbe44-c97b-42da-aa7b-ac85e0cc63e5">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					</reportElement>
+				</line>
 			</band>
 		</groupHeader>
 		<groupFooter>
@@ -311,6 +344,21 @@
 					</textElement>
 					<text><![CDATA[Prepared By]]></text>
 				</staticText>
+				<line>
+					<reportElement x="0" y="29" width="100" height="1" uuid="3a3eb4dd-fcd0-4232-ad9f-9e89928a99df">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+				</line>
+				<line>
+					<reportElement x="210" y="30" width="100" height="1" uuid="297b96ee-1179-43a6-ab3f-f3a3b4674013">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+				</line>
+				<line>
+					<reportElement x="420" y="30" width="100" height="1" uuid="fb1ddf4b-af19-4549-9d6b-7c17cbec3498">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+				</line>
 			</band>
 		</groupFooter>
 	</group>
