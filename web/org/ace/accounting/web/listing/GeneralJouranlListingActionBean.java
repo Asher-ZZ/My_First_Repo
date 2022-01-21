@@ -367,6 +367,9 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			configuration.setCollapseRowSpan(true);
 			configuration.setFontSizeFixEnabled(true);
 			configuration.setColumnWidthRatio(1.5F);
+			configuration.setPrintPageTopMargin(50);
+			configuration.setPrintPageLeftMargin(50);
+			configuration.setPrintPageRightMargin(30);
 
 			exporter.setConfiguration(configuration);
 

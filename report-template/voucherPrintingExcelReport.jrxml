@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="voucherPrintingExcelReport" pageWidth="595" pageHeight="842" whenNoDataType="BlankPage" columnWidth="535" leftMargin="40" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="LANGUAGE_en" uuid="8f21b2cc-160f-484a-bdfe-520a49085d15">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="voucherPrintingExcelReport" pageWidth="595" pageHeight="842" whenNoDataType="BlankPage" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="LANGUAGE_en" uuid="8f21b2cc-160f-484a-bdfe-520a49085d15">
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -161,7 +161,7 @@
 					</textElement>
 					<text><![CDATA[Date]]></text>
 				</staticText>
-				<textField textAdjust="ScaleFont">
+				<textField textAdjust="ScaleFont" >
 					<reportElement positionType="FixRelativeToBottom" x="414" y="84" width="139" height="20" uuid="8c8bb148-fa8d-413d-b05e-8c57c7b14f33"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Zawgyi-One" size="9"/>
@@ -255,18 +255,18 @@
 					<text><![CDATA[(For Return Amt)]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="6" y="145" width="80" height="20" uuid="b7346fc2-6b31-4bd8-855d-a424991d6941">
+					<reportElement x="6" y="159" width="80" height="25" uuid="b7346fc2-6b31-4bd8-855d-a424991d6941">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
-					<textElement textAlignment="Left" verticalAlignment="Top">
+					<textElement textAlignment="Left" verticalAlignment="Middle">
 						<font fontName="Zawgyi-One" size="10"/>
 					</textElement>
 					<text><![CDATA[Descriptions]]></text>
 				</staticText>
-				<textField textAdjust="ScaleFont">
-					<reportElement x="86" y="145" width="475" height="58" isPrintWhenDetailOverflows="true" uuid="b723ea94-20e2-4c70-8e16-5988c9b6dfc9"/>
-					<textElement textAlignment="Left" verticalAlignment="Top">
+				<textField textAdjust="ScaleFont" >
+					<reportElement x="86" y="159" width="475" height="47" isPrintWhenDetailOverflows="true" uuid="b723ea94-20e2-4c70-8e16-5988c9b6dfc9"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
 						<font fontName="Zawgyi-One" size="8" isUnderline="false"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{narration}]]></textFieldExpression>
@@ -292,20 +292,20 @@
 					</reportElement>
 				</line>
 				<line>
-					<reportElement x="80" y="132" width="100" height="1" uuid="ca26a769-6a13-4ab8-9b80-39aae71d529c">
+					<reportElement x="80" y="130" width="100" height="1" uuid="ca26a769-6a13-4ab8-9b80-39aae71d529c">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
 						<property name="com.jaspersoft.studio.unit.x" value="px"/>
 					</reportElement>
 				</line>
 				<line>
-					<reportElement x="416" y="132" width="134" height="1" uuid="6d26ca34-cba5-4190-9906-313ca4a574c6">
+					<reportElement x="416" y="130" width="134" height="1" uuid="6d26ca34-cba5-4190-9906-313ca4a574c6">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
 					</reportElement>
 				</line>
 				<line>
-					<reportElement x="263" y="132" width="73" height="1" uuid="d3ff89d8-905f-40f8-8c92-65f18f1c5f14">
+					<reportElement x="263" y="130" width="73" height="1" uuid="d3ff89d8-905f-40f8-8c92-65f18f1c5f14">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
 				</line>

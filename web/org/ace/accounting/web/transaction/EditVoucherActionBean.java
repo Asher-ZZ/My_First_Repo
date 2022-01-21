@@ -101,6 +101,7 @@ public class EditVoucherActionBean extends BaseBean {
 	private Date todayDate;
 	private Date minDate;
 	private boolean admin;
+	private BigDecimal rate;
 
 	@PostConstruct
 	public void init() {
@@ -124,6 +125,7 @@ public class EditVoucherActionBean extends BaseBean {
 		selectVoucherNo = false;
 		currency = null;
 		voucherNo = null;
+		rate = BigDecimal.ZERO;
 		branch = new Branch();
 		currencyList = new ArrayList<Currency>();
 		// voucherNoList = new ArrayList<String>();
@@ -166,13 +168,14 @@ public class EditVoucherActionBean extends BaseBean {
 
 				}
 			}
-			homeAmt = editVoucherDto.getLocalAmount().multiply(editVoucherDto.getRate()).setScale(2, RoundingMode.HALF_UP);
+			homeAmt = editVoucherDto.getLocalAmount().multiply(rate).setScale(2, RoundingMode.HALF_UP);
 			editVoucherDto.setTranType(tranType);
 			editVoucherDto.seteNo(voucherNo);
 			editVoucherDto.setCurrency(currency);
 			editVoucherDto.setHomeAmount(homeAmt);
 			editVoucherDto.setReverse(false);
 			editVoucherDto.setBranch(branch);
+			editVoucherDto.setRate(rate);
 			voucherList.add(editVoucherDto);
 			createNew = false;
 			editedData = false;
@@ -199,11 +202,12 @@ public class EditVoucherActionBean extends BaseBean {
 					tranType = tranTypeService.findByTransCode(TranCode.CSCREDIT);
 				}
 			}
-			homeAmt = editVoucherDto.getLocalAmount().multiply(editVoucherDto.getRate()).setScale(2, RoundingMode.HALF_UP);
+			homeAmt = editVoucherDto.getLocalAmount().multiply(rate).setScale(2, RoundingMode.HALF_UP);
 			editVoucherDto.setTranType(tranType);
 			editVoucherDto.setCurrency(currency);
 			editVoucherDto.setRate(editVoucherDto.getRate());
 			editVoucherDto.setHomeAmount(homeAmt);
+			editVoucherDto.setRate(rate);
 
 			cancelNewVoucher();
 		}
@@ -342,6 +346,7 @@ public class EditVoucherActionBean extends BaseBean {
 		voucherList = new ArrayList<EditVoucherDto>();
 
 		this.voucherNo = voucherNo;
+		this.rate = BigDecimal.ONE;
 		oldVoucherList = tlfService.findVoucherListByReverseZero(this.voucherNo);
 		if (!oldVoucherList.isEmpty()) {
 
@@ -514,6 +519,14 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public boolean isAdmin() {
 		return admin;
+	}
+
+	public BigDecimal getRate() {
+		return rate;
+	}
+
+	public void setRate(BigDecimal rate) {
+		this.rate = rate;
 	}
 
 }
