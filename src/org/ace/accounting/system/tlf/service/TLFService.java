@@ -155,7 +155,7 @@ public class TLFService extends BaseService implements ITLFService {
 			if (null == idgen) {
 				idgen = new IDGen();
 				idgen.setGenerateItem(SystemConstants.CREDIT_VOUCHER_NO);
-				idgen.setPrefix("VOC_/R");
+				idgen.setPrefix("VOC/R");
 				idgen.setLength(10);
 				idgen.setMonth(month);
 				idgen.setYear(year);
@@ -169,7 +169,7 @@ public class TLFService extends BaseService implements ITLFService {
 			if (null == idgen) {
 				idgen = new IDGen();
 				idgen.setGenerateItem(SystemConstants.DEBIT_VOUCHER_NO);
-				idgen.setPrefix("VOC_/P");
+				idgen.setPrefix("VOC/P");
 				idgen.setLength(10);
 				idgen.setMonth(month);
 				idgen.setYear(year);
@@ -184,7 +184,7 @@ public class TLFService extends BaseService implements ITLFService {
 			if (null == idgen) {
 				idgen = new IDGen();
 				idgen.setGenerateItem(SystemConstants.JOURNAL_VOUCHER_NO);
-				idgen.setPrefix("VOC_/J");
+				idgen.setPrefix("VOC/J");
 				idgen.setLength(10);
 				idgen.setMonth(month);
 				idgen.setYear(year);
