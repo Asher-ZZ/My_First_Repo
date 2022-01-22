@@ -204,19 +204,22 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 	}
 
 	public void configHomeCurrency() {
+
 		if (currency != null) {
 			isAllCurrency = false;
 			homeCurrencyConverted = false;
 		} else {
 			isAllCurrency = true;
-			homeCurrencyConverted = false;
+			homeCurrencyConverted = true;
 		}
+
 	}
 
 	public boolean generateReport(List<VLdto> dtoList) {
 		try {
 			Map<String, Object> parameters = new HashMap<>();
 			String accountType = "";
+			String homeConvert = null;
 			if (type.equals(VoucherListingType.CC)) {
 				accountType = "Credit Vouchers";
 			} else if (type.equals(VoucherListingType.CD)) {
@@ -226,12 +229,20 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			} else if (type.equals(VoucherListingType.A)) {
 				accountType = "All Vouchers";
 			}
+
+			if (homeCurrencyConverted) {
+				homeConvert = " By Home Amount";
+			} else {
+				homeConvert = " ";
+			}
+
 			parameters.put("ACCOUNT_TYPE", accountType);
 			parameters.put("START_DATE", startDate);
 			parameters.put("END_DATE", endDate);
 
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
 			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getDescription());
+			parameters.put("HOMECUR", homeConvert);
 
 			String newDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("NEWDATE", newDate);
@@ -306,6 +317,7 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
 			String accountType = "";
+			String homeConvert = null;
 			if (type.equals(VoucherListingType.CC)) {
 				accountType = "Credit Vouchers";
 			} else if (type.equals(VoucherListingType.CD)) {
@@ -315,12 +327,20 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			} else if (type.equals(VoucherListingType.A)) {
 				accountType = "All Vouchers";
 			}
+
+			if (homeCurrencyConverted) {
+				homeConvert = " By Home Amount";
+			} else {
+				homeConvert = " ";
+			}
+
 			parameters.put("ACCOUNT_TYPE", accountType);
 			parameters.put("START_DATE", startDate);
 			parameters.put("END_DATE", endDate);
 
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
 			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getDescription());
+			parameters.put("HOMECUR", homeConvert);
 
 			String newDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("NEWDATE", newDate);

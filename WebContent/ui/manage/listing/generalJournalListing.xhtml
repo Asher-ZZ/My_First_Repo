@@ -57,19 +57,24 @@
 					</p:selectOneMenu>
 					<h:outputText value="" />
 					<p:message display="text" for="currency" />
-					<h:outputText for="currency" styleClass="input-label" value="#{label['VL_CURRENCY_LABEL']}" />
+					<h:outputText for="currency" styleClass="input-label" value="#{label['VL_CURRENCY_LABEL']}" escape="false" />
 					<p:selectOneMenu converter="omnifaces.SelectItemsIndexConverter" id="currency" value="#{GeneralJouranlListingActionBean.currency}">
 						<f:selectItem itemLabel=" All currencies " />
 						<f:selectItems itemLabel="#{type.currencyCode}" itemValue="#{type}" value="#{GeneralJouranlListingActionBean.currencies}" var="type" />
+						<p:ajax event="change" update="byHomeCur" listener="#{GeneralJouranlListingActionBean.configHomeCurrency()}" />
 					</p:selectOneMenu>
-					
+					<h:outputText value="" />
+					<p:outputPanel>
+						<p:selectBooleanCheckbox id="byHomeCur" value="#{GeneralJouranlListingActionBean.homeCurrencyConverted}" converter="omnifaces.SelectItemsIndexConverter">
+						</p:selectBooleanCheckbox>
+						<h:outputText value="#{label['MANAGE_ACCLEDGERLISTING_HOMECURRENCYCONVERTED_LABEL']}" styleClass="input-label" />
+					</p:outputPanel>
 					<h:outputText value="" />
 					<p:message display="text" for="chkVoucherNo" />
 					<h:outputText styleClass="input-label" value="FilteredByVoucherNo" escape="false" />
 					<p:selectBooleanCheckbox id="chkVoucherNo" value="#{GeneralJouranlListingActionBean.chkVoucherNo}">
 						<p:ajax listener="#{GeneralJouranlListingActionBean.chkClick}" process="@this" update="@form"  />
 					</p:selectBooleanCheckbox>
-					
 					<h:outputText styleClass="input-label" value="#{label['MANAGE_FROMVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
 					<p:panelGrid styleClass="ui-panelgrid-blank" id="fromVoucherNoPanelGroup">
 						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="fromVoucherNoPanelGroup">

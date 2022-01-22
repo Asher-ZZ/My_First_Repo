@@ -60,6 +60,7 @@
 	<parameter name="ACCOUNT_TYPE" class="java.lang.String"/>
 	<parameter name="TotalDebit" class="java.math.BigDecimal"/>
 	<parameter name="TotalCredit" class="java.math.BigDecimal"/>
+    <parameter name="HOMECUR" class="java.lang.String"/>
 	<field name="voucherList" class="java.util.List"/>
 	<field name="voucherNo" class="java.lang.String"/>
 	<field name="settlementDate" class="java.lang.String"/>
@@ -127,7 +128,7 @@
 				<textElement verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
-				<textFieldExpression><![CDATA[" Currency  : "+$P{CURRENCY}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[" Currency  : "+$P{CURRENCY}+ " " +$P{HOMECUR}]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement x="352" y="18" width="203" height="18" uuid="057b26aa-09f8-47fb-a77e-542966f922aa"/>
