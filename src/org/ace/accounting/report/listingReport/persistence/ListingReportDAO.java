@@ -621,15 +621,12 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 	@SuppressWarnings("unchecked")
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<VLdto> findGenLournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType) {
+	public List<VLdto> findGenLournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean homeCurrencyConverted,
+			TransactionType tType) {
 		List<VLdto> result = null;
-		String localAmount = null;
 		String tableName = "TLF";
+		String localAmount = null;
 		Date budgetStartDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
-		/*
-		 * if (currency == null) { localAmount = "homeAmount"; } else {
-		 * localAmount = "localAmount"; }
-		 */
 
 		try {
 
@@ -639,11 +636,19 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 				tableName = "TLFHIST";
 			}
 
+			if (homeCurrencyConverted) {
+				localAmount = "homeAmount";
+			} else {
+				localAmount = "localAmount";
+			}
+
 			queryString = new StringBuffer(
 					" SELECT NEW org.ace.accounting.dto.VLdto(tlf.settlementDate, tlf.eNo, tlf.ccoa.coa.acCode, tlf.ccoa.coa.acName, tlf.narration,tlf.currency.currencyCode, tlf.rate, "
-							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf.localAmount ELSE  0  END ,"
-							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf.localAmount ELSE  0  END ) FROM "
-							+ tableName + " tlf WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= false AND tlf.paid=true ");
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ,"
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ) FROM " + tableName
+							+ " tlf WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= false AND tlf.paid=true ");
 
 			if (branch != null) {
 				queryString.append(" AND tlf.branch.id = :branchId ");

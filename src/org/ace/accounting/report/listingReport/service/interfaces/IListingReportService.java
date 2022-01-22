@@ -44,6 +44,7 @@ public interface IListingReportService {
 
 	List<VLdto> findVoucherListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean isOnlyVoucher, boolean reverse);
 
-	List<VLdto> findGenJournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType);
+	List<VLdto> findGenJournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean homeCurrencyConverted,
+			TransactionType tType);
 
 }

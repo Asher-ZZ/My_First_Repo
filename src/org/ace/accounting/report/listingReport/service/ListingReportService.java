@@ -115,10 +115,11 @@ public class ListingReportService extends BaseService implements IListingReportS
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<VLdto> findGenJournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType) {
+	public List<VLdto> findGenJournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean homeCurrencyConverted,
+			TransactionType tType) {
 		List<VLdto> result;
 		try {
-			result = listingReportDAO.findGenLournalListingReport(type, startDate, endDate, branch, currency, tType);
+			result = listingReportDAO.findGenLournalListingReport(type, startDate, endDate, branch, currency, homeCurrencyConverted, tType);
 		} catch (DAOException e) {
 			throw new SystemException(e.getErrorCode(), "Failed to find General Journal listing report)", e);
 		}

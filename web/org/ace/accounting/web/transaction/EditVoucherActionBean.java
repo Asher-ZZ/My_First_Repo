@@ -346,12 +346,12 @@ public class EditVoucherActionBean extends BaseBean {
 		voucherList = new ArrayList<EditVoucherDto>();
 
 		this.voucherNo = voucherNo;
-		this.rate = BigDecimal.ONE;
 		oldVoucherList = tlfService.findVoucherListByReverseZero(this.voucherNo);
 		if (!oldVoucherList.isEmpty()) {
 
 			this.currency = oldVoucherList.get(0).getCurrency();
 			this.settlementDate = oldVoucherList.get(0).getSettlementDate();
+			this.rate = oldVoucherList.get(0).getRate();
 			if (voucherType.equals(VoucherType.CASH)) {
 				cashAccount = tlfService.findCashAccountByVoucherNo(this.voucherNo);
 			}

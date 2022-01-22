@@ -103,12 +103,13 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 	private Currency currency;
 	private String dirPath = "/pdf-report/" + "VoucherListingReport" + "/" + System.currentTimeMillis() + "/";
 	private String fileName = "";
-	private String generateFileName = "";
 	private List<VPFTdto> voucherNoList = new ArrayList<VPFTdto>();
 	private List<VPFTdto> filterVoucherNoList;
 	private boolean isOnlyVoucher;
 	private BigDecimal totalDebitAmount;
 	private BigDecimal totalCreditAmount;
+	private boolean homeCurrencyConverted;
+	private boolean isAllCurrency;
 
 	@PostConstruct
 	private void init() {
@@ -192,7 +193,7 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 
 	public void search() {
 		if (validate()) {
-			List<VLdto> dtoList = listingReportService.findGenJournalListingReport(type, startDate, endDate, branch, currency, tType);
+			List<VLdto> dtoList = listingReportService.findGenJournalListingReport(type, startDate, endDate, branch, currency, homeCurrencyConverted, tType);
 			if (dtoList.size() == 0) {
 				addErrorMessage(null, MessageId.NO_RESULT);
 			} else if (generateReport(dtoList)) {
@@ -202,10 +203,19 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 		}
 	}
 
+	public void configHomeCurrency() {
+		if (currency != null) {
+			isAllCurrency = false;
+			homeCurrencyConverted = false;
+		} else {
+			isAllCurrency = true;
+			homeCurrencyConverted = false;
+		}
+	}
+
 	public boolean generateReport(List<VLdto> dtoList) {
 		try {
 			Map<String, Object> parameters = new HashMap<>();
-			generateFileName = "General Journal";
 			String accountType = "";
 			if (type.equals(VoucherListingType.CC)) {
 				accountType = "Credit Vouchers";
@@ -276,7 +286,7 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 
 	public StreamedContent getDownload() {
 		if (validate()) {
-			List<VLdto> dtoList = listingReportService.findGenJournalListingReport(type, startDate, endDate, branch, currency, tType);
+			List<VLdto> dtoList = listingReportService.findGenJournalListingReport(type, startDate, endDate, branch, currency, homeCurrencyConverted, tType);
 			if (dtoList.size() == 0) {
 				addErrorMessage(null, MessageId.NO_RESULT);
 				return null;
@@ -295,7 +305,6 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("genJournalExcelReport.jrxml");
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
-			generateFileName = "General Journal";
 			String accountType = "";
 			if (type.equals(VoucherListingType.CC)) {
 				accountType = "Credit Vouchers";
@@ -525,6 +534,22 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 
 	public void settType(TransactionType tType) {
 		this.tType = tType;
+	}
+
+	public boolean isHomeCurrencyConverted() {
+		return homeCurrencyConverted;
+	}
+
+	public void setHomeCurrencyConverted(boolean homeCurrencyConverted) {
+		this.homeCurrencyConverted = homeCurrencyConverted;
+	}
+
+	public boolean isAllCurrency() {
+		return isAllCurrency;
+	}
+
+	public void setAllCurrency(boolean isAllCurrency) {
+		this.isAllCurrency = isAllCurrency;
 	}
 
 }
