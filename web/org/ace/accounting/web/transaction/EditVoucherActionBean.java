@@ -177,9 +177,11 @@ public class EditVoucherActionBean extends BaseBean {
 			editVoucherDto.setBranch(branch);
 			editVoucherDto.setRate(rate);
 			voucherList.add(editVoucherDto);
-			createNew = false;
-			editedData = false;
-			editVoucherDto = new EditVoucherDto();
+			/*
+			 * createNew = false; editedData = false; editVoucherDto = new
+			 * EditVoucherDto();
+			 */
+			createNewVoucher();
 		}
 	}
 
