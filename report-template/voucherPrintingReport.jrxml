@@ -160,7 +160,7 @@
 					</textElement>
 					<text><![CDATA[Date]]></text>
 				</staticText>
-				<textField>
+				<textField textAdjust="ScaleFont">
 					<reportElement x="416" y="84" width="148" height="20" uuid="8c8bb148-fa8d-413d-b05e-8c57c7b14f33"/>
 					<textElement textAlignment="Left" verticalAlignment="Middle">
 						<font fontName="Zawgyi-One" size="8"/>
@@ -263,7 +263,7 @@
 					</textElement>
 					<text><![CDATA[Descriptions]]></text>
 				</staticText>
-				<textField isBlankWhenNull="true">
+				<textField isBlankWhenNull="true" textAdjust="ScaleFont">
 					<reportElement x="80" y="145" width="474" height="37" isPrintWhenDetailOverflows="true" uuid="b723ea94-20e2-4c70-8e16-5988c9b6dfc9"/>
 					<textElement textAlignment="Left" verticalAlignment="Top">
 						<font fontName="Zawgyi-One" size="8" isUnderline="false"/>

@@ -303,7 +303,7 @@
 										<bottomPen lineWidth="0.0"/>
 										<rightPen lineWidth="0.0"/>
 									</box>
-									<textElement textAlignment="Center" verticalAlignment="Top">
+									<textElement textAlignment="Center" verticalAlignment="Middle">
 										<font fontName="Zawgyi-One" size="8" isBold="true"/>
 									</textElement>
 									<textFieldExpression><![CDATA[$F{srNo}]]></textFieldExpression>
@@ -341,16 +341,16 @@
 						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column2"/>
 						<jr:groupHeader groupName="voucherNo">
 							<jr:cell height="30" rowSpan="1">
-								<textField pattern="">
+								<textField textAdjust="ScaleFont" pattern="">
 									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="40" height="30" uuid="51865e37-d55d-4fa1-af44-1adefb733771"/>
 									<box>
 										<topPen lineWidth="0.25"/>
 										<bottomPen lineWidth="0.0"/>
 									</box>
-									<textElement textAlignment="Center" verticalAlignment="Top">
-										<font fontName="Zawgyi-One" size="8" isBold="true"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Zawgyi-One" size="7" isBold="true"/>
 									</textElement>
-									<textFieldExpression><![CDATA[new SimpleDateFormat("dd/MM/yyyy").format($F{settlementDate})]]></textFieldExpression>
+									<textFieldExpression><![CDATA[new SimpleDateFormat("dd-MM-yyyy").format($F{settlementDate})]]></textFieldExpression>
 								</textField>
 							</jr:cell>
 						</jr:groupHeader>
@@ -392,8 +392,8 @@
 										<topPen lineWidth="0.25"/>
 										<bottomPen lineWidth="0.0"/>
 									</box>
-									<textElement textAlignment="Center" verticalAlignment="Top">
-										<font fontName="Zawgyi-One" size="8" isBold="true"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Zawgyi-One" size="7" isBold="true"/>
 									</textElement>
 									<textFieldExpression><![CDATA[$F{voucherNo}]]></textFieldExpression>
 								</textField>

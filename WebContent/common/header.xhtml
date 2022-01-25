@@ -18,7 +18,8 @@
 				</td>
 				<td align="right" width="30%">
 					<div style="margin-top: 20px;">
-					<h:panelGrid columns="4">
+					<h:panelGrid columns="5">
+					<h:outputText value="version : 2.0.1|" style="font-family:Century;font-size:14px;" />
 						<h:outputText rendered="#{empty sessionScope.LoginUser ? false : true}" style="font-family:Adobe Garamond Pro;font-size:14px;" value="Welcome : #{sessionScope.LoginUser.name} | "/>
 						<h:commandLink id="currentUser" rendered="#{empty sessionScope.LoginUser ? false : true}" action="#{LoginBean.editUser}">
 								<h:panelGrid columns="2">
