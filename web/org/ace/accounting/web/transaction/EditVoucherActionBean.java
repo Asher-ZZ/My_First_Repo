@@ -287,6 +287,7 @@ public class EditVoucherActionBean extends BaseBean {
 		try {
 			tlfService.reverseVoucher(oldVoucherList, true, voucherType);
 			addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
+			voucherType = VoucherType.CASH;
 			createNewEditVoucher();
 			rebindData();
 		} catch (SystemException e) {
