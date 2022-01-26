@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="accLedgerListingReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" isFloatColumnFooter="true" resourceBundle="LANGUAGE_en" isIgnorePagination="true" uuid="dbc8a22b-019f-4dde-a193-e84279b442c6">
-	<property name="ireport.zoom" value="1.610510000000001"/>
+	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<property name="net.sf.jasperreports.export.xls.exclude.origin.keep.first.band.4" value="columnHeader"/>
@@ -25,6 +25,7 @@
 		<field name="debit" class="java.math.BigDecimal"/>
 		<field name="credit" class="java.math.BigDecimal"/>
 		<field name="dblBalance" class="java.math.BigDecimal"/>
+		<field name="eNo" class="java.lang.String"/>
 	</subDataset>
 	<parameter name="reportTitle" class="java.lang.String"/>
 	<parameter name="startDate" class="java.util.Date"/>
@@ -155,7 +156,7 @@
 								<text><![CDATA[Sr No.]]></text>
 							</staticText>
 						</jr:columnHeader>
-						<jr:detailCell style="table_TH" height="28" rowSpan="1">
+						<jr:detailCell style="table_TH" height="30" rowSpan="1">
 							<textField>
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="43" height="28" isPrintWhenDetailOverflows="true" uuid="57aa6d6c-1ce2-42df-bea4-9b4a8d2c994a"/>
 								<box>
@@ -190,7 +191,7 @@
 								<text><![CDATA[Date]]></text>
 							</staticText>
 						</jr:columnHeader>
-						<jr:detailCell style="table_TH" height="28" rowSpan="1">
+						<jr:detailCell style="table_TH" height="30" rowSpan="1">
 							<textField pattern="dd-MM-yyyy">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="73" height="28" isPrintWhenDetailOverflows="true" uuid="fb6bc955-0743-4716-aee8-c297a1d9d6b8"/>
 								<box>
@@ -205,6 +206,41 @@
 									<paragraph leftIndent="2"/>
 								</textElement>
 								<textFieldExpression><![CDATA[$F{settlementDate}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="90" uuid="5953513e-ec6a-4dbe-87e1-97713e1df62b">
+						<jr:columnHeader height="30" rowSpan="1">
+							<staticText>
+								<reportElement isPrintRepeatedValues="false" mode="Opaque" x="0" y="0" width="90" height="30" isPrintInFirstWholeBand="true" backcolor="#BFE1FF" uuid="1b248b62-a2f2-4e74-8b7e-262ccdaab3bc"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Voucher No.]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="table_TH" height="30" rowSpan="1">
+							<textField pattern="dd-MM-yyyy">
+								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="90" height="30" isPrintWhenDetailOverflows="true" uuid="99ae3c58-05a6-45c5-be06-f27ab52a5e6e"/>
+								<box>
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement verticalAlignment="Middle">
+									<font isBold="false" isPdfEmbedded="true"/>
+									<paragraph leftIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{eNo} == null? "": $F{eNo}]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -226,9 +262,9 @@
 								<text><![CDATA[Transaction Type]]></text>
 							</staticText>
 						</jr:columnHeader>
-						<jr:detailCell style="table_TH" height="28" rowSpan="1">
+						<jr:detailCell style="table_TH" height="30" rowSpan="1">
 							<property name="com.jaspersoft.studio.unit.height" value="px"/>
-							<textField textAdjust="StretchHeight">
+							<textField  textAdjust="StretchHeight">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="163" height="28" isPrintWhenDetailOverflows="true" uuid="92f31f6f-0135-43ca-a845-df695b972102"/>
 								<box>
 									<pen lineWidth="0.0"/>
@@ -263,7 +299,7 @@
 								<text><![CDATA[Debit]]></text>
 							</staticText>
 						</jr:columnHeader>
-						<jr:detailCell style="table_TH" height="28" rowSpan="1">
+						<jr:detailCell style="table_TH" height="30" rowSpan="1">
 							<textField pattern="#,##0.00" isBlankWhenNull="true">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="94" height="28" isPrintWhenDetailOverflows="true" uuid="218f1aad-3696-46bd-b2a6-f10ff9d672b0">
 									<printWhenExpression><![CDATA[$F{debit}.equals(BigDecimal.ZERO) ? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
@@ -301,7 +337,7 @@
 								<text><![CDATA[Credit]]></text>
 							</staticText>
 						</jr:columnHeader>
-						<jr:detailCell style="table_TH" height="28" rowSpan="1">
+						<jr:detailCell style="table_TH" height="30" rowSpan="1">
 							<textField pattern="#,##0.00" isBlankWhenNull="true">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="97" height="28" isPrintWhenDetailOverflows="true" uuid="dad77338-6ab0-4542-8c30-8c8b1b921bd2">
 									<printWhenExpression><![CDATA[$F{credit}.equals(BigDecimal.ZERO) ? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
@@ -339,7 +375,7 @@
 								<text><![CDATA[Balance]]></text>
 							</staticText>
 						</jr:columnHeader>
-						<jr:detailCell style="table_TH" height="28" rowSpan="1">
+						<jr:detailCell style="table_TH" height="30" rowSpan="1">
 							<textField pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="84" height="28" isPrintWhenDetailOverflows="true" uuid="9405dace-800b-4161-941b-be6a9eddceb4"/>
 								<box>
