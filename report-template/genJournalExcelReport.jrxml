@@ -38,6 +38,9 @@
 		<field name="curCode" class="java.lang.String">
 			<fieldDescription><![CDATA[curCode]]></fieldDescription>
 		</field>
+		<field name="exchangeRate" class="java.math.BigDecimal">
+			<fieldDescription><![CDATA[exchangeRate]]></fieldDescription>
+		</field>
 		<variable name="debitSubTotal" class="java.math.BigDecimal" calculation="Sum">
 			<variableExpression><![CDATA[$F{debit}]]></variableExpression>
 		</variable>
@@ -60,7 +63,7 @@
 	<parameter name="ACCOUNT_TYPE" class="java.lang.String"/>
 	<parameter name="TotalDebit" class="java.math.BigDecimal"/>
 	<parameter name="TotalCredit" class="java.math.BigDecimal"/>
-    <parameter name="HOMECUR" class="java.lang.String"/>
+	<parameter name="HOMECUR" class="java.lang.String"/>
 	<field name="voucherList" class="java.util.List"/>
 	<field name="voucherNo" class="java.lang.String"/>
 	<field name="settlementDate" class="java.lang.String"/>
@@ -188,7 +191,7 @@
 				<text><![CDATA[Voucher No.]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="140" y="10" width="70" height="30" uuid="afc5eb6d-fbed-41f9-9f6f-1d5bb1ad241e">
+				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="140" y="10" width="60" height="30" uuid="afc5eb6d-fbed-41f9-9f6f-1d5bb1ad241e">
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 				</reportElement>
 				<box>
@@ -203,7 +206,7 @@
 				<text><![CDATA[Account Code]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="210" y="10" width="87" height="30" uuid="b707c5d5-6a12-47a7-9d7f-5c3fa10e9ba7">
+				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="200" y="10" width="80" height="30" uuid="b707c5d5-6a12-47a7-9d7f-5c3fa10e9ba7">
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 				</reportElement>
 				<box>
@@ -218,7 +221,7 @@
 				<text><![CDATA[Account Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="297" y="10" width="105" height="30" uuid="8a6b56a7-0fef-4b20-92e2-73d50e7afad8">
+				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="280" y="10" width="102" height="30" uuid="8a6b56a7-0fef-4b20-92e2-73d50e7afad8">
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 				</reportElement>
 				<box>
@@ -233,7 +236,7 @@
 				<text><![CDATA[Particular]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="442" y="10" width="58" height="30" uuid="f11d37d6-a29e-4dcb-b3ae-b90f54387fc8">
+				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="447" y="10" width="58" height="30" uuid="f11d37d6-a29e-4dcb-b3ae-b90f54387fc8">
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 				</reportElement>
 				<box>
@@ -248,7 +251,7 @@
 				<text><![CDATA[Debit ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="500" y="10" width="58" height="30" uuid="2c5ffa01-ddda-4d06-bd2c-2959e7cebfa8">
+				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="505" y="10" width="58" height="30" uuid="2c5ffa01-ddda-4d06-bd2c-2959e7cebfa8">
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 				</reportElement>
 				<box>
@@ -263,7 +266,7 @@
 				<text><![CDATA[Credit]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="402" y="10" width="40" height="30" uuid="cc9376fc-fb45-45c0-bcf8-2129587eeaea">
+				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="412" y="10" width="35" height="30" uuid="cc9376fc-fb45-45c0-bcf8-2129587eeaea">
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 				</reportElement>
 				<box>
@@ -276,6 +279,21 @@
 					<font size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Cur]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="table_TH" positionType="FixRelativeToBottom" x="382" y="10" width="30" height="30" uuid="e9e1dff9-0291-40e6-bed2-97cd72c0c1d1">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Rate]]></text>
 			</staticText>
 		</band>
 	</columnHeader>
@@ -427,13 +445,13 @@
 							</staticText>
 						</jr:detailCell>
 					</jr:column>
-					<jr:column width="70" uuid="9e5f098d-3588-4464-a690-b5650148164d">
+					<jr:column width="60" uuid="9e5f098d-3588-4464-a690-b5650148164d">
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column6"/>
 						<jr:groupHeader groupName="voucherNo">
 							<jr:cell height="30" rowSpan="1">
 								<staticText>
-									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="70" height="30" uuid="d1e45ce9-d035-4c6b-be4c-e8ef4ada7b8a">
+									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="60" height="30" uuid="d1e45ce9-d035-4c6b-be4c-e8ef4ada7b8a">
 										<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 									</reportElement>
 									<box>
@@ -450,7 +468,7 @@
 						<jr:groupFooter groupName="voucherNo">
 							<jr:cell height="18" rowSpan="1">
 								<staticText>
-									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="70" height="18" backcolor="#FFFFFF" uuid="bb0a71e8-8474-4fa3-ac9a-64bc2c2975ac"/>
+									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="60" height="18" backcolor="#FFFFFF" uuid="bb0a71e8-8474-4fa3-ac9a-64bc2c2975ac"/>
 									<box>
 										<pen lineWidth="0.0"/>
 										<topPen lineWidth="0.0"/>
@@ -464,7 +482,7 @@
 						</jr:groupFooter>
 						<jr:detailCell height="40" rowSpan="1">
 							<textField pattern="">
-								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="70" height="40" uuid="fd190487-0f32-4afa-a8aa-d636d09bf5c4"/>
+								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="60" height="40" uuid="fd190487-0f32-4afa-a8aa-d636d09bf5c4"/>
 								<box>
 									<pen lineWidth="0.0"/>
 									<topPen lineWidth="0.0"/>
@@ -479,11 +497,11 @@
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-					<jr:column width="87" uuid="381e9a62-bac1-4137-8b4f-f77a6e1f8c53">
+					<jr:column width="80" uuid="381e9a62-bac1-4137-8b4f-f77a6e1f8c53">
 						<jr:groupHeader groupName="voucherNo">
 							<jr:cell height="30" rowSpan="1">
 								<staticText>
-									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="87" height="30" uuid="0bbaef38-9672-4bef-aa9c-e96d3bc52ea2">
+									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="80" height="30" uuid="0bbaef38-9672-4bef-aa9c-e96d3bc52ea2">
 										<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 									</reportElement>
 									<box>
@@ -500,7 +518,7 @@
 						<jr:groupFooter groupName="voucherNo">
 							<jr:cell height="18" rowSpan="1">
 								<staticText>
-									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="87" height="18" backcolor="#FFFFFF" uuid="8a061a8c-dbcb-4ee2-8add-9e5b2cc250c8"/>
+									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="80" height="18" backcolor="#FFFFFF" uuid="8a061a8c-dbcb-4ee2-8add-9e5b2cc250c8"/>
 									<box>
 										<pen lineWidth="0.0"/>
 										<topPen lineWidth="0.0"/>
@@ -514,7 +532,7 @@
 						</jr:groupFooter>
 						<jr:detailCell height="40" rowSpan="1">
 							<textField textAdjust="ScaleFont" pattern="">
-								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="87" height="40" uuid="83b485cf-9ac6-4011-8156-82967d14c82e"/>
+								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="80" height="40" uuid="83b485cf-9ac6-4011-8156-82967d14c82e"/>
 								<box>
 									<pen lineWidth="0.0"/>
 									<topPen lineWidth="0.0"/>
@@ -529,13 +547,13 @@
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-					<jr:column width="105" uuid="6a2ecbbf-cbd8-41cf-ab36-30ae4bf9d756">
+					<jr:column width="102" uuid="6a2ecbbf-cbd8-41cf-ab36-30ae4bf9d756">
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 						<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column7"/>
 						<jr:groupHeader groupName="voucherNo">
 							<jr:cell height="30" rowSpan="1">
 								<staticText>
-									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="105" height="30" uuid="7696b175-c135-48da-9a72-c32d5f139629">
+									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="102" height="30" uuid="7696b175-c135-48da-9a72-c32d5f139629">
 										<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 									</reportElement>
 									<box>
@@ -552,7 +570,7 @@
 						<jr:groupFooter groupName="voucherNo">
 							<jr:cell height="18" rowSpan="1">
 								<staticText>
-									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="105" height="18" backcolor="#FFFFFF" uuid="6f7bd3b3-f048-4494-b747-7ae9f76f3b7a"/>
+									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="102" height="18" backcolor="#FFFFFF" uuid="6f7bd3b3-f048-4494-b747-7ae9f76f3b7a"/>
 									<box>
 										<pen lineWidth="0.0"/>
 										<topPen lineWidth="0.0"/>
@@ -565,8 +583,8 @@
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell height="40" rowSpan="1">
-							<textField textAdjust="ScaleFont" >
-								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="105" height="40" uuid="48b037d0-e1dd-4542-bb89-4ac57da0be79">
+							<textField textAdjust="ScaleFont">
+								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="102" height="40" uuid="48b037d0-e1dd-4542-bb89-4ac57da0be79">
 									<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 								</reportElement>
 								<box>
@@ -583,11 +601,61 @@
 							</textField>
 						</jr:detailCell>
 					</jr:column>
-					<jr:column width="40" uuid="3ec0d92e-7b29-48b9-92e2-90536f3877c9">
+					<jr:column width="30" uuid="86454fed-6b07-4102-a9bd-d93438e30541">
 						<jr:groupHeader groupName="voucherNo">
 							<jr:cell height="30" rowSpan="1">
 								<staticText>
-									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="40" height="30" uuid="c4530874-2aa2-4a20-90ca-d767e9ca56a5">
+									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="30" height="30" backcolor="#FFFFFF" uuid="0acc2c95-2760-4316-a1e0-b7e04863d7d0"/>
+									<box>
+										<pen lineWidth="0.0"/>
+										<topPen lineWidth="0.0"/>
+										<leftPen lineWidth="0.0"/>
+										<bottomPen lineWidth="0.0"/>
+										<rightPen lineWidth="0.0"/>
+									</box>
+									<text><![CDATA[]]></text>
+								</staticText>
+							</jr:cell>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="voucherNo">
+							<jr:cell height="18" rowSpan="1">
+								<staticText>
+									<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="30" height="18" backcolor="#FFFFFF" uuid="436cbb49-2e9d-450e-8ca2-ef79fb021975"/>
+									<box>
+										<pen lineWidth="0.0"/>
+										<topPen lineWidth="0.0"/>
+										<leftPen lineWidth="0.0"/>
+										<bottomPen lineWidth="0.25"/>
+										<rightPen lineWidth="0.0"/>
+									</box>
+									<text><![CDATA[]]></text>
+								</staticText>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:detailCell height="40" rowSpan="1">
+							<textField>
+								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="30" height="40" uuid="1f69d28d-57d3-40be-a0a3-b173e018c6e8">
+									<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+								</reportElement>
+								<box>
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Zawgyi-One" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{exchangeRate}.setScale(2, RoundingMode.CEILING)]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="35" uuid="3ec0d92e-7b29-48b9-92e2-90536f3877c9">
+						<jr:groupHeader groupName="voucherNo">
+							<jr:cell height="30" rowSpan="1">
+								<staticText>
+									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="35" height="30" uuid="c4530874-2aa2-4a20-90ca-d767e9ca56a5">
 										<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 									</reportElement>
 									<box>
@@ -604,7 +672,7 @@
 						<jr:groupFooter groupName="voucherNo">
 							<jr:cell height="18" rowSpan="1">
 								<staticText>
-									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="40" height="18" backcolor="#CCFFFE" uuid="b8caa37d-c084-42a7-83b8-1afcf5eb6a64"/>
+									<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="35" height="18" backcolor="#CCFFFE" uuid="b8caa37d-c084-42a7-83b8-1afcf5eb6a64"/>
 									<box>
 										<topPen lineWidth="0.0"/>
 										<leftPen lineWidth="0.0"/>
@@ -619,7 +687,7 @@
 						</jr:groupFooter>
 						<jr:detailCell height="40" rowSpan="1">
 							<textField>
-								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="40" height="40" uuid="4f2858c2-a13b-44f9-9bf9-94ea077ce815">
+								<reportElement style="table_TD" positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="35" height="40" uuid="4f2858c2-a13b-44f9-9bf9-94ea077ce815">
 									<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 								</reportElement>
 								<box>
@@ -753,7 +821,7 @@
 	<summary>
 		<band height="50">
 			<staticText>
-				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="356" y="0" width="83" height="18" backcolor="#CCFFFE" uuid="55eb7a33-8e8d-442a-bef1-98958c0d8015"/>
+				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="364" y="0" width="83" height="18" backcolor="#CCFFFE" uuid="55eb7a33-8e8d-442a-bef1-98958c0d8015"/>
 				<box>
 					<topPen lineWidth="0.0"/>
 					<leftPen lineWidth="0.0"/>
@@ -766,7 +834,7 @@
 				<text><![CDATA[Grand Total]]></text>
 			</staticText>
 			<textField pattern="#,##0.00">
-				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="439" y="0" width="58" height="18" backcolor="#CCFFFE" uuid="f0ba7028-a010-467b-8f27-8743f8fef877"/>
+				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="447" y="0" width="58" height="18" backcolor="#CCFFFE" uuid="f0ba7028-a010-467b-8f27-8743f8fef877"/>
 				<box>
 					<topPen lineWidth="0.0"/>
 					<leftPen lineWidth="0.0"/>
@@ -780,7 +848,7 @@
 				<textFieldExpression><![CDATA[$P{TotalDebit}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="497" y="0" width="61" height="18" backcolor="#CCFFFE" uuid="2303bdaa-28a6-4f29-b9b6-8b4202805533"/>
+				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="505" y="0" width="58" height="18" backcolor="#CCFFFE" uuid="2303bdaa-28a6-4f29-b9b6-8b4202805533"/>
 				<box>
 					<topPen lineWidth="0.0"/>
 					<leftPen lineWidth="0.0"/>
@@ -794,7 +862,7 @@
 				<textFieldExpression><![CDATA[$P{TotalCredit}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="356" height="18" backcolor="#FFFFFF" uuid="82da2e83-4ce0-4fad-8469-cd976af9bc3a"/>
+				<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="364" height="18" backcolor="#FFFFFF" uuid="82da2e83-4ce0-4fad-8469-cd976af9bc3a"/>
 				<box>
 					<topPen lineWidth="0.0"/>
 					<leftPen lineWidth="1.0"/>
