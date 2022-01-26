@@ -206,7 +206,7 @@ public class EditVoucherActionBean extends BaseBean {
 			homeAmt = editVoucherDto.getLocalAmount().multiply(rate).setScale(2, RoundingMode.HALF_UP);
 			editVoucherDto.setTranType(tranType);
 			editVoucherDto.setCurrency(currency);
-			editVoucherDto.setRate(editVoucherDto.getRate());
+			// editVoucherDto.setRate(editVoucherDto.getRate());
 			editVoucherDto.setHomeAmount(homeAmt);
 			editVoucherDto.setRate(rate);
 
