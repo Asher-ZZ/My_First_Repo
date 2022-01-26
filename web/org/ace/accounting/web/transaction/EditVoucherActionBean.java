@@ -177,11 +177,10 @@ public class EditVoucherActionBean extends BaseBean {
 			editVoucherDto.setBranch(branch);
 			editVoucherDto.setRate(rate);
 			voucherList.add(editVoucherDto);
-			/*
-			 * createNew = false; editedData = false; editVoucherDto = new
-			 * EditVoucherDto();
-			 */
-			createNewVoucher();
+			createNew = false;
+			editedData = false;
+			editVoucherDto = new EditVoucherDto();
+
 		}
 	}
 
@@ -234,6 +233,7 @@ public class EditVoucherActionBean extends BaseBean {
 
 				tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
 				addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+				voucherType = VoucherType.CASH;
 				createNewEditVoucher();
 				rebindData();
 			}

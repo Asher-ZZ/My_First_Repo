@@ -27,10 +27,10 @@
 						<div style="margin-top: -5px; margin-left: -5px;" class="ui-g ui-fluid" id="voucherNoPanelGroup">
 							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
 								<p:commandButton styleClass="green-button" icon="fa fa-search" oncomplete="PF('voucherNoDialog').show()" disabled="#{ManageEditVoucherActionBean.selectVoucherNo}"
-									id="selectVoucherNoDialogLink" process="@this" update="voucherEditForm:buttonPanel :voucherEditForm :voucherListTableForm"/>
+									id="selectVoucherNoDialogLink" process="@this"/>
 								<p:inputText id="voucherNo" readonly="#{ManageEditVoucherActionBean.voucherNo == null ? facesContext.currentPhaseId.ordinal eq 6 : true}"
 									value="#{ManageEditVoucherActionBean.voucherNo == null ? '' : ManageEditVoucherActionBean.voucherNo }" required="true"
-									disabled="#{ManageEditVoucherActionBean.selectVoucherNo}" update=":voucherEditForm :voucherListTableForm" />
+									disabled="#{ManageEditVoucherActionBean.selectVoucherNo}"/>
 								<p:commandButton styleClass="red-button" icon="fa fa-times" action="#{ManageEditVoucherActionBean.createNewEditVoucher}" process="@this"
 									update=":voucherEditForm :voucherListTableForm" />
 							</div>
@@ -107,12 +107,12 @@
 			</p:panel>
 			<p:panelGrid id="buttonPanel" columns="3" styleClass="ui-panelgrid-blank">
 				<p:commandButton id="addNewBtn" value="#{label['COMMON_ADDNEW_LINK']}" action="#{ManageEditVoucherActionBean.createNewVoucher}"
-					rendered="#{!ManageEditVoucherActionBean.cashVoucher || ManageEditVoucherActionBean.createNew}" style="width: 80px;" update="voucherEditForm:voucherPanel voucherEditForm:editVoucherPanel voucherEditForm:buttonPanel" />
+					rendered="#{!ManageEditVoucherActionBean.cashVoucher}" style="width: 80px;" update="voucherEditForm:voucherPanel voucherEditForm:editVoucherPanel voucherEditForm:buttonPanel" />
 				<h:panelGroup id="updateAddBtn">
 					<p:commandButton id="updateBtn" value="#{label['COMMON_UPDATE_BTN']}" action="#{ManageEditVoucherActionBean.updateVoucher}"
 						rendered="#{ManageEditVoucherActionBean.editedData}" style="width: 80px;" update="voucherEditForm:editVoucherPanel :voucherListTableForm voucherEditForm:buttonPanel" />
 					<p:commandButton id="addBtn" value="#{label['COMMON_ADDNEW_BTN']}" action="#{ManageEditVoucherActionBean.addNewVoucher}" rendered="#{ManageEditVoucherActionBean.createNew}"
-						style="width: 80px;" update="voucherEditForm :voucherListTableForm voucherEditForm:buttonPanel voucherEditForm:editVoucherPanel" />
+						style="width: 80px;" update="voucherEditForm :voucherListTableForm voucherEditForm:buttonPanel" />
 				</h:panelGroup>
 				<p:commandButton id="cancelNewVoucher" value="#{label['COMMON_CANCEL_BTN']}" action="#{ManageEditVoucherActionBean.cancelNewVoucher}"
 					rendered="#{ManageEditVoucherActionBean.createNew || ManageEditVoucherActionBean.editedData}" style="width: 80px;"
