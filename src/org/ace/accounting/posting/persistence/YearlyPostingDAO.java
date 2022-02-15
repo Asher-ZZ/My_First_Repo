@@ -40,10 +40,10 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	public void insertTLFHISTByPostingDate(Date postingDate) throws DAOException {
 		StringBuffer sf = new StringBuffer("INSERT INTO TLF_HIST(ID, CUSTOMERID, ccoaid, HOMEAMOUNT, LOCALAMOUNT, CURRENCYID, ");
 		sf.append(" CHEQUENO, BANKID, PURCHASEORDERID, LOANID, NARRATION, TRANTYPEID, DEPARTMENTID, ORGNTLFID, BRANCHID, RATE,");
-		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, ");
+		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, PAYABLETRAN, ");
 		sf.append(" VERSION,CREATEDDATE,CREATEDUSERID,UPDATEDDATE,UPDATEDUSERID)  (SELECT ID, CUSTOMERID, CCOAID, HOMEAMOUNT, LOCALAMOUNT,");
 		sf.append(" CURRENCYID, CHEQUENO, BANKID, PURCHASEORDERID, LOANID, NARRATION, TRANTYPEID, DEPARTMENTID, ORGNTLFID, BRANCHID, RATE,");
-		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, ");
+		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, PAYABLETRAN, ");
 		sf.append(" VERSION,CREATEDDATE,CREATEDUSERID,UPDATEDDATE,UPDATEDUSERID FROM TLF t WHERE t.SETTLEMENTDATE <= ?1 )");
 		try {
 			Query q = em.createNativeQuery(sf.toString());
@@ -106,8 +106,11 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateCcoaBal() throws DAOException {
-		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= c.monthlyRate.m12 , c.msrcRate.msrc1=c.msrcRate.msrc12, "
-				+ " c.cBal= c.monthlyRate.m12, c.oBal = c.monthlyRate.m12, c.hOBal = c.msrcRate.msrc12");
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
+		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= c.monthlyRate.m" + month + ", c.msrcRate.msrc1=c.msrcRate.msrc" + month
+				+ ", c.cBal= c.monthlyRate.m" + month + ", c.oBal = c.monthlyRate.m" + month + ", c.hOBal = c.msrcRate.msrc" + month);
 		try {
 			Query q = em.createQuery(sf.toString());
 			q.executeUpdate();

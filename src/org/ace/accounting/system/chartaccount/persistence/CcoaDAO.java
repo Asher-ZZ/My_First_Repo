@@ -14,6 +14,7 @@ import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 
 import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.dto.CCOADialogDTO;
 import org.ace.accounting.dto.CcoaDto;
 import org.ace.accounting.dto.EnquiryLedgerDto;
@@ -624,6 +625,9 @@ public class CcoaDAO extends BasicDAO implements ICcoaDAO {
 	public List<CurrencyChartOfAccount> findCCOAforBranchClosing(String branchId) throws DAOException {
 		try {
 			// branchId = "BANCH00000000000000129032013";
+			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+			Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+			int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
 			StringBuffer bf = new StringBuffer();
 			bf.append(
 					// "SELECT c FROM CurrencyChartOfAccount c WHERE c.branch.id
@@ -632,7 +636,8 @@ public class CcoaDAO extends BasicDAO implements ICcoaDAO {
 					// AND c.coa.acCodeType =
 					// org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL
 					// ");
-					"SELECT c FROM CurrencyChartOfAccount c WHERE c.branch.id =:branchId AND c.msrcRate.msrc12 <> 0 AND c.coa.acType IN(org.ace.accounting.system.chartaccount.AccountType.I,org.ace.accounting.system.chartaccount.AccountType.E) AND c.coa.acCodeType = org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL ");
+					"SELECT c FROM CurrencyChartOfAccount c WHERE c.branch.id =:branchId AND c.msrcRate.msrc" + month
+							+ "<> 0 AND c.coa.acType IN(org.ace.accounting.system.chartaccount.AccountType.I,org.ace.accounting.system.chartaccount.AccountType.E) AND c.coa.acCodeType = org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL ");
 
 			TypedQuery<CurrencyChartOfAccount> query = em.createQuery(bf.toString(), CurrencyChartOfAccount.class);
 			query.setParameter("branchId", branchId);

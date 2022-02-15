@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Resource;
 
+import org.ace.accounting.common.utils.BusinessUtil;
 import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.posting.ibsclosing.service.interfaces.IibsClosingService;
 import org.ace.accounting.system.branch.Branch;
@@ -77,6 +78,9 @@ public class IbsClosingService implements IibsClosingService {
 		paid = true;
 		referenceType = "IBS_CLOSING";
 		settlementDate = new Date();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
 
 		String cVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRCREDIT);
 		String dVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT);
@@ -98,8 +102,12 @@ public class IbsClosingService implements IibsClosingService {
 			 * 
 			 * localAmount = ccoa.getMonthlyRate().getM12();
 			 */
-			localAmount = ccoa.getMsrcRate().getMsrc12();
-			homeAmount = ccoa.getMsrcRate().getMsrc12();
+			/*
+			 * localAmount = ccoa.getMsrcRate().getMsrc12(); homeAmount =
+			 * ccoa.getMsrcRate().getMsrc12(); currency = ccoa.getCurrency();
+			 */
+			localAmount = changeMonth(month, ccoa);
+			homeAmount = localAmount;
 			currency = ccoa.getCurrency();
 
 			TLF tlf = new TLF(ccoa, voucherNo, homeAmount, localAmount, narration, iTranType, currency, homeExchangeRate, branch, reverse, paid, referenceType, settlementDate);
@@ -150,8 +158,8 @@ public class IbsClosingService implements IibsClosingService {
 		referenceType = "HO_IBS_CLOSING";
 		settlementDate = new Date();
 
-		String iVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRCREDIT, null);
-		String eVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT, null);
+		String iVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRCREDIT);
+		String eVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT);
 
 		currency = ieList.get(0).getCurrency();
 
@@ -274,6 +282,52 @@ public class IbsClosingService implements IibsClosingService {
 			throw new SystemException(e.getErrorCode(), "Fail to create Branch Consolidation");
 		}
 
+	}
+
+	public BigDecimal changeMonth(int month, CurrencyChartOfAccount ccoa) {
+		BigDecimal amt = null;
+		switch (month) {
+			case 1:
+				amt = ccoa.getMsrcRate().getMsrc1();
+				break;
+			case 2:
+				amt = ccoa.getMsrcRate().getMsrc2();
+				break;
+			case 3:
+				amt = ccoa.getMsrcRate().getMsrc3();
+				break;
+			case 4:
+				amt = ccoa.getMsrcRate().getMsrc4();
+				break;
+			case 5:
+				amt = ccoa.getMsrcRate().getMsrc5();
+				break;
+			case 6:
+				amt = ccoa.getMsrcRate().getMsrc6();
+				break;
+			case 7:
+				amt = ccoa.getMsrcRate().getMsrc7();
+				break;
+			case 8:
+				amt = ccoa.getMsrcRate().getMsrc8();
+				break;
+			case 9:
+				amt = ccoa.getMsrcRate().getMsrc9();
+				break;
+			case 10:
+				amt = ccoa.getMsrcRate().getMsrc10();
+				break;
+			case 11:
+				amt = ccoa.getMsrcRate().getMsrc11();
+				break;
+			case 12:
+				amt = ccoa.getMsrcRate().getMsrc12();
+				break;
+			default:
+				break;
+
+		}
+		return amt;
 	}
 
 }

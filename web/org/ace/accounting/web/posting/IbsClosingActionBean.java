@@ -1,7 +1,6 @@
 package org.ace.accounting.web.posting;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -11,6 +10,7 @@ import javax.faces.bean.ManagedProperty;
 import javax.faces.bean.ViewScoped;
 
 import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.posting.ibsclosing.service.interfaces.IibsClosingService;
 import org.ace.accounting.process.interfaces.IUserProcessService;
@@ -91,9 +91,12 @@ public class IbsClosingActionBean extends BaseBean {
 
 	public void createIbsClosing() throws ParseException {
 		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
-		String pattern = "yyyy-MM-dd";
-		SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern);
-		Date today = simpleDateFormat.parse("2021-09-30");
+		/*
+		 * String pattern = "yyyy-MM-dd"; SimpleDateFormat simpleDateFormat =
+		 * new SimpleDateFormat(pattern); Date today =
+		 * simpleDateFormat.parse("2021-09-30");
+		 */
+		Date today = DateUtils.resetStartDate(new Date());
 		;
 		if (today.compareTo(budgetEndDate) != 0) {
 			addErrorMessage(null, "Current date must be budget end date!");
