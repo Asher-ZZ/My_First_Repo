@@ -104,7 +104,9 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 			}
 
 			StringBuffer sf = new StringBuffer();
-			sf.append("SELECT  NEW org.ace.accounting.dto.GLDBDto(cast(t.settlementDate as date),");
+			// sf.append("SELECT NEW
+			// org.ace.accounting.dto.GLDBDto(cast(t.settlementDate as date),");
+			sf.append("SELECT  NEW org.ace.accounting.dto.GLDBDto(t.settlementDate,");
 			sf.append("	SUM ( CASE WHEN t.status IN ('TDV','CDV') THEN  ");
 			sf.append("		t." + amount + " ELSE 0 END ");
 			sf.append("	), ");
@@ -117,7 +119,9 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 			if (ledgerDto.isGroupAccount()) {
 				sf.append(" INNER JOIN ChartOfAccount cg on cg.id = c.coa.groupId ");
 			}
-			sf.append(" WHERE (t.reverse = 0) AND t.settlementDate >= :startDate AND t.settlementDate <= :endDate ");
+			// sf.append(" WHERE (t.reverse = 0) AND t.settlementDate >=
+			// :startDate AND t.settlementDate <= :endDate ");
+			sf.append(" WHERE (t.reverse = 0) AND t.settlementDate BETWEEN :startDate AND :endDate ");
 
 			if (CurrencyType.SOURCECURRENCY.equals(ledgerDto.getCurrencyType()) || ledgerDto.getCurrency() != null) {
 				sf.append(" AND t.currency.id = :currencyId ");
@@ -128,10 +132,14 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 
 			if (ledgerDto.isGroupAccount()) {
 				sf.append(" AND cg.id=:groupid ");
-				sf.append(" GROUP BY cg.acCode, cast(t.settlementDate as date)");
+				// sf.append(" GROUP BY cg.acCode, cast(t.settlementDate as
+				// date)");
+				sf.append(" GROUP BY cg.acCode, t.settlementDate");
 			} else {
 				sf.append(" AND c.coa.id=:coaid ");
-				sf.append(" GROUP BY c.coa.acCode, cast(t.settlementDate as date)");
+				// sf.append(" GROUP BY c.coa.acCode, cast(t.settlementDate as
+				// date)");
+				sf.append(" GROUP BY cg.acCode, t.settlementDate");
 			}
 
 			Query query = em.createQuery(sf.toString());
@@ -140,8 +148,11 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 			} else {
 				query.setParameter("coaid", coa.getId());
 			}
-			query.setParameter("startDate", DateUtils.resetStartDate(startDate));
-			query.setParameter("endDate", DateUtils.resetEndDate(endDate));
+			// query.setParameter("startDate",
+			// DateUtils.resetStartDate(startDate));
+			// query.setParameter("endDate", DateUtils.resetEndDate(endDate));
+			query.setParameter("startDate", startDate);
+			query.setParameter("endDate", endDate);
 
 			if (CurrencyType.SOURCECURRENCY.equals(ledgerDto.getCurrencyType()) || ledgerDto.getCurrency() != null) {
 				query.setParameter("currencyId", ledgerDto.getCurrency().getId());
