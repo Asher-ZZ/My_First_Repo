@@ -22,6 +22,7 @@ public class TrialBalanceCriteriaDto implements Serializable {
 	private int requiredYear;
 	private int requiredMonth;
 	private boolean isGroup;
+	private String budgetYear;
 
 	public CurrencyType getCurrencyType() {
 		return currencyType;
@@ -90,4 +91,13 @@ public class TrialBalanceCriteriaDto implements Serializable {
 	public boolean isGroup() {
 		return isGroup;
 	}
+
+	public String getBudgetYear() {
+		return budgetYear;
+	}
+
+	public void setBudgetYear(String budgetYear) {
+		this.budgetYear = budgetYear;
+	}
+
 }

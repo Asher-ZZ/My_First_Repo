@@ -122,6 +122,11 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur());
 		} else {
 			List<BalanceSheetDTO> dtoDayList = tlfService.generateBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(), criteria.isHomeCur());
+			/*
+			 * BalanceSheetDTO blsheetDto = dtoDayList.stream().filter(c ->
+			 * c.getAcCode().equals("02-015-001")).findAny().orElse(null);
+			 */
+
 			if (!dtoDayList.isEmpty()) {
 				calculateGroupTotal(dtoList, dtoDayList, criteria.getReportType());
 			}
@@ -141,7 +146,6 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		} else if (generateReport(formatList)) {
 			PrimeFaces.current().executeScript("PF('balanceSheetDialog').show();");
 		}
-
 	}
 
 	private List<BalanceSheetDTO> generateBSFormat(List<BalanceSheetDTO> dtoList) {
@@ -608,6 +612,16 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 		// remove _02_012_003Object amount from List
 		generateSubstractValue(resultList.get(resultList.size() - 1), _02_012_003Object);
+		// 02-016-000
+		BalanceSheetDTO _02_016_000Object = dtoList.stream().filter(dto -> dto.getAcCode().equalsIgnoreCase("02-016-000")).findFirst().get();
+		// 02-015-000
+		BalanceSheetDTO _02_015_000Object = dtoList.stream().filter(dto -> dto.getAcCode().equalsIgnoreCase("02-015-000")).findFirst().get();
+		// remove _02_015_000Object
+		resultList.remove(_02_015_000Object);
+		resultList.addAll(dtoList.subList(dtoList.indexOf(_02_015_000Object), dtoList.indexOf(_02_016_000Object)));
+
+		// 02-016-000 start
+		resultList.addAll(dtoList.subList(dtoList.indexOf(_02_016_000Object), dtoList.size() - 1));
 
 		BalanceSheetDTO defferredIncome = new BalanceSheetDTO();
 		defferredIncome.setAcCode("");
@@ -659,7 +673,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		tLeaseLiability.setAcName("Total Lease Liability");
 
 		List<BalanceSheetDTO> tLeaseLiabilityList = new ArrayList<>();
-		tLeaseLiabilityList.addAll(dtoList.subList(dtoList.indexOf(_02_014_000Object), dtoList.size() - 1));
+		tLeaseLiabilityList.addAll(dtoList.subList(dtoList.indexOf(_02_014_000Object), dtoList.size() - 100));
 		tLeaseLiabilityList = tLeaseLiabilityList.stream().filter(result -> result.getAcName().contains("Total")).collect(Collectors.toList());
 		generateTotalMValue(tLeaseLiability, tLeaseLiabilityList);
 		resultList.add(tLeaseLiability);
@@ -670,6 +684,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 		resultList.add(dtoList.get(dtoList.indexOf(_02_014_001_1Object) + 1));
 		resultList.add(dtoList.get(dtoList.indexOf(_02_014_001_1Object) + 2));
+		resultList.add(dtoList.get(dtoList.size() - 1));
 
 		BalanceSheetDTO blank = new BalanceSheetDTO();
 		blank.setAcCode("");

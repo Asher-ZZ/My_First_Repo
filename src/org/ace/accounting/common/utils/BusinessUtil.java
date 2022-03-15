@@ -3,6 +3,7 @@ package org.ace.accounting.common.utils;
 import java.util.Date;
 
 import org.ace.accounting.system.setup.persistence.interfaces.ISetupDAO;
+import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -24,13 +25,19 @@ public class BusinessUtil {
 	public static final String BUDSMTH = "BUDSMTH";
 
 	public static final String BACKDATE = "BACKDATE";
-	
 
 	private static ISetupDAO setupDAO;
+
+	private static ISetup_HistoryDAO setupHistoryDAO;
 
 	@Autowired
 	public void setSetupDAO(ISetupDAO setupDAO) {
 		BusinessUtil.setupDAO = setupDAO;
+	}
+
+	@Autowired
+	public void setSetupHistoryDAO(ISetup_HistoryDAO setupHistoryDAO) {
+		BusinessUtil.setupHistoryDAO = setupHistoryDAO;
 	}
 
 	public static String getMonthStatus(int month) {
@@ -80,10 +87,23 @@ public class BusinessUtil {
 		return DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BUDGETEDATE));
 	}
 
+	// prev_setup data
+	public static Date getPrevBudgetEndDate(String budgetYear) {
+		// return
+		// DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BUDGETEDATE));
+		return DateUtils.formatStringToDate(setupHistoryDAO.findSetupHistoryValueByVariable(BUDGETEDATE, budgetYear));
+	}
+
 	public static Date getBudgetStartDate() {
 		// return
 		// DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BUDGETSDATE));
 		return DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BUDGETSDATE));
+	}
+
+	public static Date getPrevBudgetStartDate(String budgetYear) {
+		// return
+		// DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BUDGETSDATE));
+		return DateUtils.formatStringToDate(setupHistoryDAO.findSetupHistoryValueByVariable(BUDGETSDATE, budgetYear));
 	}
 
 	public static int getBudSmth() {
@@ -91,9 +111,19 @@ public class BusinessUtil {
 		return Integer.parseInt(setupDAO.findSetupValueByVariable(BUDSMTH));
 	}
 
+	public static int getPrevBudSmth(String budgetYear) {
+		// return Integer.parseInt(setupDAO.findSetupValueByVariable(BUDSMTH));
+		return Integer.parseInt(setupHistoryDAO.findSetupHistoryValueByVariable(BUDSMTH, budgetYear));
+	}
+
 	public static Date getBackDate() {
 		Date date = DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BACKDATE));
 		return date;
+	}
+
+	public static String getCurrentBudget() {
+		// return Integer.parseInt(setupDAO.findSetupValueByVariable(BUDSMTH));
+		return setupDAO.findSetupBudgetByVariable(BUDSMTH);
 	}
 
 	public static String getPosition(int i) {
@@ -193,12 +223,77 @@ public class BusinessUtil {
 
 		return budInfo;
 	}
-	
-	
 
-	
-	//TODO FIXME PSH 
-	//remove comment when yearly posting is run
+	public static String getPrevBudgetInfo(Date pDate, String budgetYear, int mode) {
+
+		int budSmth = getPrevBudSmth(budgetYear);
+		String budInfo = "";
+		int year = DateUtils.getYearFromDate(pDate);
+		// int nextYear = year + 1;
+
+		switch (mode) {
+			case 1:// Show Budget Year Eg. 00#01
+
+				if (budSmth == 1) {
+					budInfo = String.valueOf(year).substring(2) + "#" + String.valueOf(year).substring(2);
+				} else {
+					if (DateUtils.getMonthFromDate(pDate) < budSmth) {
+						budInfo = String.valueOf(year - 1).substring(2) + "#" + String.valueOf(year).substring(2);
+					} else {
+						budInfo = String.valueOf(year).substring(2) + "#" + String.valueOf(year + 1).substring(2);
+					}
+				}
+
+				break;
+
+			case 2:// Show Budget Year Eg.2000/2001
+
+				if (budSmth == 1) {
+					budInfo = year + "/" + year;
+				} else {
+					int pMonth = DateUtils.getMonthFromDate(pDate) + 1;
+					if (budSmth > pMonth) {
+						budInfo = (year - 1) + "/" + year;
+					} else {
+						budInfo = year + "/" + (year + 1);
+					}
+				}
+				break;
+
+			case 3:// Show Budget Month Eg.M1, M2
+				int month = DateUtils.getMonthFromDate(pDate) + 1;
+				budInfo = String.valueOf((month < budSmth ? month + 12 : month) + 1 - budSmth);
+				break;
+			case 4:// Show Quarter Eg. Q1,Q2,Q3,Q4
+
+				int counter = 0;
+				int mStart = budSmth;
+				int mEnd = budSmth + 2;
+				int period = 1;
+
+				for (int i = budSmth; i <= budSmth + 12; i++) {
+					counter = counter + 1;
+
+					if (counter % 3 == 0) {
+						mStart = (mEnd + 1) > 12 ? mEnd + 1 - 12 : mEnd + 1;
+						mEnd = (mStart + 2) > 12 ? mStart + 2 - 12 : mStart + 2;
+						period = period + 1;
+					}
+
+					if (mStart <= DateUtils.getMonthFromDate(pDate) && mEnd >= DateUtils.getMonthFromDate(pDate)) {
+						budInfo = period + "";
+						break;
+					}
+				}
+
+				break;
+		}
+
+		return budInfo;
+	}
+
+	// TODO FIXME PSH
+	// remove comment when yearly posting is run
 	/**
 	 * WARNING !!! ONLY FOR YEAR POSTING
 	 */

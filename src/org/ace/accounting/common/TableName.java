@@ -91,6 +91,11 @@ public class TableName {
 	public static final String SETUP = "SETUP";
 
 	/**
+	 * Setup Table Name
+	 */
+	public static final String SETUP_HISTORY = "PREV_SETUP";
+
+	/**
 	 * Clean Cash View Table Name
 	 */
 	public static final String CLEANCASHVIEW = "VWT_CLEANCASH";
