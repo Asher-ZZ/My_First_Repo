@@ -10,7 +10,6 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +28,7 @@ import org.ace.accounting.common.FormatStyle;
 import org.ace.accounting.common.MonthNames;
 import org.ace.accounting.common.PropertiesManager;
 import org.ace.accounting.common.ReportFormat;
+import org.ace.accounting.common.utils.BusinessUtil;
 import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.utils.StringUtil;
 import org.ace.accounting.common.validation.MessageId;
@@ -42,10 +42,12 @@ import org.ace.accounting.report.reportStatement.service.interfaces.IReportState
 import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.branch.service.interfaces.IBranchService;
 import org.ace.accounting.system.chartaccount.AccountType;
+import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
 import org.ace.accounting.system.formatfile.ColType;
 import org.ace.accounting.system.formatfile.service.interfaces.IFormatFileService;
+import org.ace.accounting.system.setup.service.ISetupService;
 import org.ace.java.component.SystemException;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
@@ -120,6 +122,20 @@ public class ReportStatementActionBean extends BaseBean {
 		this.reportStatementService = reportStatementService;
 	}
 
+	@ManagedProperty(value = "#{CcoaService}")
+	private ICcoaService ccoaService;
+
+	public void setCcoaService(ICcoaService ccoaService) {
+		this.ccoaService = ccoaService;
+	}
+
+	@ManagedProperty(value = "#{SetupService}")
+	private ISetupService setupService;
+
+	public void setSetupService(ISetupService setupService) {
+		this.setupService = setupService;
+	}
+
 	private boolean isReportTypeSelection;
 	private ReportType reportType;
 
@@ -132,7 +148,9 @@ public class ReportStatementActionBean extends BaseBean {
 	private Branch branch;
 	private int reportMonth;
 	private int reportYear;
-	private EnumSet<MonthNames> monthSet;
+	// private EnumSet<MonthNames> monthSet;
+	private List<MonthNames> monthSet;
+	private List<String> mthList;
 	private List<Integer> yearList;
 	private String heading;
 	private ReportFormat reportFormat;
@@ -148,6 +166,9 @@ public class ReportStatementActionBean extends BaseBean {
 	private List<LiabilitiesACDto> lAcodeDtos;
 	private LiabilitiesACDto plAcode;
 	private LiabilitiesACDto taxAcode;
+	private List<String> budgetYearList;
+	private String budgetYear;
+	private boolean isInterval;
 
 	private final String reportName = "ReportStatement";
 	// private final String pdfDirPath = "/pdf-report/" + reportName + "/" +
@@ -157,11 +178,17 @@ public class ReportStatementActionBean extends BaseBean {
 
 	@PostConstruct
 	public void init() {
-		monthSet = EnumSet.allOf(MonthNames.class);
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		int month = DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false) + 1;
+
+		monthSet = new ArrayList<MonthNames>();
+		monthSet = Arrays.asList(MonthNames.values());
 		yearList = DateUtils.getActiveYears();
 		reportType = ReportType.PL;
 		isReportTypeSelection = true;
-		// lAcodeDtos = coaService.findLiabilitiesACDtos();
+		bindBudgetYear();
+
 	}
 
 	public void selectReportType() {
@@ -239,19 +266,27 @@ public class ReportStatementActionBean extends BaseBean {
 	}
 
 	public void preview() {
+		Calendar cal1 = Calendar.getInstance();
+		cal1.set(reportYear, reportMonth, 1);
 		if (validate()) {
 			try {
 				Calendar cal = Calendar.getInstance();
 				cal.set(reportYear, reportMonth, 1);
 				Date reportDate = cal.getTime();
+				isInterval = DateUtils.isIntervalBugetYear(reportDate);
+				if (isInterval) {
 
-				reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType,
-						currencyType, currency, branch, reportDate, reportFormatDto.getFormatType());
-
+					reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
+							reportFormatDto.getFormatType());
+				} else {
+					reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+							reportFormatDto.getFormatType());
+				}
 				/*
-				 * if (reportType.equals(ReportType.BS)) { reportStatementDtoList =
-				 * reportStatementService.liabilitiesAcodeCheck(plAcode, taxAcode,
-				 * reportStatementDtoList); }
+				 * if (reportType.equals(ReportType.BS)) {
+				 * reportStatementDtoList =
+				 * reportStatementService.liabilitiesAcodeCheck(plAcode,
+				 * taxAcode, reportStatementDtoList); }
 				 */
 				generateReport(reportStatementDtoList);
 				PrimeFaces.current().executeScript("PF('reportStatementPdfDialog').show();");
@@ -273,9 +308,9 @@ public class ReportStatementActionBean extends BaseBean {
 		// even though there are duplicate acode in same formattype
 		// try following query
 		/*
-		 * select * from ( SELECT FORMATSTATUS,FORMATTYPE,ACODE,COUNT(ACODE) as c FROM
-		 * FORMATFILE where ACODE!='' GROUP By FORMATTYPE,ACODE ,FORMATSTATUS )x where
-		 * c>1 order by FORMATTYPE
+		 * select * from ( SELECT FORMATSTATUS,FORMATTYPE,ACODE,COUNT(ACODE) as
+		 * c FROM FORMATFILE where ACODE!='' GROUP By FORMATTYPE,ACODE
+		 * ,FORMATSTATUS )x where c>1 order by FORMATTYPE
 		 */
 		// and only match the ACODE ( RACODE not included)
 		for (ReportStatementDto dto : reportStatementDtoList) {
@@ -312,8 +347,7 @@ public class ReportStatementActionBean extends BaseBean {
 		return false;
 	}
 
-	private List<LeftAndRightDto> populateLeftAndRight(List<ReportStatementDto> leftList,
-			List<ReportStatementDto> rightList) {
+	private List<LeftAndRightDto> populateLeftAndRight(List<ReportStatementDto> leftList, List<ReportStatementDto> rightList) {
 		List<LeftAndRightDto> leftRightList = new ArrayList<>();
 		int listSize = leftList.size() >= rightList.size() ? leftList.size() : rightList.size();
 		for (int i = 0; i < listSize; i++) {
@@ -367,15 +401,12 @@ public class ReportStatementActionBean extends BaseBean {
 			InputStream inputStream;
 			if (formatStyle.equals(FormatStyle.VF)) {
 				if (isIncludeObal) {
-					inputStream = Thread.currentThread().getContextClassLoader()
-							.getResourceAsStream("reportStatementReportWithObal.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportWithObal.jrxml");
 				} else {
-					inputStream = Thread.currentThread().getContextClassLoader()
-							.getResourceAsStream("reportStatementReport.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReport.jrxml");
 				}
 			} else {
-				inputStream = Thread.currentThread().getContextClassLoader()
-						.getResourceAsStream("reportStatementReportHorizontal.jrxml");
+				inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportHorizontal.jrxml");
 			}
 
 			// System.out.println((reportStatementDtoList2.get(reportStatementDtoList2.size()-1).getrAcCode()!=null
@@ -389,8 +420,7 @@ public class ReportStatementActionBean extends BaseBean {
 			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
 				currencyString = currencyString + " By Home Amount";
 			}
-			String image = FacesContext.getCurrentInstance().getExternalContext()
-					.getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
 			parameters.put("FORMAT_NAME", reportFormatDto.getFormatName());
 			parameters.put("BRANCH", branchString);
 			parameters.put("CURRENCY", currencyString);
@@ -402,48 +432,61 @@ public class ReportStatementActionBean extends BaseBean {
 			if (formatStyle.equals(FormatStyle.VF)) {
 				if (isIncludeObal) {
 					parameters.put("DTOLIST", new JRBeanCollectionDataSource(reportStatementDtoList2.stream()
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
+							// .filter(report -> report.getcBal().doubleValue()
+							// != 0.00)
 							.collect(Collectors.toList())));
 					/* For Left Record */
-//					parameters.put("DTOLIST", new JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null != report.getColType()).filter(report->report.getColType().equals(ColType.L)).filter(report->report.getcBal().doubleValue() != 0.00).collect(Collectors.toList())));
-//					/* For Right Record */
-//					parameters.put("RightDTOList", new JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null != report.getColType()).filter(report->report.getColType().equals(ColType.R)).filter(report->report.getcBal().doubleValue() != 0.00).collect(Collectors.toList())));
+					// parameters.put("DTOLIST", new
+					// JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null
+					// !=
+					// report.getColType()).filter(report->report.getColType().equals(ColType.L)).filter(report->report.getcBal().doubleValue()
+					// != 0.00).collect(Collectors.toList())));
+					// /* For Right Record */
+					// parameters.put("RightDTOList", new
+					// JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null
+					// !=
+					// report.getColType()).filter(report->report.getColType().equals(ColType.R)).filter(report->report.getcBal().doubleValue()
+					// != 0.00).collect(Collectors.toList())));
 				} else {
-					
+
 					parameters.put("DTOLIST", new JRBeanCollectionDataSource(reportStatementDtoList2.stream()
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
+							// .filter(report -> report.getcBal().doubleValue()
+							// != 0.00)
 							.collect(Collectors.toList())));
 
 					/* For Left Record */
-//					parameters.put("DTOLIST", new JRBeanCollectionDataSource(reportStatementDtoList2.stream()
-//							.filter(report -> null != report.getColType())
-//							.filter(report -> report.getColType().equals(ColType.L))
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
-//							.collect(Collectors.toList())));
+					// parameters.put("DTOLIST", new
+					// JRBeanCollectionDataSource(reportStatementDtoList2.stream()
+					// .filter(report -> null != report.getColType())
+					// .filter(report -> report.getColType().equals(ColType.L))
+					// .filter(report -> report.getcBal().doubleValue() != 0.00)
+					// .collect(Collectors.toList())));
 					/* For Right Record */
-//					parameters.put("RightDTOList", new JRBeanCollectionDataSource(reportStatementDtoList2.stream()
-//							.filter(report -> null != report.getColType())
-//							.filter(report -> report.getColType().equals(ColType.R))
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
-//							.collect(Collectors.toList())));
+					// parameters.put("RightDTOList", new
+					// JRBeanCollectionDataSource(reportStatementDtoList2.stream()
+					// .filter(report -> null != report.getColType())
+					// .filter(report -> report.getColType().equals(ColType.R))
+					// .filter(report -> report.getcBal().doubleValue() != 0.00)
+					// .collect(Collectors.toList())));
 
 				}
 			} else {
 				/* For Left Record */
-				List<ReportStatementDto> leftList = reportStatementDtoList2.stream()
-						.filter(report -> null != report.getColType())
+				List<ReportStatementDto> leftList = reportStatementDtoList2.stream().filter(report -> null != report.getColType())
 						.filter(report -> report.getColType().equals(ColType.L))
-//						.filter(report -> report.getcBal().doubleValue() != 0.00)
+						// .filter(report -> report.getcBal().doubleValue() !=
+						// 0.00)
 						.collect(Collectors.toList());
 				/* For Right Record */
-				List<ReportStatementDto> rightList = reportStatementDtoList2.stream()
-						.filter(report -> null != report.getColType())
+				List<ReportStatementDto> rightList = reportStatementDtoList2.stream().filter(report -> null != report.getColType())
 						.filter(report -> report.getColType().equals(ColType.R))
-//						.filter(report -> report.getcBal().doubleValue() != 0.00)
+						// .filter(report -> report.getcBal().doubleValue() !=
+						// 0.00)
 						.collect(Collectors.toList());
 				if (isIncludeObal) {
 					parameters.put("DTOLIST", new JRBeanCollectionDataSource(reportStatementDtoList2.stream()
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
+							// .filter(report -> report.getcBal().doubleValue()
+							// != 0.00)
 							.collect(Collectors.toList())));
 				}
 				parameters.put("DTOLIST", new JRBeanCollectionDataSource(populateLeftAndRight(leftList, rightList)));
@@ -472,7 +515,9 @@ public class ReportStatementActionBean extends BaseBean {
 
 	public void rebindData() {
 		filteredList = null;
+		budgetYearList = ccoaService.findAllBudgetYear();
 		reportFormatDtoList = formatFileService.findByReportType(reportType);
+
 	}
 
 	public StreamedContent getDownload() {
@@ -480,12 +525,19 @@ public class ReportStatementActionBean extends BaseBean {
 
 		if (validate()) {
 			try {
+				reportStatementDtoList = new ArrayList<>();
 				Calendar cal = Calendar.getInstance();
 				cal.set(reportYear, reportMonth, 1);
 				Date reportDate = cal.getTime();
-				reportStatementDtoList = new ArrayList<>();
-				reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType,
-						currencyType, currency, branch, reportDate, reportFormatDto.getFormatType());
+				isInterval = DateUtils.isIntervalBugetYear(reportDate);
+				if (isInterval) {
+
+					reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
+							reportFormatDto.getFormatType());
+				} else {
+					reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+							reportFormatDto.getFormatType());
+				}
 
 				if (reportStatementDtoList.isEmpty()) {
 					addErrorMessage(null, MessageId.NO_RESULT);
@@ -509,15 +561,12 @@ public class ReportStatementActionBean extends BaseBean {
 			InputStream inputStream;
 			if (formatStyle.equals(FormatStyle.VF)) {
 				if (isIncludeObal) {
-					inputStream = Thread.currentThread().getContextClassLoader()
-							.getResourceAsStream("reportStatementReportWithObal.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportWithObal.jrxml");
 				} else {
-					inputStream = Thread.currentThread().getContextClassLoader()
-							.getResourceAsStream("reportStatementReport.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReport.jrxml");
 				}
 			} else {
-				inputStream = Thread.currentThread().getContextClassLoader()
-						.getResourceAsStream("reportStatementReportHorizontal.jrxml");
+				inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportHorizontal.jrxml");
 			}
 			Map<String, Object> parameters = new HashMap<String, Object>();
 			String newDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
@@ -526,8 +575,7 @@ public class ReportStatementActionBean extends BaseBean {
 			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
 				currencyString = currencyString + " By Home Amount";
 			}
-			String image = FacesContext.getCurrentInstance().getExternalContext()
-					.getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
 			parameters.put("FORMAT_NAME", reportFormatDto.getFormatName());
 			parameters.put("BRANCH", branchString);
 			parameters.put("CURRENCY", currencyString);
@@ -543,45 +591,58 @@ public class ReportStatementActionBean extends BaseBean {
 			if (formatStyle.equals(FormatStyle.VF)) {
 				if (isIncludeObal) {
 					parameters.put("DTOLIST", new JRBeanCollectionDataSource(dtoList.stream()
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
+							// .filter(report -> report.getcBal().doubleValue()
+							// != 0.00)
 							.collect(Collectors.toList())));
 					/* For Left Record */
-//					parameters.put("DTOLIST", new JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null != report.getColType()).filter(report->report.getColType().equals(ColType.L)).filter(report->report.getcBal().doubleValue() != 0.00).collect(Collectors.toList())));
-//					/* For Right Record */
-//					parameters.put("RightDTOList", new JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null != report.getColType()).filter(report->report.getColType().equals(ColType.R)).filter(report->report.getcBal().doubleValue() != 0.00).collect(Collectors.toList())));
+					// parameters.put("DTOLIST", new
+					// JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null
+					// !=
+					// report.getColType()).filter(report->report.getColType().equals(ColType.L)).filter(report->report.getcBal().doubleValue()
+					// != 0.00).collect(Collectors.toList())));
+					// /* For Right Record */
+					// parameters.put("RightDTOList", new
+					// JRBeanCollectionDataSource(reportStatementDtoList2.stream().filter(report->null
+					// !=
+					// report.getColType()).filter(report->report.getColType().equals(ColType.R)).filter(report->report.getcBal().doubleValue()
+					// != 0.00).collect(Collectors.toList())));
 				} else {
 					parameters.put("DTOLIST", new JRBeanCollectionDataSource(dtoList.stream()
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
+							// .filter(report -> report.getcBal().doubleValue()
+							// != 0.00)
 							.collect(Collectors.toList())));
 
 					/* For Left Record */
-//					parameters.put("DTOLIST", new JRBeanCollectionDataSource(dtoList.stream()
-//							.filter(report -> null != report.getColType())
-//							.filter(report -> report.getColType().equals(ColType.L))
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
-//							.collect(Collectors.toList())));
+					// parameters.put("DTOLIST", new
+					// JRBeanCollectionDataSource(dtoList.stream()
+					// .filter(report -> null != report.getColType())
+					// .filter(report -> report.getColType().equals(ColType.L))
+					// .filter(report -> report.getcBal().doubleValue() != 0.00)
+					// .collect(Collectors.toList())));
 					/* For Right Record */
-//					parameters.put("RightDTOList", new JRBeanCollectionDataSource(dtoList.stream()
-//							.filter(report -> null != report.getColType())
-//							.filter(report -> report.getColType().equals(ColType.R))
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
-//							.collect(Collectors.toList())));
+					// parameters.put("RightDTOList", new
+					// JRBeanCollectionDataSource(dtoList.stream()
+					// .filter(report -> null != report.getColType())
+					// .filter(report -> report.getColType().equals(ColType.R))
+					// .filter(report -> report.getcBal().doubleValue() != 0.00)
+					// .collect(Collectors.toList())));
 
 				}
 			} else {
 				/* For Left Record */
-				List<ReportStatementDto> leftList = dtoList.stream().filter(report -> null != report.getColType())
-						.filter(report -> report.getColType().equals(ColType.L))
-//						.filter(report -> report.getcBal().doubleValue() != 0.00)
+				List<ReportStatementDto> leftList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.L))
+						// .filter(report -> report.getcBal().doubleValue() !=
+						// 0.00)
 						.collect(Collectors.toList());
 				/* For Right Record */
-				List<ReportStatementDto> rightList = dtoList.stream().filter(report -> null != report.getColType())
-						.filter(report -> report.getColType().equals(ColType.R))
-//						.filter(report -> report.getcBal().doubleValue() != 0.00)
+				List<ReportStatementDto> rightList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.R))
+						// .filter(report -> report.getcBal().doubleValue() !=
+						// 0.00)
 						.collect(Collectors.toList());
 				if (isIncludeObal) {
 					parameters.put("DTOLIST", new JRBeanCollectionDataSource(dtoList.stream()
-//							.filter(report -> report.getcBal().doubleValue() != 0.00)
+							// .filter(report -> report.getcBal().doubleValue()
+							// != 0.00)
 							.collect(Collectors.toList())));
 				}
 				parameters.put("DTOLIST", new JRBeanCollectionDataSource(populateLeftAndRight(leftList, rightList)));
@@ -591,8 +652,7 @@ public class ReportStatementActionBean extends BaseBean {
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
 
-			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters,
-					new JRBeanCollectionDataSource(dtoList));
+			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, new JRBeanCollectionDataSource(dtoList));
 			prints.add(jasperPrint);
 
 			FileUtils.forceMkdir(new File(dirPath));
@@ -636,8 +696,12 @@ public class ReportStatementActionBean extends BaseBean {
 		isIncludeObal = false;
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(new Date());
+
 		reportMonth = cal.get(Calendar.MONTH);
 		reportYear = cal.get(Calendar.YEAR);
+
+		budgetYearList = new ArrayList<String>();
+		budgetYear = "";
 		if (userProcessService.getLoginUser().isAdmin()) {
 			isBranchDisabled = false;
 			branch = null;
@@ -645,12 +709,86 @@ public class ReportStatementActionBean extends BaseBean {
 			isBranchDisabled = true;
 			branch = userProcessService.getLoginUser().getBranch();
 		}
-		if (!yearList.contains(reportYear)) {
-			reportYear = yearList.get(yearList.size() - 1);
-		}
+		/*
+		 * if (!yearList.contains(reportYear)) { reportYear =
+		 * yearList.get(yearList.size() - 1); }
+		 */
 		heading = null;
 		reportFormatDto = null;
 		rebindData();
+	}
+
+	public void changeBudgetYear() {
+		monthSet = bindMonth();
+		yearList = getActiveYears();
+
+	}
+
+	public void bindBudgetYear() {
+		budgetYearList = ccoaService.findAllBudgetYear();
+	}
+
+	public List<MonthNames> bindMonth() {
+
+		Date budgetEndDate;
+		Date budgetStartDate;
+		String currentBudget;
+
+		currentBudget = BusinessUtil.getCurrentBudget();
+		if (budgetYear.equals(currentBudget)) {
+			budgetEndDate = BusinessUtil.getBudgetEndDate();
+			budgetStartDate = BusinessUtil.getBudgetStartDate();
+		} else {
+			budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
+			budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
+		}
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(budgetStartDate);
+		Calendar cal1 = Calendar.getInstance();
+		cal1.setTime(budgetEndDate);
+		List<MonthNames> list1 = new ArrayList<MonthNames>();
+		int x = 0;
+
+		for (MonthNames mth : MonthNames.values()) {
+			x++;
+			if (x >= cal.get(Calendar.MONTH) + 1) {
+				list1.add(mth);
+			}
+		}
+		x = 0;
+		for (MonthNames mth : MonthNames.values()) {
+			x++;
+			if (x <= cal1.get(Calendar.MONTH) + 1) {
+				list1.add(mth);
+			}
+		}
+		return list1;
+	}
+
+	public List<Integer> getActiveYears() {
+		List<Integer> yearList = new ArrayList<>();
+		int startYear = 3000;
+		int endYear = 0;
+
+		// TODO - two records in prev_ccoa has no budget
+		if (budgetYear != null) {
+			if (Integer.parseInt(budgetYear.split("/")[0]) < startYear) {
+				yearList.add(Integer.parseInt(budgetYear.split("/")[0]));
+			}
+			if (Integer.parseInt(budgetYear.split("/")[0]) > endYear) {
+				yearList.add(Integer.parseInt(budgetYear.split("/")[1]));
+			}
+		}
+
+		/*
+		 * for (int i = startYear; i <= endYear; i++) { yearList.add(i); } // if
+		 * the current budget year is 2015/2016 , then endyear is 2015 //
+		 * following handle the 2016 if the year is already 2016 but budget //
+		 * year is still 2015/2016 Calendar cal = Calendar.getInstance();
+		 * cal.setTime(new Date()); if (endYear < cal.get(Calendar.YEAR))
+		 * yearList.add(endYear + 1);
+		 */
+		return yearList;
 	}
 
 	public boolean isReportTypeSelection() {
@@ -789,12 +927,16 @@ public class ReportStatementActionBean extends BaseBean {
 		this.reportYear = reportYear;
 	}
 
-	public EnumSet<MonthNames> getMonthSet() {
+	public List<MonthNames> getMonthSet() {
 		return monthSet;
 	}
 
 	public List<Integer> getYearList() {
 		return yearList;
+	}
+
+	public List<String> getMthList() {
+		return mthList;
 	}
 
 	public boolean getIsLacSelection() {
@@ -832,6 +974,26 @@ public class ReportStatementActionBean extends BaseBean {
 
 	public LiabilitiesACDto getTaxAcode() {
 		return taxAcode;
+	}
+
+	public List<String> getBudgetYearList() {
+		return budgetYearList;
+	}
+
+	public String getBudgetYear() {
+		return budgetYear;
+	}
+
+	public void setBudgetYear(String budgetYear) {
+		this.budgetYear = budgetYear;
+	}
+
+	public boolean isInterval() {
+		return isInterval;
+	}
+
+	public void setInterval(boolean isInterval) {
+		this.isInterval = isInterval;
 	}
 
 	public void handleClose(CloseEvent event) {

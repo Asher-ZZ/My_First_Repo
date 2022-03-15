@@ -10,5 +10,9 @@ public interface ISetupDAO {
 
 	public String findSetupValueByVariable(String variable) throws DAOException;
 
+	public String findSetupBudgetByVariable(String variable) throws DAOException;
+
 	public void updateSetupValueByVariable(String variable, String value) throws DAOException;
+
+	public void updateSetupBudget(String budget) throws DAOException;
 }
