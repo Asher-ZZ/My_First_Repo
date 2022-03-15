@@ -39,13 +39,23 @@
 					<f:selectItem itemLabel=" All Branches " />
 					<f:selectItems value="#{TrialBalanceDetailActionBean.branchList}" var="branch" itemLabel="#{branch.name}" itemValue="#{branch}"></f:selectItems>
 				</p:selectOneMenu>
+				<h:outputText value="" />
+							<p:message display="text" for="budgetYear" />
+							<h:outputText for="budgetYear" value="#{label['MANAGE_ALLOCATECODE_BUDGETYEAR_LABEL']}" styleClass="input-label" />
+							<p:selectOneMenu id="budgetYear" value="#{TrialBalanceDetailActionBean.budgetYear}" converter="omnifaces.SelectItemsConverter">				
+								<f:selectItems value="#{TrialBalanceDetailActionBean.budgetYearList}" var="budget">
+								</f:selectItems>
+							    <p:ajax event="valueChange" listener="#{TrialBalanceDetailActionBean.changeBudgetYear}" update="trialBalanceDetailForm month year"></p:ajax>
+							</p:selectOneMenu>
 			</p:panelGrid>
+			
+			
 			<p:panelGrid columns="2" columnClasses="ui-grid-col-2,ui-grid-col-3" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
 				<h:outputText value="#{label['TRIALBALANCEDETAIL_REQUIREDMONTH_LABEL']}" styleClass="input-label" />
 				<h:panelGroup>
 					<p:selectOneMenu id="month" value="#{TrialBalanceDetailActionBean.trialBalanceDto.requiredMonth}" converter="omnifaces.SelectItemsIndexConverter"
 						style="width:150px;text-align: right;">
-						<f:selectItems value="#{TrialBalanceDetailActionBean.monthSet}" var="month" itemLabel="#{month}" itemValue="#{month.value}" />
+						<f:selectItems value="#{TrialBalanceDetailActionBean.monthSet}" var="month"  itemValue="#{month.value}" />
 					</p:selectOneMenu>
 					<p:selectOneMenu id="year" value="#{TrialBalanceDetailActionBean.trialBalanceDto.requiredYear}" style="width:70px;">
 						<f:selectItems value="#{TrialBalanceDetailActionBean.yearList}" />

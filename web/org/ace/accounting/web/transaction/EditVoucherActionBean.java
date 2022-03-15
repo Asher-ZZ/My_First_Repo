@@ -14,6 +14,7 @@ import javax.faces.context.FacesContext;
 
 import org.ace.accounting.common.VoucherType;
 import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.dto.EditVoucherDto;
 import org.ace.accounting.process.interfaces.IUserProcessService;
@@ -187,6 +188,7 @@ public class EditVoucherActionBean extends BaseBean {
 	public void updateVoucher() {
 		TranType tranType = null;
 		BigDecimal homeAmt = BigDecimal.ZERO;
+		editVoucherDto.setSettlementDate(settlementDate);
 
 		if (validateEditedVoucher()) {
 			createNew = false;
@@ -328,7 +330,17 @@ public class EditVoucherActionBean extends BaseBean {
 			addErrorMessage(formID + ":narration", MessageId.REQUIRED, "Narration");
 			valid = false;
 		}
+
+		if (editVoucherDto.getSettlementDate().before(minDate)) {
+			Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
+			valid = false;
+
+		}
+
 		return valid;
+
 	}
 
 	public boolean isDebitAmountEqualCreditAmount() {
@@ -372,6 +384,26 @@ public class EditVoucherActionBean extends BaseBean {
 			voucherNo = null;
 			selectVoucherNo = false;
 		}
+	}
+
+	public boolean validate() {
+		boolean valid = true;
+
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if (!isValidVoucherDate()) {
+			valid = false;
+			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
+		}
+		return valid;
+	}
+
+	public boolean isValidVoucherDate() {
+		boolean validate = false;
+		if ((editVoucherDto.getSettlementDate().after(minDate))) {
+			validate = true;
+		}
+		return validate;
 	}
 
 	public boolean isEditedData() {

@@ -85,21 +85,24 @@ public class DebitVoucherActionBean extends BaseBean {
 		todayDate = new Date();
 		voucherDto.setCreatedUserId(userProcessService.getLoginUser().getId());
 		voucherDto.setSettlementDate(new Date());
+
 	}
 
 	public void addVoucher() {
-		try {
-			if (voucherDto.getHomeExchangeRate().doubleValue() > 0) {
-				String voucherNo = tlfService.addVoucher(voucherDto, TranCode.CSDEBIT);
-				addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
-				createNewDebitVoucher();
-				rebindData();
-			} else {
-				addErrorMessage(null, MessageId.NO_EXCHANGE_RATE,
-						DateUtils.formatDateToString(null != voucherDto.getSettlementDate() ? voucherDto.getSettlementDate() : new Date()));
+		if (validate()) {
+			try {
+				if (voucherDto.getHomeExchangeRate().doubleValue() > 0) {
+					String voucherNo = tlfService.addVoucher(voucherDto, TranCode.CSDEBIT);
+					addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+					createNewDebitVoucher();
+					rebindData();
+				} else {
+					addErrorMessage(null, MessageId.NO_EXCHANGE_RATE,
+							DateUtils.formatDateToString(null != voucherDto.getSettlementDate() ? voucherDto.getSettlementDate() : new Date()));
+				}
+			} catch (SystemException e) {
+				handleSysException(e);
 			}
-		} catch (SystemException e) {
-			handleSysException(e);
 		}
 	}
 
@@ -114,6 +117,27 @@ public class DebitVoucherActionBean extends BaseBean {
 			voucherDto.setHomeExchangeRate(BigDecimal.valueOf(exchangeRate));
 		}
 		PrimeFaces.current().resetInputs("voucherForm:exchangeRate");
+	}
+
+	public boolean validate() {
+		boolean valid = true;
+
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		// nextYear = DateUtils.plusYears(budgetEndDate, 1);
+		if (!isValidVoucherDate()) {
+			valid = false;
+			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
+		}
+		return valid;
+	}
+
+	public boolean isValidVoucherDate() {
+		boolean validate = false;
+		if ((voucherDto.getSettlementDate().after(minDate))) {
+			validate = true;
+		}
+		return validate;
 	}
 
 	public void changeCurrency() {

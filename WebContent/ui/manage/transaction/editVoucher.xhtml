@@ -4,9 +4,7 @@
 	<ui:param name="headerRendered" value="true" />
 	<ui:define name="content">
 		<h:form id="voucherEditForm">
-			<p:panelGrid id="panelMessage" columns="1" columnClasses="ui-grid-col-12" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
-				<p:messages id="messages" showDetail="true" closable="true" globalOnly="true" />
-			</p:panelGrid>
+				<p:growl globalOnly="true" showDetail="true" sticky="true" life="50000000" />
 			<p:fieldset legend="Select Voucher No">
 				<p:panelGrid id="voucherPanel" columns="6" columnClasses="ui-grid-col-1,ui-grid-col-3,ui-grid-col-1,ui-grid-col-3,ui-grid-col-1,ui-grid-col-3" layout="grid"
 					styleClass="ui-panelgrid-blank ui-fluid">
@@ -110,7 +108,7 @@
 					rendered="#{!ManageEditVoucherActionBean.cashVoucher}" style="width: 80px;" update="voucherEditForm:voucherPanel voucherEditForm:editVoucherPanel voucherEditForm:buttonPanel" />
 				<h:panelGroup id="updateAddBtn">
 					<p:commandButton id="updateBtn" value="#{label['COMMON_UPDATE_BTN']}" action="#{ManageEditVoucherActionBean.updateVoucher}"
-						rendered="#{ManageEditVoucherActionBean.editedData}" style="width: 80px;" update="voucherEditForm:editVoucherPanel :voucherListTableForm voucherEditForm:buttonPanel" />
+						rendered="#{ManageEditVoucherActionBean.editedData}" style="width: 80px;" update="voucherEditForm" />
 					<p:commandButton id="addBtn" value="#{label['COMMON_ADDNEW_BTN']}" action="#{ManageEditVoucherActionBean.addNewVoucher}" rendered="#{ManageEditVoucherActionBean.createNew}"
 						style="width: 80px;" update="voucherEditForm :voucherListTableForm voucherEditForm:buttonPanel" />
 				</h:panelGroup>

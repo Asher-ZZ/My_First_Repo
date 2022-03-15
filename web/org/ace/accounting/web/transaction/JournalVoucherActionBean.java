@@ -169,16 +169,18 @@ public class JournalVoucherActionBean extends BaseBean {
 	}
 
 	public void addNewDto() {
-		try {
-			exchangeRate = dto.getExchangeRate().doubleValue();
-			homeAmt = dto.getAmount().multiply(dto.getExchangeRate()).setScale(2, RoundingMode.HALF_UP);
-			dto.setHomeAmount(homeAmt);
-			dtoList.add(dto);
-			calculatTotalAmount();
-			calculateDifferentAmount();
-			createNewDto();
-		} catch (SystemException ex) {
-			handleSysException(ex);
+		if (validate()) {
+			try {
+				exchangeRate = dto.getExchangeRate().doubleValue();
+				homeAmt = dto.getAmount().multiply(dto.getExchangeRate()).setScale(2, RoundingMode.HALF_UP);
+				dto.setHomeAmount(homeAmt);
+				dtoList.add(dto);
+				calculatTotalAmount();
+				calculateDifferentAmount();
+				createNewDto();
+			} catch (SystemException ex) {
+				handleSysException(ex);
+			}
 		}
 	}
 
@@ -297,6 +299,27 @@ public class JournalVoucherActionBean extends BaseBean {
 		}
 		addErrorMessage(null, MessageId.AMOUNT_DATE_INBALANCE);
 		return false;
+	}
+
+	public boolean validate() {
+		boolean valid = true;
+
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		// nextYear = DateUtils.plusYears(budgetEndDate, 1);
+		if (!isValidVoucherDate()) {
+			valid = false;
+			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
+		}
+		return valid;
+	}
+
+	public boolean isValidVoucherDate() {
+		boolean validate = false;
+		if ((dto.getSettlementDate().after(minDate))) {
+			validate = true;
+		}
+		return validate;
 	}
 
 	public void setCreateNew(boolean createNew) {

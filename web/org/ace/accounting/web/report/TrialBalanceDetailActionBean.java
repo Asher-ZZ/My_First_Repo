@@ -6,9 +6,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +23,7 @@ import javax.faces.context.FacesContext;
 import org.ace.accounting.common.CurrencyType;
 import org.ace.accounting.common.MonthNames;
 import org.ace.accounting.common.PropertiesManager;
+import org.ace.accounting.common.utils.BusinessUtil;
 import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.dto.TrialBalanceCriteriaDto;
@@ -32,6 +33,7 @@ import org.ace.accounting.report.TrialBalanceAccountType;
 import org.ace.accounting.report.trialBalanceDetail.service.interfaces.ITrialBalanceDetailService;
 import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.branch.service.interfaces.IBranchService;
+import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
 import org.ace.java.web.common.BaseBean;
@@ -59,13 +61,6 @@ import net.sf.jasperreports.export.SimpleXlsReportConfiguration;
 @ViewScoped
 public class TrialBalanceDetailActionBean extends BaseBean {
 
-	private TrialBalanceCriteriaDto trialBalanceCriteriaDto;
-	private List<TrialBalanceReportDto> reportResultList;
-	private List<Currency> currencyList;
-	private List<Branch> branchList;
-	private EnumSet<MonthNames> monthSet;
-	private List<Integer> yearList;
-	private boolean isBranchDiabled = true;
 	@ManagedProperty(value = "#{PropertiesManager}")
 	private PropertiesManager propertiesManager;
 
@@ -101,10 +96,30 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 		this.branchService = branchService;
 	}
 
+	@ManagedProperty(value = "#{CcoaService}")
+	private ICcoaService ccoaService;
+
+	public void setCcoaService(ICcoaService ccoaService) {
+		this.ccoaService = ccoaService;
+	}
+
+	private TrialBalanceCriteriaDto trialBalanceCriteriaDto;
+	private List<TrialBalanceReportDto> reportResultList;
+	private List<Currency> currencyList;
+	private List<Branch> branchList;
+	// private EnumSet<MonthNames> monthSet;
+	private List<MonthNames> monthSet;
+	private List<Integer> yearList;
+	private boolean isBranchDiabled = true;
+	private List<String> budgetYearList;
+	private String budgetYear;
+
 	@PostConstruct
 	public void init() {
-		monthSet = EnumSet.allOf(MonthNames.class);
+		// monthSet = EnumSet.allOf(MonthNames.class);
+		monthSet = Arrays.asList(MonthNames.values());
 		yearList = DateUtils.getActiveYears();
+		bindBudgetYear();
 		createNewTrialBalance();
 	}
 
@@ -129,7 +144,81 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 
 	}
 
+	public void bindBudgetYear() {
+		budgetYearList = ccoaService.findAllBudgetYear();
+	}
+
+	public void changeBudgetYear() {
+		monthSet = bindMonth();
+		yearList = getActiveYears();
+
+	}
+
+	public List<MonthNames> bindMonth() {
+
+		Date budgetEndDate;
+		Date budgetStartDate;
+		String currentBudget;
+
+		currentBudget = BusinessUtil.getCurrentBudget();
+		if (budgetYear.equals(currentBudget)) {
+			budgetEndDate = BusinessUtil.getBudgetEndDate();
+			budgetStartDate = BusinessUtil.getBudgetStartDate();
+		} else {
+			budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
+			budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
+		}
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(budgetStartDate);
+		Calendar cal1 = Calendar.getInstance();
+		cal1.setTime(budgetEndDate);
+		List<MonthNames> list1 = new ArrayList<MonthNames>();
+		int x = 0;
+
+		for (MonthNames mth : MonthNames.values()) {
+			x++;
+			if (x >= cal.get(Calendar.MONTH) + 1) {
+				list1.add(mth);
+			}
+		}
+		x = 0;
+		for (MonthNames mth : MonthNames.values()) {
+			x++;
+			if (x <= cal1.get(Calendar.MONTH) + 1) {
+				list1.add(mth);
+			}
+		}
+		return list1;
+	}
+
+	public List<Integer> getActiveYears() {
+		List<Integer> yearList = new ArrayList<>();
+		int startYear = 3000;
+		int endYear = 0;
+
+		// TODO - two records in prev_ccoa has no budget
+		if (budgetYear != null) {
+			if (Integer.parseInt(budgetYear.split("/")[0]) < startYear) {
+				yearList.add(Integer.parseInt(budgetYear.split("/")[0]));
+			}
+			if (Integer.parseInt(budgetYear.split("/")[0]) > endYear) {
+				yearList.add(Integer.parseInt(budgetYear.split("/")[1]));
+			}
+		}
+
+		/*
+		 * for (int i = startYear; i <= endYear; i++) { yearList.add(i); } // if
+		 * the current budget year is 2015/2016 , then endyear is 2015 //
+		 * following handle the 2016 if the year is already 2016 but budget //
+		 * year is still 2015/2016 Calendar cal = Calendar.getInstance();
+		 * cal.setTime(new Date()); if (endYear < cal.get(Calendar.YEAR))
+		 * yearList.add(endYear + 1);
+		 */
+		return yearList;
+	}
+
 	public void previewReport() {
+		trialBalanceCriteriaDto.setBudgetYear(budgetYear);
 		reportResultList = trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
 		if (reportResultList.size() == 0) {
 			addErrorMessage(null, MessageId.NO_RESULT);
@@ -208,6 +297,7 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 	}
 
 	public StreamedContent getDownload() {
+		trialBalanceCriteriaDto.setBudgetYear(budgetYear);
 		reportResultList = trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
 		StreamedContent result = null;
 		if (reportResultList.size() == 0) {
@@ -318,12 +408,24 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 		return yearList;
 	}
 
-	public EnumSet<MonthNames> getMonthSet() {
+	public List<MonthNames> getMonthSet() {
 		return monthSet;
 	}
 
 	public boolean isBranchDiabled() {
 		return isBranchDiabled;
+	}
+
+	public List<String> getBudgetYearList() {
+		return budgetYearList;
+	}
+
+	public String getBudgetYear() {
+		return budgetYear;
+	}
+
+	public void setBudgetYear(String budgetYear) {
+		this.budgetYear = budgetYear;
 	}
 
 	// path for jrxml template.
