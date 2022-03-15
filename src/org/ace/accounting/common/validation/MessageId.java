@@ -138,6 +138,8 @@ public class MessageId {
 	public static final String POSTING_DONE_ERROR = "POSTING_DONE_ERROR";
 	public static final String POSTING_SUCCESS = "POSTING_SUCCESS";
 	public static final String VALID_POSTING = "VALID_POSTING";
+	public static final String VALID_VOUCHER_DATE = "VALID_VOUCHER_DATE";
+	public static final String VOUCHER_DATE_EXCEDDED_ERROR = "VOUCHER_DATE_EXCEDDED_ERROR";
 
 	/**
 	 * Yearly Posting

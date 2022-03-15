@@ -1,7 +1,6 @@
 package org.ace.java.web.authentication;
 
 import javax.enterprise.context.RequestScoped;
-
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ManagedProperty;
 import javax.servlet.http.HttpSession;
@@ -9,6 +8,7 @@ import javax.servlet.http.HttpSession;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.process.interfaces.IUserProcessService;
 import org.ace.accounting.role.Role;
+import org.ace.accounting.system.webPage.WebPage;
 import org.ace.accounting.user.User;
 import org.ace.accounting.user.service.interfaces.IUserService;
 import org.ace.java.web.common.BaseBean;
@@ -34,7 +34,6 @@ public class LoginBean extends BaseBean {
 
 	private String username;
 	private String password;
-	
 
 	public String getUsername() {
 		return username;
@@ -55,7 +54,7 @@ public class LoginBean extends BaseBean {
 	public String authenticate() {
 		boolean authenticate = userService.authenticate(username, password);
 		if (authenticate) {
-		   User user = userService.findUser(username);
+			User user = userService.findUser(username);
 			putParam(ParamId.LOGIN_USER, user);
 			userProcessService.registerUser(user);
 			return "home";
@@ -64,26 +63,44 @@ public class LoginBean extends BaseBean {
 			return null;
 		}
 	}
-	
+
 	public boolean hasPermission(String menu) {
 		boolean permit = true;
-		
+
 		User user = new User();
 		user = (User) getParam(ParamId.LOGIN_USER);
-		//User user = userService.findUser(username);
-		
+		// User user = userService.findUser(username);
+
 		for (Role role : user.getRoles()) {
 			if (role.getName().equals("Admin")) {
 				permit = true;
 				break;
-			}
-			else {
+			} else {
 				permit = role.getName().contains(menu);
-				if (permit) break;
+				if (permit)
+					break;
 			}
 		}
 
 		return permit;
+	}
+
+	public boolean hasSubmenuPermission(String menu) {
+		boolean subpermit = false;
+		User user = new User();
+		user = (User) getParam(ParamId.LOGIN_USER);
+		// User user = userService.findUser(username);
+
+		for (Role role : user.getRoles()) {
+
+			for (WebPage wb : role.getWebpages()) {
+				if (wb.getName().equalsIgnoreCase(menu)) {
+					subpermit = true;
+					break;
+				}
+			}
+		}
+		return subpermit;
 	}
 
 	public String logout() {
