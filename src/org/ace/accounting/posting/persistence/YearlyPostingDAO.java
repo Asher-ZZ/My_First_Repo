@@ -177,4 +177,47 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 		}
 	}
 
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void increaseSetupBudgetYear() throws DAOException {
+		try {
+			Date budgetStartDate = DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
+			Date budgetEndDate = DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BusinessUtil.BUDGETEDATE));
+			String budget = BusinessUtil.getBudgetInfo(DateUtils.plusYears(budgetStartDate, 1), 2);
+			budgetStartDate = DateUtils.plusDays(budgetEndDate, 1);
+			budgetEndDate = DateUtils.plusYears(budgetEndDate, 1);
+			String budsmth = String.valueOf(DateUtils.getMonthFromDate(DateUtils.plusMonths(budgetStartDate, 1)));
+
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BUDGETSDATE, DateUtils.formatDateToString(budgetStartDate));
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BUDGETEDATE, DateUtils.formatDateToString(budgetEndDate));
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BACKDATE, DateUtils.formatDateToString(budgetStartDate));
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BUDSMTH, budsmth);
+			setupDAO.updateSetupBudget(budget);
+
+		} catch (PersistenceException pe) {
+			throw translate("Failed to increaseSetupBudgetYear by Yearly Posting", pe);
+		}
+	}
+
+	/* move data from setup table to prev_setup */
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void moveSetupToHistory() throws DAOException {
+		try {
+			insertSetUpHIST();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to move Setup To History", pe);
+		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void insertSetUpHIST() throws DAOException {
+		StringBuffer sf = new StringBuffer("INSERT INTO PREV_SETUP(VARIABLE, VALUE, BUDGET, VERSION)  (SELECT  VARIABLE, VALUE, BUDGET, VERSION ");
+		sf.append(" FROM SETUP )");
+		try {
+			Query q = em.createNativeQuery(sf.toString());
+			q.executeUpdate();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to insertSetupHistory by Yearly Posting", pe);
+		}
+	}
 }

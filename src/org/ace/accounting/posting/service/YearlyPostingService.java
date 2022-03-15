@@ -70,8 +70,11 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 
 			yearlyPostingDAO.moveTlfToHistory(postingDate);
 			yearlyPostingDAO.moveCcoaToHistory(budgetYear, tAc, plAc);
+			yearlyPostingDAO.moveSetupToHistory();
+			// yearlyPostingDAO.increaseBudgetYear();
 
-			yearlyPostingDAO.increaseBudgetYear();
+			/* For setup table update after yearly posting */
+			yearlyPostingDAO.increaseSetupBudgetYear();
 
 		} catch (DAOException de) {
 			throw new SystemException(de.getErrorCode(), "Failed to handle yearly posting.", de);
