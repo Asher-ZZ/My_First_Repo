@@ -251,8 +251,8 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			}
 
 			parameters.put("ACCOUNT_TYPE", accountType);
-			parameters.put("START_DATE", startDate);
-			parameters.put("END_DATE", endDate);
+			parameters.put("START_DATE", ftdto.getStartDate());
+			parameters.put("END_DATE", ftdto.getEndDate());
 
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
 			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getDescription());
@@ -361,8 +361,8 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			}
 
 			parameters.put("ACCOUNT_TYPE", accountType);
-			parameters.put("START_DATE", startDate);
-			parameters.put("END_DATE", endDate);
+			parameters.put("START_DATE", ftdto.getStartDate());
+			parameters.put("END_DATE", ftdto.getEndDate());
 
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
 			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getDescription());

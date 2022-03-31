@@ -83,7 +83,7 @@
 				<textFieldExpression><![CDATA[$R{CLIENT_COMPANY_LABEL}]]></textFieldExpression>
 			</textField>
 			<textField pattern="dd-MM-yyyy">
-				<reportElement x="141" y="55" width="393" height="16" uuid="da09465d-8953-4f48-85cb-7d750faf6b31"/>
+				<reportElement x="141" y="55" width="391" height="16" uuid="da09465d-8953-4f48-85cb-7d750faf6b31"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>

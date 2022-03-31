@@ -100,8 +100,8 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 		try {
 			insertCcoaHistory();
 			updateCcoaBal();
-			updateCcoaBalForYearlyPosting(plAc, branch);
-			updateCcoaBalByTacAndPlAcAndACTYPE(plAc);
+			// updateCcoaBalForYearlyPosting(plAc, branch);
+			// updateCcoaBalByTacAndPlAcAndACTYPE(plAc);
 			updateCcoaAllZeroAndBudgetYear(budgetYear);
 		} catch (PersistenceException pe) {
 			throw translate("Failed to moveCcoaToHistory by Yearly Posting", pe);
