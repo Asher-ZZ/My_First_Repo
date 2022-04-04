@@ -298,6 +298,11 @@ public class EditVoucherActionBean extends BaseBean {
 
 	}
 
+	public void removeTranType() {
+		voucherType = VoucherType.CASH;
+		createNewEditVoucher();
+	}
+
 	public boolean validateVoucher() {
 		boolean valid = true;
 		if (!isDebitAmountEqualCreditAmount()) {

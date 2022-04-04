@@ -29,7 +29,7 @@
 								<p:inputText id="voucherNo" readonly="#{ManageEditVoucherActionBean.voucherNo == null ? facesContext.currentPhaseId.ordinal eq 6 : true}"
 									value="#{ManageEditVoucherActionBean.voucherNo == null ? '' : ManageEditVoucherActionBean.voucherNo }" required="true"
 									disabled="#{ManageEditVoucherActionBean.selectVoucherNo}"/>
-								<p:commandButton styleClass="red-button" icon="fa fa-times" action="#{ManageEditVoucherActionBean.createNewEditVoucher}" process="@this"
+								<p:commandButton styleClass="red-button" icon="fa fa-times" action="#{ManageEditVoucherActionBean.removeTranType}" process="@this"
 									update=":voucherEditForm :voucherListTableForm" />
 							</div>
 						</div>

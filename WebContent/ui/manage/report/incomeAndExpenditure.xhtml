@@ -50,7 +50,7 @@
 						rendered="#{!IncomeAndExpenditureActionBean.criteria.quarterly}">
 						<f:selectItems value="#{IncomeAndExpenditureActionBean.monthSet}" var="month" itemLabel="#{month}" itemValue="#{month.value}" />
 					</p:selectOneMenu>
-					<p:selectOneMenu id="year" value="#{IncomeAndExpenditureActionBean.criteria.year}" style="width:70px;" required="true" rendered="#{!IncomeAndExpenditureActionBean.criteria.quarterly}">
+					<p:selectOneMenu id="year" value="#{IncomeAndExpenditureActionBean.criteria.year}" style="width:70px;" required="true">
 						<f:selectItems value="#{IncomeAndExpenditureActionBean.yearList}" />
 					</p:selectOneMenu>
 					<p:selectOneRadio id="monthQuarter" value="#{IncomeAndExpenditureActionBean.criteria.quarter}" converter="omnifaces.SelectItemsIndexConverter"
