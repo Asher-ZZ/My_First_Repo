@@ -139,7 +139,7 @@ public class LedgerListingReportDAO extends BasicDAO implements ILedgerListingRe
 				sf.append(" AND c.coa.id=:coaid ");
 				// sf.append(" GROUP BY c.coa.acCode, cast(t.settlementDate as
 				// date)");
-				sf.append(" GROUP BY cg.acCode, t.settlementDate");
+				sf.append(" GROUP BY c.coa.acCode, t.settlementDate");
 			}
 
 			Query query = em.createQuery(sf.toString());
