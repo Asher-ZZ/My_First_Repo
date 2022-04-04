@@ -108,7 +108,7 @@
 					rendered="#{!ManageEditVoucherActionBean.cashVoucher}" style="width: 80px;" update="voucherEditForm:voucherPanel voucherEditForm:editVoucherPanel voucherEditForm:buttonPanel" />
 				<h:panelGroup id="updateAddBtn">
 					<p:commandButton id="updateBtn" value="#{label['COMMON_UPDATE_BTN']}" action="#{ManageEditVoucherActionBean.updateVoucher}"
-						rendered="#{ManageEditVoucherActionBean.editedData}" style="width: 80px;" update="voucherEditForm" />
+						rendered="#{ManageEditVoucherActionBean.editedData}" style="width: 80px;" update="voucherEditForm :voucherListTableForm" />
 					<p:commandButton id="addBtn" value="#{label['COMMON_ADDNEW_BTN']}" action="#{ManageEditVoucherActionBean.addNewVoucher}" rendered="#{ManageEditVoucherActionBean.createNew}"
 						style="width: 80px;" update="voucherEditForm :voucherListTableForm voucherEditForm:buttonPanel" />
 				</h:panelGroup>
@@ -121,7 +121,7 @@
 		<h:form id="voucherListTableForm">
 			<p:dataTable id="voucherListTable" value="#{ManageEditVoucherActionBean.voucherList}" var="voucher" paginator="true" rows="10" widgetVar="voucherListTable"
 				paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" rowsPerPageTemplate="5,10, 15"
-				rowIndexVar="index" emptyMessage="Nothing found with given criteria">
+				rowIndexVar="index" emptyMessage="Nothing found with given criteria" reflow="true">
 				<p:column headerText="No" style="width:50px;">
 					<h:outputText value="#{index + 1}" />
 				</p:column>
@@ -148,7 +148,9 @@
 					</h:outputText>
 				</p:column>
 				<p:column headerText="#{label['MANAGE_EDITVOUCHER_HAMOUNT_LABEL']}">
-					<h:outputText value="#{voucher.homeAmount}" />
+					<h:outputText value="#{voucher.homeAmount}">
+					<f:convertNumber pattern="#{ApplicationSetting.currencyFormat}" />
+					</h:outputText>
 				</p:column>
 				<p:column headerText="#{label['MANAGE_EDITVOUCHER_NARRATION_LABEL']}">
 					<h:outputText value="#{voucher.narration}" />

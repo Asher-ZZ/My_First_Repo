@@ -333,11 +333,19 @@ public class EditVoucherActionBean extends BaseBean {
 			valid = false;
 		}
 
-		if (editVoucherDto.getSettlementDate().before(budgetStartDate) || editVoucherDto.getSettlementDate().after(budgetEndDate)) {
+		if (this.getSettlementDate().before(budgetStartDate) || this.getSettlementDate().after(budgetEndDate)) {
 			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
 			valid = false;
-
 		}
+
+		/*
+		 * if (this.getSettlementDate().after(minDate)) { addInfoMessage(null,
+		 * MessageId.VALID_VOUCHER_DATE,
+		 * DateUtils.formatDateToString(budgetStartDate),
+		 * DateUtils.formatDateToString(budgetEndDate)); valid = false;
+		 * 
+		 * }
+		 */
 
 		return valid;
 
