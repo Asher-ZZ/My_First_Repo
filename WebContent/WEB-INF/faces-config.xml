@@ -149,7 +149,7 @@
 			<to-view-id>/ui/system/manageAllocateCode.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
-		
+
 		<navigation-case>
 			<from-outcome>exchangeConfig</from-outcome>
 			<to-view-id>/ui/system/exchangeConfig.xhtml</to-view-id>
@@ -247,13 +247,13 @@
 			<to-view-id>/ui/manage/listing/voucherPrinting.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
-		
+
 		<navigation-case>
 			<from-outcome>generalJournalListing</from-outcome>
 			<to-view-id>/ui/manage/listing/generalJournalListing.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
-		
+
 
 		<!-- Posting -->
 		<navigation-case>
@@ -302,13 +302,13 @@
 			<to-view-id>/ui/manage/report/incomeAndExpenditure.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
-		
+
 		<navigation-case>
 			<from-outcome>balanceSheet</from-outcome>
 			<to-view-id>/ui/manage/report/balanceSheetReport.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
-		
+
 		<navigation-case>
 			<from-outcome>reportStatement</from-outcome>
 			<to-view-id>/ui/manage/report/reportStatement.xhtml</to-view-id>
