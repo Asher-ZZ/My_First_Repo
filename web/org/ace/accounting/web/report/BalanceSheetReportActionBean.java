@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -22,15 +23,19 @@ import javax.faces.context.FacesContext;
 import javax.faces.event.AjaxBehaviorEvent;
 
 import org.ace.accounting.common.CurrencyType;
+import org.ace.accounting.common.MonthNames;
 import org.ace.accounting.common.PropertiesManager;
 import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.report.balancesheet.BalanceSheetCriteria;
 import org.ace.accounting.report.balancesheet.BalanceSheetDTO;
 import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.branch.service.interfaces.IBranchService;
+import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
+import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
 import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
 import org.ace.accounting.user.User;
 import org.ace.java.component.ErrorCode;
@@ -86,6 +91,20 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		this.branchService = branchService;
 	}
 
+	@ManagedProperty(value = "#{CcoaService}")
+	private ICcoaService ccoaService;
+
+	public void setCcoaService(ICcoaService ccoaService) {
+		this.ccoaService = ccoaService;
+	}
+
+	@ManagedProperty(value = "#{Setup_HistoryDAO}")
+	private ISetup_HistoryDAO setup_HistoryDAO;
+
+	public void setSetup_HistoryDAO(ISetup_HistoryDAO setup_HistoryDAO) {
+		this.setup_HistoryDAO = setup_HistoryDAO;
+	}
+
 	private List<BalanceSheetDTO> dtoList;
 
 	private String dirPath = "/pdf-report/" + "balancesheetReport" + "/" + System.currentTimeMillis() + "/";
@@ -93,6 +112,9 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 	private BalanceSheetCriteria criteria;
 	private boolean isBranchDisabled;
+
+	private String budgetYear;
+	private List<String> budgetYearList;
 
 	@PostConstruct
 	public void init() {
@@ -110,6 +132,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			isBranchDisabled = true;
 			criteria.setBranch(user.getBranch());
 		}
+		bindBudgetYear();
 		dtoList = new ArrayList<>();
 	}
 
@@ -117,9 +140,20 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		dtoList.clear();
 		String branchId = criteria.getBranch() == null ? null : criteria.getBranch().getId();
 		String currencyId = criteria.getCurrency() == null ? null : criteria.getCurrency().getId();
+		String budgetYear;
+		Date reportDate = DateUtils.resetStartDate(criteria.getStartDate());
 
 		if (criteria.isMonth()) {
-			dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur());
+			budgetYear = criteria.getBudgetYear();
+		} else {
+			if (DateUtils.isIntervalBugetYear(reportDate))
+				budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+			else
+				budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
+		}
+
+		if (criteria.isMonth()) {
+			dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur(), budgetYear);
 		} else {
 			List<BalanceSheetDTO> dtoDayList = tlfService.generateBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(), criteria.isHomeCur());
 			/*
@@ -2156,6 +2190,41 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			String currency = "";
 			String type = "";
 			boolean isDateRange = false;
+			int startYear = 3000;
+			int endYear = 0;
+			int y1 = 0, y2 = 0;
+			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+			int month = DateUtils.getMonthFromDate(budgetStartDate) + 1;
+			int budsmth;
+			String currentYear = BusinessUtil.getCurrentBudget();
+
+			String budgetYear;
+			Date reportDate = DateUtils.resetStartDate(criteria.getStartDate());
+
+			if (criteria.isMonth()) {
+				budgetYear = criteria.getBudgetYear();
+			} else {
+				if (DateUtils.isIntervalBugetYear(reportDate))
+					budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+				else
+					budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
+			}
+
+			// TODO - two records in prev_ccoa has no budget
+			if (budgetYear != null) {
+				if (Integer.parseInt(budgetYear.split("/")[0]) < startYear) {
+					y1 = Integer.parseInt(budgetYear.split("/")[0]);
+				}
+				if (Integer.parseInt(budgetYear.split("/")[0]) > endYear) {
+					y2 = Integer.parseInt(budgetYear.split("/")[1]);
+				}
+			}
+
+			if (budgetYear != currentYear) {
+				budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
+			} else {
+				budsmth = BusinessUtil.getBudSmth();
+			}
 
 			parameters.put("logoPath", image);
 
@@ -2197,6 +2266,11 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			parameters.put("currency", currency);
 			parameters.put("type", type);
 			parameters.put("isDateRange", isDateRange);
+			parameters.put("monthList", Arrays.asList(MonthNames.values()));
+			parameters.put("budsmth", budsmth);
+			parameters.put("y1", y1);
+			parameters.put("y2", y2);
+			parameters.put("month", month);
 
 			parameters.put("dtoList", new JRBeanCollectionDataSource(dtoList));
 			parameters.put("homeCurrency", criteria.isHomeCur());
@@ -2223,8 +2297,9 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		dtoList.clear();
 		String branchId = criteria.getBranch() == null ? null : criteria.getBranch().getId();
 		String currencyId = criteria.getCurrency() == null ? null : criteria.getCurrency().getId();
+		String budgetYear = criteria.getBudgetYear();
 		if (criteria.isMonth()) {
-			dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur());
+			dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur(), budgetYear);
 		} else {
 			List<BalanceSheetDTO> dtoDayList = tlfService.generateBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(), criteria.isHomeCur());
 			if (!dtoDayList.isEmpty()) {
@@ -2284,6 +2359,8 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			parameters.put("dtoList", new JRBeanCollectionDataSource(dtoList));
 			parameters.put("homeCurrency", criteria.isHomeCur());
 			parameters.put("homeCurrencyConverted", criteria.isHomeConverted());
+			parameters.put("monthList", Arrays.asList(MonthNames.values()));
+			parameters.put("budsmth", BusinessUtil.getBudSmth());
 
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
@@ -2335,6 +2412,27 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		// String dirPath = "D:/CYPAccount/accounting/report-template/" ;
 		String dirPath = "/report-template/";
 		String fileName;
+		int budsmth;
+		List<MonthNames> monthList = Arrays.asList(MonthNames.values());
+		String budgetYear;
+		Date reportDate = DateUtils.resetStartDate(criteria.getStartDate());
+		String currentYear = BusinessUtil.getCurrentBudget();
+
+		if (criteria.isMonth()) {
+			budgetYear = criteria.getBudgetYear();
+		} else {
+			if (DateUtils.isIntervalBugetYear(reportDate))
+				budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+			else
+				budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
+		}
+
+		if (budgetYear != currentYear) {
+			budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
+		} else {
+			budsmth = BusinessUtil.getBudSmth();
+		}
+
 		if (criteria.isMonth()) {
 			fileName = "Report.xlsx";
 		} else {
@@ -2345,9 +2443,9 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			OutputStream op = ec.getResponseOutputStream();
 			BalanceSheetReportExcel balanceSheetReportExcel = new BalanceSheetReportExcel(criteria);
 			if (fileName == "Report.xlsx") {
-				balanceSheetReportExcel.generate(op, dtoList, criteria);
+				balanceSheetReportExcel.generate(op, dtoList, criteria, monthList, budsmth, budgetYear);
 			} else {
-				balanceSheetReportExcel.generateDateRange(op, dtoList, criteria);
+				balanceSheetReportExcel.generateDateRange(op, dtoList, criteria, monthList, budsmth, budgetYear);
 			}
 			getFacesContext().responseComplete();
 
@@ -2399,6 +2497,10 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		}
 	}
 
+	public void bindBudgetYear() {
+		budgetYearList = ccoaService.findAllBudgetYear();
+	}
+
 	public boolean isBranchDisabled() {
 		return isBranchDisabled;
 	}
@@ -2409,5 +2511,17 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 	public List<Branch> getBranchList() {
 		return branchService.findAllBranch();
+	}
+
+	public String getBudgetYear() {
+		return budgetYear;
+	}
+
+	public void setBudgetYear(String budgetYear) {
+		this.budgetYear = budgetYear;
+	}
+
+	public List<String> getBudgetYearList() {
+		return budgetYearList;
 	}
 }

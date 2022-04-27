@@ -18,6 +18,7 @@ public class BalanceSheetCriteria {
 	private Date startDate;
 	private Date endDate;
 	private String reportType;
+	private String budgetYear;
 
 	public CurrencyType getCurrencyType() {
 		return currencyType;
@@ -89,6 +90,14 @@ public class BalanceSheetCriteria {
 
 	public void setReportType(String reportType) {
 		this.reportType = reportType;
+	}
+
+	public String getBudgetYear() {
+		return budgetYear;
+	}
+
+	public void setBudgetYear(String budgetYear) {
+		this.budgetYear = budgetYear;
 	}
 
 }
