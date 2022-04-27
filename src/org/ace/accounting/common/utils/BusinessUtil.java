@@ -30,6 +30,8 @@ public class BusinessUtil {
 
 	private static ISetup_HistoryDAO setupHistoryDAO;
 
+	public static final String EDIT_PASSWORD = "EDITPASSWORD";
+
 	@Autowired
 	public void setSetupDAO(ISetupDAO setupDAO) {
 		BusinessUtil.setupDAO = setupDAO;
@@ -309,5 +311,9 @@ public class BusinessUtil {
 		// DateUtils.formatDateToString(budgetStartDate));
 		// appSetting.setProperty(BUDGETEDATE,
 		// DateUtils.formatDateToString(budgetEndDate));
+	}
+
+	public static String getVoucherEditPassword() {
+		return setupDAO.findSetupValueByVariable(EDIT_PASSWORD);
 	}
 }

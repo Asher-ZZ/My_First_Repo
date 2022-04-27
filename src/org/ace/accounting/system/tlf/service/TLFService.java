@@ -437,9 +437,9 @@ public class TLFService extends BaseService implements ITLFService {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency) throws SystemException {
+	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws SystemException {
 		try {
-			return tlfDao.generateBalanceSheet(branchId, currencyId, isHomeCurrency);
+			return tlfDao.generateBalanceSheet(branchId, currencyId, isHomeCurrency, budgetYear);
 		} catch (DAOException de) {
 			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
 		}

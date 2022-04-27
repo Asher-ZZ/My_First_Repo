@@ -54,7 +54,7 @@ public interface ITLFService {
 
 	List<BalanceSheetDTO> generateBalanceSheetByGroup() throws SystemException;
 
-	List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency) throws SystemException;
+	List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws SystemException;
 
 	List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws SystemException;
 

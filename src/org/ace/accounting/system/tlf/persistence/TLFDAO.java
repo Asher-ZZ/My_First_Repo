@@ -254,23 +254,63 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency) throws DAOException {
+	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws DAOException {
 		try {
 			List<BalanceSheetDTO> resultList = new ArrayList<>();
 
 			StringBuffer query = new StringBuffer();
+
+			/*
+			 * if (!isHomeCurrency) { query.append(
+			 * " SELECT C.ID,C.ACTYPE,C.ACCODE,C.ACCODETYPE,C.ACNAME,SUM(CC.M1),SUM(CC.M2),SUM(CC.M3),SUM(CC.M4),SUM(CC.M5),SUM(CC.M6),SUM(CC.M7),SUM(CC.M8),SUM(CC.M9),SUM(CC.M10),SUM(CC.M11),SUM(CC.M12),CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID"
+			 * ); } else { query.append(
+			 * " SELECT C.ID,C.ACTYPE,C.ACCODE,C.ACCODETYPE,C.ACNAME,SUM(CC.MSRC1),SUM(CC.MSRC2),SUM(CC.MSRC3),SUM(CC.MSRC4),SUM(CC.MSRC5),SUM(CC.MSRC6),SUM(CC.MSRC7),SUM(CC.MSRC8),SUM(CC.MSRC9),SUM(CC.MSRC10),SUM(CC.MSRC11),SUM(CC.MSRC12),CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID"
+			 * ); }
+			 * 
+			 * query.
+			 * append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME"
+			 * ); query.
+			 * append(" FROM VW_CCOA CC INNER JOIN COA C ON C.ID = CC.COAID");
+			 * query.append(" WHERE 1=1");
+			 * 
+			 * if (null != branchId) { query.append(" AND CC.BRANCHID =?1"); }
+			 * 
+			 * if (null != currencyId) { query.append(" AND CC.CURRENCYID =?2");
+			 * }
+			 * 
+			 * if (null != budgetYear) { query.append(" AND CC.BUDGET =?3"); }
+			 * 
+			 * query.
+			 * append(" GROUP BY C.ACCODE,C.ACCODETYPE,C.ACNAME,C.ACCODETYPE,C.GROUPID,C.HEADID,C.ID,C.ACTYPE"
+			 * ); query.append(" ORDER BY C.ACCODE, C.ACCODETYPE");
+			 * 
+			 * Query q = em.createNativeQuery(query.toString());
+			 * 
+			 * if (null != branchId) { q.setParameter("1", branchId); }
+			 * 
+			 * if (null != currencyId) { q.setParameter("2", currencyId); }
+			 * 
+			 * if (null != budgetYear) { q.setParameter("3", budgetYear); }
+			 * 
+			 * List<Object[]> objectList = q.getResultList();
+			 */
+
 			if (!isHomeCurrency) {
 				query.append(
-						" SELECT C.ID,C.ACTYPE,C.ACCODE,C.ACCODETYPE,C.ACNAME,SUM(CC.M1),SUM(CC.M2),SUM(CC.M3),SUM(CC.M4),SUM(CC.M5),SUM(CC.M6),SUM(CC.M7),SUM(CC.M8),SUM(CC.M9),SUM(CC.M10),SUM(CC.M11),SUM(CC.M12),CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
+						" SELECT ID AS ID,ACTYPE AS ACTYPE,ACCODE AS ACCODE,ACCODETYPE AS ACCODETYPE,ACNAME AS ACNAME,SUM(M1) AS M1,SUM(M2) AS M2,SUM(M3) AS M3,SUM(M4) AS M4,SUM(M5) AS M5,SUM(M6) AS M6,SUM(M7) AS M7,SUM(M8) AS M8,SUM(M9) AS M9,SUM(M10) AS M10,SUM(M11) AS M11,SUM(M12) AS M12,PARENTID,PARENTNAME");
+				query.append(" FROM (");
+				query.append(
+						" SELECT C.ID AS ID,C.ACTYPE AS ACTYPE,C.ACCODE AS ACCODE,C.ACCODETYPE AS ACCODETYPE,C.ACNAME AS ACNAME,SUM(CC.M1) AS M1,SUM(CC.M2) AS M2,SUM(CC.M3) AS M3,SUM(CC.M4) AS M4,SUM(CC.M5) AS M5,SUM(CC.M6) AS M6,SUM(CC.M7) AS M7,SUM(CC.M8) AS M8,SUM(CC.M9) AS M9,SUM(CC.M10) AS M10,SUM(CC.M11) AS M11,SUM(CC.M12) AS M12,CC.BUDGET AS BUDGET,CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
 			} else {
 				query.append(
-						" SELECT C.ID,C.ACTYPE,C.ACCODE,C.ACCODETYPE,C.ACNAME,SUM(CC.MSRC1),SUM(CC.MSRC2),SUM(CC.MSRC3),SUM(CC.MSRC4),SUM(CC.MSRC5),SUM(CC.MSRC6),SUM(CC.MSRC7),SUM(CC.MSRC8),SUM(CC.MSRC9),SUM(CC.MSRC10),SUM(CC.MSRC11),SUM(CC.MSRC12),CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
+						" SELECT ID AS ID,ACTYPE AS ACTYPE,ACCODE AS ACCODE,ACCODETYPE AS ACCODETYPE,ACNAME AS ACNAME,SUM(MSRC1) AS MSRC1,SUM(MSRC2) AS MSRC2,SUM(MSRC3) AS MSRC3,SUM(MSRC4) AS MSRC4,SUM(MSRC5) AS MSRC5,SUM(MSRC6) AS MSRC6,SUM(MSRC7) AS MSRC7,SUM(MSRC8) AS MSRC8,SUM(MSRC9) AS MSRC9,SUM(MSRC10) AS MSRC10,SUM(MSRC11) AS MSRC11,SUM(MSRC12) AS MSRC12,PARENTID,PARENTNAME");
+				query.append(" FROM (");
+				query.append(
+						" SELECT C.ID AS ID,C.ACTYPE AS ACTYPE,C.ACCODE AS ACCODE,C.ACCODETYPE AS ACCODETYPE,C.ACNAME AS ACNAME,SUM(CC.MSRC1) AS MSRC1,SUM(CC.MSRC2) AS MSRC2,SUM(CC.MSRC3) AS MSRC3,SUM(CC.MSRC4) AS MSRC4,SUM(CC.MSRC5) AS MSRC5,SUM(CC.MSRC6) AS MSRC6,SUM(CC.MSRC7) AS MSRC7,SUM(CC.MSRC8) AS MSRC8,SUM(CC.MSRC9) AS MSRC9,SUM(CC.MSRC10) AS MSRC10,SUM(CC.MSRC11) AS MSRC11,SUM(CC.MSRC12) AS MSRC12,CC.BUDGET AS BUDGET,CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
 			}
-
 			query.append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
-			query.append(" FROM CCOA CC INNER JOIN COA C ON C.ID = CC.COAID");
+			query.append(" FROM VW_CCOA CC LEFT JOIN COA C ON C.ID = CC.COAID");
 			query.append(" WHERE 1=1");
-
 			if (null != branchId) {
 				query.append(" AND CC.BRANCHID =?1");
 			}
@@ -279,8 +319,20 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(" AND CC.CURRENCYID =?2");
 			}
 
-			query.append(" GROUP BY C.ACCODE,C.ACCODETYPE,C.ACNAME,C.ACCODETYPE,C.GROUPID,C.HEADID,C.ID,C.ACTYPE");
-			query.append(" ORDER BY C.ACCODE, C.ACCODETYPE");
+			if (null != budgetYear) {
+				query.append(" AND CC.BUDGET =?3");
+			}
+
+			query.append(" GROUP BY C.ACCODE,C.ACCODETYPE,C.ACNAME,C.ACCODETYPE,C.GROUPID,C.HEADID,C.ID,C.ACTYPE,CC.BUDGET,CC.BRANCHID,CC.CURRENCYID");
+			query.append(" UNION ALL ");
+			query.append(
+					" SELECT ID AS ID,ACTYPE AS ACTYPE,ACCODE AS ACCODE,ACCODETYPE AS ACCODETYPE,ACNAME AS ACNAME,0.0000 AS MSRC1,0.0000 AS MSRC2,0.0000 AS MSRC3,0.0000 AS MSRC4,0.0000 as MSRC5,0.0000 AS MSRC6,0.0000 AS MSRC7,0.0000 AS MSRC8,0.0000 AS MSRC9,0.0000 AS MSRC10,0.0000 AS MSRC11,0.0000 AS MSRC12,'' AS BUDGET,CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
+			query.append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
+			query.append(" FROM COA C");
+			query.append(" )B");
+			query.append(" WHERE ID IS NOT NULL");
+			query.append(" GROUP BY ID,ACTYPE,ACCODE,ACCODETYPE,PARENTID,PARENTNAME,ACNAME");
+			query.append(" ORDER BY ACCODE");
 
 			Query q = em.createNativeQuery(query.toString());
 
@@ -290,6 +342,10 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 			if (null != currencyId) {
 				q.setParameter("2", currencyId);
+			}
+
+			if (null != budgetYear) {
+				q.setParameter("3", budgetYear);
 			}
 
 			List<Object[]> objectList = q.getResultList();
@@ -302,7 +358,6 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				dto.setAcCodeType(dbResult[3].toString());
 				dto.setAcName(dbResult[4].toString());
 
-				
 				dto.setM1(new BigDecimal(dbResult[5].toString()));
 				dto.setM2(new BigDecimal(dbResult[6].toString()));
 				dto.setM3(new BigDecimal(dbResult[7].toString()));
@@ -362,7 +417,6 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,");
-			
 
 			query.append(" CASE WHEN ACCODETYPE = 'DETAIL' THEN GROUPID WHEN ACCODETYPE = 'GROUP'");
 			query.append(" THEN HEADID ELSE NULL END AS PARENTID,");
@@ -550,7 +604,7 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			throw translate("Failed to find Balance Sheet data: ", pe);
 		}
 	}
-	
+
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	public List<TLF> findTLFListForBranchConso(String branchId) throws DAOException {

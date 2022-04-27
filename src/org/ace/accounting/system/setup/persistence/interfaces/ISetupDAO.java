@@ -15,4 +15,6 @@ public interface ISetupDAO {
 	public void updateSetupValueByVariable(String variable, String value) throws DAOException;
 
 	public void updateSetupBudget(String budget) throws DAOException;
+
+	public void insert(String variable) throws DAOException;
 }
