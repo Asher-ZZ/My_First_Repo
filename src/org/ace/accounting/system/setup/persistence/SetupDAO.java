@@ -88,4 +88,19 @@ public class SetupDAO extends BasicDAO implements ISetupDAO {
 		}
 	}
 
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void insert(String variable) throws DAOException {
+		try {
+			Query q = em.createNativeQuery("update Setup set value=?1 where variable=?2 and version= 1");
+			q.setParameter(1, variable);
+			q.setParameter(2, "EDITPASSWORD");
+			q.executeUpdate();
+			em.flush();
+
+		} catch (PersistenceException pe) {
+			throw translate("Failed to insert all of Password", pe);
+		}
+
+	}
+
 }

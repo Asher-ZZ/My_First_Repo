@@ -26,4 +26,13 @@ public class SetupService extends BaseService implements ISetupService {
 		}
 		return result;
 	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void insert(String variable) throws DAOException {
+		try {
+			setupDAO.insert(variable);
+		} catch (DAOException de) {
+			throw new SystemException(de.getErrorCode(), "Failed to handle yearly posting.", de);
+		}
+	}
 }
