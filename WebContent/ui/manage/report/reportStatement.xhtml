@@ -112,8 +112,7 @@
 									
 									<f:selectItems value="#{ReportStatementActionBean.monthSet}" var="month" itemValue="#{month.value}"/>
 								</p:selectOneMenu> 
-								<p:selectOneMenu id="year" value="#{ReportStatementActionBean.reportYear}" converter="omnifaces.SelectItemsConverter">
-									
+								<p:selectOneMenu id="year" value="#{ReportStatementActionBean.reportYear}" converter="omnifaces.SelectItemsConverter">	
 									<f:selectItems value="#{ReportStatementActionBean.yearList}" var="year"/>
 								</p:selectOneMenu>
 							</p:panelGrid>
