@@ -24,6 +24,8 @@ import org.ace.accounting.system.chartaccount.AccountType;
 import org.ace.accounting.system.chartaccount.ChartOfAccount;
 import org.ace.accounting.system.chartaccount.persistence.interfaces.ICoaDAO;
 import org.ace.accounting.system.currency.Currency;
+import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
+import org.ace.accounting.system.setup.service.ISetupService;
 import org.ace.java.component.SystemException;
 import org.ace.java.component.persistence.exception.DAOException;
 import org.ace.java.component.service.BaseService;
@@ -40,9 +42,16 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 	@Resource(name = "CoaDAO")
 	private ICoaDAO coaDAO;
 
+	@Resource(name = "SetupService")
+	private ISetupService setupService;
+
+	@Resource(name = "Setup_HistoryDAO")
+	private ISetup_HistoryDAO setupHistoryDAO;
+
 	private BigDecimal findCCOAOpeningBalance(ChartOfAccount coa, LedgerDto ledgerDto) throws SystemException {
 		String budgetYear = "";
 		String openingField = "";
+		String currentYear = "";
 		BigDecimal dblBalance;
 		StringBuffer sf;
 		Date startDate = ledgerDto.getStartDate();
@@ -50,14 +59,33 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 		Branch branch = ledgerDto.getBranch();
 		Currency currency = ledgerDto.getCurrency();
 
-		budgetYear = BusinessUtil.getBudgetInfo(ledgerDto.getStartDate(), 2);
-		if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-			openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
-		} else {
-			if (ledgerDto.isHomeCurrencyConverted()) {
+		// budgetYear = BusinessUtil.getBudgetInfo(ledgerDto.getStartDate(), 2);
+		if (DateUtils.isIntervalBugetYear(ledgerDto.getStartDate()))
+			budgetYear = BusinessUtil.getBudgetInfo(ledgerDto.getStartDate(), 2);
+		else
+			budgetYear = setupHistoryDAO.findbudgetyear(ledgerDto.getStartDate());
+
+		currentYear = BusinessUtil.getCurrentBudget();
+
+		if (budgetYear.equals(currentYear)) {
+			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
 				openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
 			} else {
-				openingField = BusinessUtil.getMonthStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
+				if (ledgerDto.isHomeCurrencyConverted()) {
+					openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
+				} else {
+					openingField = BusinessUtil.getMonthStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
+				}
+			}
+		} else {
+			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
+				openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getPrevBudgetInfo(startDate, budgetYear, 3)) - 1);
+			} else {
+				if (ledgerDto.isHomeCurrencyConverted()) {
+					openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getPrevBudgetInfo(startDate, budgetYear, 3)) - 1);
+				} else {
+					openingField = BusinessUtil.getMonthStatusJPQLField(Integer.valueOf(BusinessUtil.getPrevBudgetInfo(startDate, budgetYear, 3)) - 1);
+				}
 			}
 		}
 

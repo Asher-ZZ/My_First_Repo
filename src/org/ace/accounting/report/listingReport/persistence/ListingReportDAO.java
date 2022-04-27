@@ -32,6 +32,7 @@ import org.ace.accounting.system.coasetup.COASetup;
 import org.ace.accounting.system.coasetup.persistence.interfaces.ICOASetupDAO;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.persistence.interfaces.ICurrencyDAO;
+import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
 import org.ace.accounting.system.setup.service.ISetupService;
 import org.ace.accounting.system.trantype.TranCode;
 import org.ace.accounting.web.listing.TransactionType;
@@ -53,6 +54,9 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 
 	@Resource(name = "SetupService")
 	private ISetupService setupService;
+
+	@Resource(name = "Setup_HistoryDAO")
+	private ISetup_HistoryDAO setupHistoryDAO;
 
 	@SuppressWarnings("unchecked")
 	@Transactional(propagation = Propagation.REQUIRED)
@@ -157,7 +161,17 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 	@Transactional(propagation = Propagation.REQUIRED)
 	private String getOpeningBalanceField(CurrencyType type, Date reportDate, boolean curConverted) {
 		String openingBalanceField = null;
-		int previousBudgetMonth = Integer.parseInt(BusinessUtil.getBudgetInfo(reportDate, 3)) - 1;
+		int previousBudgetMonth;
+
+		String budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+		String currentYear = BusinessUtil.getCurrentBudget();
+
+		if (budgetYear.equals(currentYear)) {
+			previousBudgetMonth = Integer.parseInt(BusinessUtil.getBudgetInfo(reportDate, 3)) - 1;
+		} else {
+			previousBudgetMonth = Integer.parseInt(BusinessUtil.getPrevBudgetInfo(reportDate, budgetYear, 3)) - 1;
+		}
+
 		if (previousBudgetMonth == 0) {
 			if (type.equals(CurrencyType.HOMECURRENCY) || curConverted) {
 				openingBalanceField = "hOBal";
@@ -231,7 +245,16 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 			Query q = em.createQuery(queryString.toString());
 			List<ChartOfAccount> cashCoaList = getCashCoaList(currency, branch);
 			q.setParameter("cashCoaList", cashCoaList);
-			q.setParameter("budget", BusinessUtil.getBudgetInfo(reportDate, 2));
+			// q.setParameter("budget", BusinessUtil.getBudgetInfo(reportDate,
+			// 2));
+
+			if (DateUtils.isIntervalBugetYear(reportDate))
+				q.setParameter("budget", BusinessUtil.getBudgetInfo(reportDate, 2));
+			else {
+				String budgetYear = setupHistoryDAO.findbudgetyear(reportDate);
+				q.setParameter("budget", BusinessUtil.getPrevBudgetInfo(reportDate, budgetYear, 2));
+			}
+
 			if (branch != null) {
 				q.setParameter("branch", branch);
 			}
@@ -295,8 +318,23 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 			 * of criteria.
 			 */
 			buffer = new StringBuffer();
-			String budgetInfo = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 3);
-			String cashBookYear = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 2);
+			// String budgetInfo =
+			// BusinessUtil.getBudgetInfo(criteria.getFromDate(), 3);
+			String budgetInfo;
+			String cashBookYear;
+			String currentYear = BusinessUtil.getCurrentBudget();
+
+			if (DateUtils.isIntervalBugetYear(criteria.getFromDate()))
+				cashBookYear = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 2);
+			else
+				cashBookYear = setupHistoryDAO.findbudgetyear(criteria.getFromDate());
+
+			if (cashBookYear.equals(currentYear)) {
+				budgetInfo = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 3);
+			} else {
+				budgetInfo = BusinessUtil.getPrevBudgetInfo(criteria.getFromDate(), cashBookYear, 3);
+			}
+
 			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 			int cashBookMonth = Integer.parseInt(budgetInfo);
 			String ccoaColumn = null;
