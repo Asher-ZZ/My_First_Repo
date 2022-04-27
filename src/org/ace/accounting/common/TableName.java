@@ -91,7 +91,7 @@ public class TableName {
 	public static final String SETUP = "SETUP";
 
 	/**
-	 * Setup Table Name
+	 * Setup History Table Name
 	 */
 	public static final String SETUP_HISTORY = "PREV_SETUP";
 
