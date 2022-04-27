@@ -171,4 +171,11 @@ public class MessageId {
 	 * COST_ALLOCATION
 	 */
 	public static final String COST_ALLOCATION = "COST_ALLOCATION";
+
+	/**
+	 * Voucher Edit Password
+	 */
+	public static final String INVALID_USER = "INVALID_USER";
+	public static final String WRONG_PASSWORD = "WRONG_PASSWORD";
+
 }
