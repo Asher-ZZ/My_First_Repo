@@ -2193,12 +2193,14 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			int startYear = 3000;
 			int endYear = 0;
 			int y1 = 0, y2 = 0;
+			String budgetYear;
+			Date budgetEndDate;
+			int budsmth;
 			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 			int month = DateUtils.getMonthFromDate(budgetStartDate) + 1;
-			int budsmth;
+
 			String currentYear = BusinessUtil.getCurrentBudget();
 
-			String budgetYear;
 			Date reportDate = DateUtils.resetStartDate(criteria.getStartDate());
 
 			if (criteria.isMonth()) {
@@ -2222,15 +2224,20 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 			if (budgetYear != currentYear) {
 				budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
+				budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
+				budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
 			} else {
 				budsmth = BusinessUtil.getBudSmth();
+				budgetStartDate = BusinessUtil.getBudgetStartDate();
+				budgetEndDate = BusinessUtil.getBudgetEndDate();
+
 			}
 
 			parameters.put("logoPath", image);
 
 			if (criteria.isMonth()) {
-				parameters.put("startDate", BusinessUtil.getBudgetStartDate());
-				parameters.put("endDate", BusinessUtil.getBudgetEndDate());
+				parameters.put("startDate", budgetStartDate);
+				parameters.put("endDate", budgetEndDate);
 				isDateRange = false;
 				type = "Monthly ";
 			} else {
@@ -2427,10 +2434,10 @@ public class BalanceSheetReportActionBean extends BaseBean {
 				budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
 		}
 
-		if (budgetYear != currentYear) {
-			budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
-		} else {
+		if (budgetYear == currentYear) {
 			budsmth = BusinessUtil.getBudSmth();
+		} else {
+			budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
 		}
 
 		if (criteria.isMonth()) {

@@ -115,7 +115,7 @@
 	<title>
 		<band height="78" splitType="Stretch">
 			<textField>
-				<reportElement x="205" y="21" width="385" height="28" uuid="f30837aa-8de4-4682-b076-50f5ad9f2623"/>
+				<reportElement x="221" y="21" width="385" height="28" uuid="f30837aa-8de4-4682-b076-50f5ad9f2623"/>
 				<textElement textAlignment="Center">
 					<font fontName="Zawgyi-One" size="14" isBold="true"/>
 				</textElement>

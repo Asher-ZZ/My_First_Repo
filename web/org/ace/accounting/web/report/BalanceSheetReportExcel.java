@@ -102,8 +102,10 @@ public class BalanceSheetReportExcel {
 			int startYear = 3000;
 			int endYear = 0;
 			int y1 = 0, y2 = 0;
+			Date budgetEndDate;
 			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 			int month = DateUtils.getMonthFromDate(budgetStartDate) + 1;
+			String currentYear = BusinessUtil.getCurrentBudget();
 
 			if (budgetYear != null) {
 				if (Integer.parseInt(budgetYear.split("/")[0]) < startYear) {
@@ -112,6 +114,17 @@ public class BalanceSheetReportExcel {
 				if (Integer.parseInt(budgetYear.split("/")[0]) > endYear) {
 					y2 = Integer.parseInt(budgetYear.split("/")[1]);
 				}
+			}
+
+			if (budgetYear != currentYear) {
+				budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
+				budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
+				budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
+			} else {
+				budsmth = BusinessUtil.getBudSmth();
+				budgetStartDate = BusinessUtil.getBudgetStartDate();
+				budgetEndDate = BusinessUtil.getBudgetEndDate();
+
 			}
 
 			if (criteria.getBranch() == null) {
@@ -133,7 +146,7 @@ public class BalanceSheetReportExcel {
 			cell = row.createCell(7);
 			String dateValue = "";
 			if (criteria.isMonth()) {
-				dateValue = type + "as at " + Utils.getDateFormatString(BusinessUtil.getBudgetStartDate()) + " To " + Utils.getDateFormatString(BusinessUtil.getBudgetEndDate());
+				dateValue = type + "as at " + Utils.getDateFormatString(budgetStartDate) + " To " + Utils.getDateFormatString(budgetEndDate);
 			} else {
 				dateValue = type + "as at " + Utils.getDateFormatString(criteria.getStartDate()) + " To " + Utils.getDateFormatString(criteria.getEndDate());
 			}
@@ -503,9 +516,10 @@ public class BalanceSheetReportExcel {
 			int startYear = 3000;
 			int endYear = 0;
 			int y1 = 0, y2 = 0;
-
+			Date budgetEndDate;
 			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 			int month = DateUtils.getMonthFromDate(budgetStartDate) + 1;
+			String currentYear = BusinessUtil.getCurrentBudget();
 
 			// TODO - two records in prev_ccoa has no budget
 			if (budgetYear != null) {
@@ -516,6 +530,18 @@ public class BalanceSheetReportExcel {
 					y2 = Integer.parseInt(budgetYear.split("/")[1]);
 				}
 			}
+
+			if (budgetYear != currentYear) {
+				budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
+				budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
+				budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
+			} else {
+				budsmth = BusinessUtil.getBudSmth();
+				budgetStartDate = BusinessUtil.getBudgetStartDate();
+				budgetEndDate = BusinessUtil.getBudgetEndDate();
+
+			}
+
 			if (criteria.getBranch() == null) {
 				branch = "All Branches";
 			} else {
@@ -535,7 +561,7 @@ public class BalanceSheetReportExcel {
 			cell = row.createCell(7);
 			String dateValue = "";
 			if (criteria.isMonth()) {
-				dateValue = type + "as at " + Utils.getDateFormatString(BusinessUtil.getBudgetStartDate()) + " To " + Utils.getDateFormatString(BusinessUtil.getBudgetEndDate());
+				dateValue = type + "as at " + Utils.getDateFormatString(budgetStartDate) + " To " + Utils.getDateFormatString(budgetEndDate);
 			} else {
 				dateValue = type + "as at " + Utils.getDateFormatString(criteria.getStartDate()) + " To " + Utils.getDateFormatString(criteria.getEndDate());
 			}
