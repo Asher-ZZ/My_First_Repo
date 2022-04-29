@@ -294,6 +294,18 @@ public class BusinessUtil {
 		return budInfo;
 	}
 
+	public static boolean getPwdControl(Date budgetStartDate, Date minDate, Date settlementDate) {
+
+		boolean isEdit;
+
+		if ((settlementDate.after(budgetStartDate) || settlementDate.equals(budgetStartDate)) && (settlementDate.before(minDate) || settlementDate.equals(minDate))) {
+			isEdit = true;
+		} else {
+			isEdit = false;
+		}
+		return isEdit;
+	}
+
 	// TODO FIXME PSH
 	// remove comment when yearly posting is run
 	/**
