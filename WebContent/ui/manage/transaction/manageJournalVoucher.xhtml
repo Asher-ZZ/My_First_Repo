@@ -16,7 +16,7 @@
 						<h:outputText for="startDate" value="Voucher Date" escape="false" />
 						<p:calendar id="startDate" value="#{JournalVoucherActionBean.dto.settlementDate}" disabled="#{JournalVoucherActionBean.curDisabled}" showOn="button"
 							pattern="#{ApplicationSetting.dateFormat}" mask="true" maxdate="#{JournalVoucherActionBean.todayDate}"
-							mindate="#{JournalVoucherActionBean.admin?'': JournalVoucherActionBean.minDate}">
+							mindate="#{JournalVoucherActionBean.beforeBudgetSDate}">
 							<p:ajax event="dateSelect" listener="#{JournalVoucherActionBean.changeDate}" update="startDate exchangeRate" process="@this" />
 						</p:calendar>
 						<h:outputText value="" />
@@ -180,5 +180,28 @@
 			<p:commandButton value="Yes" type="button" styleClass="ui-confirmdialog-yes" icon="fa fa-check" />
 			<p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="fa fa-times" />
 		</p:confirmDialog>
+		
+		
+		<!-- Password Dialog -->
+		
+			<p:dialog modal="true" responsive="true" dynamic="true" appendTo="@(body)" 
+				widgetVar="passwordDialog" resizable="false" draggable="false" closable="false" width="350" height="200" showEffect="explode" hideEffect="explode" id="passwordDialog">
+				<h:form id="passwordForm">
+				<p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank" columnClasses="ui-grid-col-4,ui-grid-col-8">
+					
+						<p:outputLabel/>
+						<p:message id="passwordMessage" display="text" for="password"/>
+						<h:outputText styleClass="input-label" value="Password" />
+						<p:password id="password" value="#{JournalVoucherActionBean.editPassword}" required="true" >
+							<p:ajax event="valueChange" process="@this"/>
+						</p:password> 
+			
+					<p:commandButton value="Submit" actionListener="#{JournalVoucherActionBean.authenticatePage}" update="passwordForm :journalVoucherEntryForm :journalEntryTableForm">
+						</p:commandButton>
+					<p:commandButton value="Cancel" action="home" immediate="true">
+						</p:commandButton>
+						</p:panelGrid>
+			</h:form>
+			</p:dialog>
 	</ui:define>
 </ui:composition>

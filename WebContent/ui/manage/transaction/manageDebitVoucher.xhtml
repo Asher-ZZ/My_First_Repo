@@ -35,7 +35,7 @@
 					<p:message display="text" for="startDate" />
 					<h:outputText for="startDate" value="Voucher Date" escape="false" />
 					<p:calendar id="startDate" value="#{DebitVoucherActionBean.voucherDto.settlementDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true"
-						maxdate="#{DebitVoucherActionBean.todayDate}" mindate="#{DebitVoucherActionBean.admin? '': DebitVoucherActionBean.minDate}">
+						maxdate="#{DebitVoucherActionBean.todayDate}" mindate="#{DebitVoucherActionBean.beforeBudgetSDate}">
 						<p:ajax event="dateSelect" listener="#{DebitVoucherActionBean.changeDate}" update="startDate exchangeRate" />
 					</p:calendar>
 					<h:outputText value="" />
@@ -64,5 +64,27 @@
 			<br />
 			<h:outputText value="#{label['COMMON_MSG_MANDATORY_LABEL']}" style="color:red;" styleClass="input-label" />
 		</h:form>
+		
+		<!-- Password Dialog -->
+		
+			<p:dialog modal="true" responsive="true" dynamic="true" appendTo="@(body)" 
+				widgetVar="passwordDialog" resizable="false" draggable="false" closable="false" width="350" height="200" showEffect="explode" hideEffect="explode" id="passwordDialog">
+				<h:form id="passwordForm">
+				<p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank" columnClasses="ui-grid-col-4,ui-grid-col-8">
+					
+						<p:outputLabel/>
+						<p:message id="passwordMessage" display="text" for="password"/>
+						<h:outputText styleClass="input-label" value="Password" />
+						<p:password id="password" value="#{DebitVoucherActionBean.editPassword}" required="true" >
+							<p:ajax event="valueChange" process="@this"/>
+						</p:password> 
+			
+					<p:commandButton value="Submit" actionListener="#{DebitVoucherActionBean.authenticatePage}" update="passwordForm :voucherForm">
+						</p:commandButton>
+					<p:commandButton value="Cancel" action="home" immediate="true">
+						</p:commandButton>
+						</p:panelGrid>
+			</h:form>
+			</p:dialog>
 	</ui:define>
 </ui:composition>

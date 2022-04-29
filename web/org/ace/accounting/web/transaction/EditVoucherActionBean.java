@@ -244,27 +244,29 @@ public class EditVoucherActionBean extends BaseBean {
 		try {
 			if (!isEdit) {
 				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
-				if ((this.getSettlementDate().after(budgetStartDate) || this.getSettlementDate().equals(budgetStartDate))
-						&& (this.getSettlementDate().before(minDate) || this.getSettlementDate().equals(minDate))) {
+				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, this.getSettlementDate());
+				if (pwdControl) {
 					PrimeFaces.current().executeScript("PF('passwordDialog').show();");
 					isEdit = false;
 				} else {
 					isEdit = true;
 				}
-			} else if (isEdit == true) {
 
-				if (validateVoucher()) {
-					voucherList.forEach(voucher -> {
-						voucher.setSettlementDate(settlementDate);
-						voucher.setRate(voucherList.get(0).getRate());
-					});
+				if (isEdit) {
+					if (validateVoucher()) {
+						voucherList.forEach(voucher -> {
+							voucher.setSettlementDate(settlementDate);
+							voucher.setRate(voucherList.get(0).getRate());
+						});
 
-					tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
-					addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
-					voucherType = VoucherType.CASH;
-					createNewEditVoucher();
-					rebindData();
+						tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
+						addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+						voucherType = VoucherType.CASH;
+						createNewEditVoucher();
+						rebindData();
+					}
 				}
+
 			} else {
 				if (validateVoucher()) {
 					voucherList.forEach(voucher -> {
@@ -278,8 +280,10 @@ public class EditVoucherActionBean extends BaseBean {
 					createNewEditVoucher();
 					rebindData();
 				}
-				isEdit = false;
+
 			}
+
+			isEdit = false;
 		} catch (SystemException e) {
 			handleSysException(e);
 		}
@@ -328,11 +332,32 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public void deleteAllVoucher() {
 		try {
-			tlfService.reverseVoucher(oldVoucherList, true, voucherType);
-			addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
-			voucherType = VoucherType.CASH;
-			createNewEditVoucher();
-			rebindData();
+			if (isDeleteAll()) {
+				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, this.getSettlementDate());
+				if (pwdControl) {
+					PrimeFaces.current().executeScript("PF('passwordDialog').show();");
+					isEdit = false;
+				} else {
+					isEdit = true;
+				}
+
+				if (isEdit) {
+					tlfService.reverseVoucher(oldVoucherList, true, voucherType);
+					addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
+					voucherType = VoucherType.CASH;
+					createNewEditVoucher();
+					rebindData();
+				}
+			} else {
+				tlfService.reverseVoucher(oldVoucherList, true, voucherType);
+				addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
+				voucherType = VoucherType.CASH;
+				createNewEditVoucher();
+				rebindData();
+			}
+			isEdit = false;
+			deleteAll = true;
 		} catch (SystemException e) {
 			handleSysException(e);
 		}
@@ -422,14 +447,6 @@ public class EditVoucherActionBean extends BaseBean {
 			this.settlementDate = oldVoucherList.get(0).getSettlementDate();
 			this.rate = oldVoucherList.get(0).getRate();
 
-			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
-			if ((this.getSettlementDate().after(budgetStartDate) || this.getSettlementDate().equals(budgetStartDate))
-					&& (this.getSettlementDate().before(minDate) || this.getSettlementDate().equals(minDate))) {
-				PrimeFaces.current().executeScript("PF('passwordDialog').show();");
-				isEditUser();
-				isEdit = true;
-			}
-
 			if (voucherType.equals(VoucherType.CASH)) {
 				cashAccount = tlfService.findCashAccountByVoucherNo(this.voucherNo);
 			}
@@ -467,17 +484,25 @@ public class EditVoucherActionBean extends BaseBean {
 			if (authenticate(this.editPassword)) {
 				PrimeFaces.current().executeScript("PF('passwordDialog').hide();");
 				if (!isEdit) {
-					if (validateVoucher()) {
-						voucherList.forEach(voucher -> {
-							voucher.setSettlementDate(settlementDate);
-							voucher.setRate(voucherList.get(0).getRate());
-						});
-
-						tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
-						addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+					if (!deleteAll) {
+						tlfService.reverseVoucher(oldVoucherList, true, voucherType);
+						addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
 						voucherType = VoucherType.CASH;
 						createNewEditVoucher();
 						rebindData();
+					} else {
+						if (validateVoucher()) {
+							voucherList.forEach(voucher -> {
+								voucher.setSettlementDate(settlementDate);
+								voucher.setRate(voucherList.get(0).getRate());
+							});
+
+							tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
+							addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+							voucherType = VoucherType.CASH;
+							createNewEditVoucher();
+							rebindData();
+						}
 					}
 				}
 			} else {
