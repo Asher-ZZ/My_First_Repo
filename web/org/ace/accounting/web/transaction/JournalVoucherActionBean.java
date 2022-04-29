@@ -17,13 +17,16 @@ import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.dto.JVdto;
 import org.ace.accounting.process.interfaces.IUserProcessService;
+import org.ace.accounting.role.Role;
 import org.ace.accounting.system.chartaccount.CurrencyChartOfAccount;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
 import org.ace.accounting.system.rateinfo.service.interfaces.IRateInfoService;
 import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
 import org.ace.accounting.system.trantype.TranCode;
+import org.ace.accounting.user.User;
 import org.ace.java.component.SystemException;
+import org.ace.java.component.service.PasswordCodecHandler;
 import org.ace.java.web.common.BaseBean;
 import org.ace.java.web.common.ParamId;
 import org.primefaces.PrimeFaces;
@@ -61,6 +64,13 @@ public class JournalVoucherActionBean extends BaseBean {
 		this.userProcessService = userProcessService;
 	}
 
+	@ManagedProperty(value = "#{PasswordCodecHandler}")
+	private PasswordCodecHandler codecHandler;
+
+	public void setCodecHandler(PasswordCodecHandler codecHandler) {
+		this.codecHandler = codecHandler;
+	}
+
 	private boolean createNew;
 	private JVdto dto;
 	private List<JVdto> dtoList;
@@ -80,6 +90,9 @@ public class JournalVoucherActionBean extends BaseBean {
 	private BigDecimal differentAmount = BigDecimal.ZERO;
 	private BigDecimal differentHomeAmount = BigDecimal.ZERO;
 	private BigDecimal homeAmt = BigDecimal.ZERO;
+	private Date beforeBudgetSDate;
+	private String editPassword;
+	private boolean isEdit;
 
 	@PostConstruct
 	public void init() {
@@ -87,6 +100,8 @@ public class JournalVoucherActionBean extends BaseBean {
 		createNewDto();
 		setConfirmEdit("New");
 		minDate = BusinessUtil.getBackDate();
+		beforeBudgetSDate = BusinessUtil.getBudgetStartDate();
+		isEdit = false;
 	}
 
 	@PreDestroy
@@ -155,16 +170,29 @@ public class JournalVoucherActionBean extends BaseBean {
 	}
 
 	public void saveDtos() {
-		if (validateDtoList()) {
-			try {
-				adjustedAmount();
-				String voucherNo = tlfService.addNewTlfByDto(dtoList);
-				addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
-				rebindData();
-				createNewDto();
-			} catch (SystemException ex) {
-				handleSysException(ex);
+		// if (validateDtoList()) {
+		try {
+			if (!isEdit) {
+				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, dto.getSettlementDate());
+				if (pwdControl) {
+					PrimeFaces.current().executeScript("PF('passwordDialog').show();");
+					isEdit = false;
+				} else {
+					isEdit = true;
+				}
+
+				if (isEdit) {
+					adjustedAmount();
+					String voucherNo = tlfService.addNewTlfByDto(dtoList);
+					addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+					rebindData();
+					createNewDto();
+				}
 			}
+			isEdit = false;
+		} catch (SystemException ex) {
+			handleSysException(ex);
 		}
 	}
 
@@ -301,6 +329,56 @@ public class JournalVoucherActionBean extends BaseBean {
 		return false;
 	}
 
+	public void authenticatePage() {
+		if (isEditUser()) {
+
+			if (authenticate(this.editPassword)) {
+				PrimeFaces.current().executeScript("PF('passwordDialog').hide();");
+				if (!isEdit) {
+					adjustedAmount();
+					String voucherNo = tlfService.addNewTlfByDto(dtoList);
+					addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+					rebindData();
+					createNewDto();
+				}
+			} else {
+				addErrorMessage("passwordForm:password", MessageId.WRONG_PASSWORD);
+			}
+
+		} else {
+			addErrorMessage("passwordForm:password", MessageId.INVALID_USER);
+		}
+
+	}
+
+	public boolean isEditUser() {
+		User user = userProcessService.getLoginUser();
+
+		if (null != user && user.getBranch().getBranchCode().equals("001")) {
+			for (Role userRole : user.getRoles()) {
+				if (userRole.getName().equalsIgnoreCase("admin")) {
+					return true;
+				}
+			}
+		} else {
+			return false;
+		}
+
+		return false;
+
+	}
+
+	public String returnDashBoard() {
+		return "home.xhtml?faces-redirect=true";
+	}
+
+	private boolean authenticate(String password) {
+		String decodedPassword = BusinessUtil.getVoucherEditPassword();
+		String encodedPassword = codecHandler.encode(password);
+		return decodedPassword.equals(encodedPassword);
+
+	}
+
 	public boolean validate() {
 		boolean valid = true;
 
@@ -315,12 +393,9 @@ public class JournalVoucherActionBean extends BaseBean {
 	}
 
 	public boolean isValidVoucherDate() {
-		boolean validate = false;
-		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
-		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
-		if ((dto.getSettlementDate().after(budgetStartDate) || dto.getSettlementDate().equals(budgetStartDate))
-				&& (dto.getSettlementDate().before(budgetEndDate) || dto.getSettlementDate().equals(budgetEndDate))) {
-			validate = true;
+		boolean validate = true;
+		if (dto.getSettlementDate().before(minDate) && dto.getSettlementDate().equals(minDate)) {
+			validate = false;
 		}
 		return validate;
 	}
@@ -464,6 +539,22 @@ public class JournalVoucherActionBean extends BaseBean {
 
 	public void setConfirmEdit(String confirmEdit) {
 		this.confirmEdit = confirmEdit;
+	}
+
+	public Date getBeforeBudgetSDate() {
+		return beforeBudgetSDate;
+	}
+
+	public boolean isEdit() {
+		return isEdit;
+	}
+
+	public String getEditPassword() {
+		return editPassword;
+	}
+
+	public void setEditPassword(String editPassword) {
+		this.editPassword = editPassword;
 	}
 
 }
