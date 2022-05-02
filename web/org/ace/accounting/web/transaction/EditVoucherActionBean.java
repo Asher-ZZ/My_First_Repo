@@ -117,6 +117,7 @@ public class EditVoucherActionBean extends BaseBean {
 	private String editPassword;
 	private boolean isEdit;
 	private Date beforeBudgetSDate;
+	private boolean isAllDelete;
 
 	@PostConstruct
 	public void init() {
@@ -130,6 +131,8 @@ public class EditVoucherActionBean extends BaseBean {
 		minDate = BusinessUtil.getBackDate();
 		beforeBudgetSDate = BusinessUtil.getBudgetStartDate();
 		isEdit = false;
+		deleteAll = false;
+		isAllDelete = false;
 	}
 
 	public void rebindData() {
@@ -332,12 +335,13 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public void deleteAllVoucher() {
 		try {
-			if (isDeleteAll()) {
+			if (deleteAll) {
 				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, this.getSettlementDate());
 				if (pwdControl) {
 					PrimeFaces.current().executeScript("PF('passwordDialog').show();");
 					isEdit = false;
+					isAllDelete = true;
 				} else {
 					isEdit = true;
 				}
@@ -357,7 +361,9 @@ public class EditVoucherActionBean extends BaseBean {
 				rebindData();
 			}
 			isEdit = false;
-			deleteAll = true;
+			isAllDelete = true;
+
+			this.setDeleteAll(deleteAll);
 		} catch (SystemException e) {
 			handleSysException(e);
 		}
@@ -480,11 +486,10 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public void authenticatePage() {
 		if (isEditUser()) {
-
 			if (authenticate(this.editPassword)) {
 				PrimeFaces.current().executeScript("PF('passwordDialog').hide();");
 				if (!isEdit) {
-					if (!deleteAll) {
+					if (isAllDelete) {
 						tlfService.reverseVoucher(oldVoucherList, true, voucherType);
 						addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
 						voucherType = VoucherType.CASH;
@@ -723,6 +728,14 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public Date getBeforeBudgetSDate() {
 		return beforeBudgetSDate;
+	}
+
+	public boolean isAllDelete() {
+		return isAllDelete;
+	}
+
+	public void setAllDelete(boolean isAllDelete) {
+		this.isAllDelete = isAllDelete;
 	}
 
 }
