@@ -241,7 +241,8 @@
 			
 					<p:commandButton value="Submit" actionListener="#{ManageEditVoucherActionBean.authenticatePage}" update="passwordForm :voucherEditForm :voucherListTableForm">
 						</p:commandButton>
-					<p:commandButton value="Cancel" action="home" immediate="true">
+					<!-- <p:commandButton value="Cancel" action="home" immediate="true"> -->
+					<p:commandButton value="Cancel" oncomplete="PF('passwordDialog').hide()" style="width:50px" immediate="true">
 						</p:commandButton>
 						</p:panelGrid>
 			</h:form>
