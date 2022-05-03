@@ -2222,7 +2222,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 				}
 			}
 
-			if (budgetYear != currentYear) {
+			if (!budgetYear.equals(currentYear)) {
 				budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
 				budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
 				budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
@@ -2434,7 +2434,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 				budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
 		}
 
-		if (budgetYear == currentYear) {
+		if (budgetYear.equals(currentYear)) {
 			budsmth = BusinessUtil.getBudSmth();
 		} else {
 			budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
