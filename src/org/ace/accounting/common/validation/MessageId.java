@@ -178,4 +178,11 @@ public class MessageId {
 	public static final String INVALID_USER = "INVALID_USER";
 	public static final String WRONG_PASSWORD = "WRONG_PASSWORD";
 
+	/* Change Password */
+	public static final String OLD_PASSWORD_DOES_NOT_MATCH = "OLD_PASSWORD_DOES_NOT_MATCH";
+	public static final String DOES_NOT_MATCH_CONFIRM_PASSWORD = "DOES_NOT_MATCH_CONFIRM_PASSWORD";
+	public static final String SUCCESS_CHANGE_PASSWORD = "SUCCESS_CHANGE_PASSWORD";
+	public final static String DUPLICATE_ORDER = "DUPLICATE_ORDER";
+	public final static String LANGUAGE_ALREADY_EXISTS = "LANGUAGE_ALREADY_EXISTS";
+
 }

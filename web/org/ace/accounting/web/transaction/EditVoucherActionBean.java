@@ -360,10 +360,8 @@ public class EditVoucherActionBean extends BaseBean {
 				createNewEditVoucher();
 				rebindData();
 			}
-			isEdit = false;
-			isAllDelete = true;
-
-			this.setDeleteAll(deleteAll);
+			// isEdit = false;
+			// isAllDelete = true;
 		} catch (SystemException e) {
 			handleSysException(e);
 		}
@@ -495,6 +493,7 @@ public class EditVoucherActionBean extends BaseBean {
 						voucherType = VoucherType.CASH;
 						createNewEditVoucher();
 						rebindData();
+						isAllDelete = false;
 					} else {
 						if (validateVoucher()) {
 							voucherList.forEach(voucher -> {

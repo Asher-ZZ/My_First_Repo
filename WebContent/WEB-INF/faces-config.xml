@@ -74,6 +74,17 @@
 			<from-outcome>yearlyPostingCoaDialog</from-outcome>
 			<to-view-id>/dialog/yearlyPostingCoaDialog.xhtml</to-view-id>
 		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>editVoucherPasswordDialog</from-outcome>
+			<to-view-id>/dialog/editVoucherPasswordDialog.xhtml</to-view-id>
+		</navigation-case>
+		
+			<navigation-case>
+			<from-outcome>changePassword</from-outcome>
+			<to-view-id>/ui/system/changePassword.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
 
 		<!-- Setup Entry -->
 		<navigation-case>
@@ -94,6 +105,11 @@
 		<navigation-case>
 			<from-outcome>departmentCodeEntry</from-outcome>
 			<to-view-id>/ui/system/manageDepartment.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>passwordEntry</from-outcome>
+			<to-view-id>/ui/system/managePassword.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
 		<!-- Currency Rate Entry -->
