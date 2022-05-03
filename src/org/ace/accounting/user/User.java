@@ -38,6 +38,8 @@ import org.ace.java.component.idgen.service.IDInterceptor;
 @TableGenerator(name = "ACCUSERS_GEN", table = "ID_GEN", pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL", pkColumnValue = "ACCUSERS_GEN", allocationSize = 10)
 @NamedQueries(value = { @NamedQuery(name = "User.findAll", query = "SELECT u FROM User u ORDER BY u.name ASC"),
 		@NamedQuery(name = "User.findByUsercode", query = "SELECT u FROM User u WHERE u.userCode = :userCode"),
+		@NamedQuery(name = "User.changePassword", query = "UPDATE User u SET u.password = :newPassword WHERE u.userCode = :usercode"),
+		@NamedQuery(name = "User.resetPassword", query = "UPDATE User u SET u.password = :defaultPassowrd WHERE u.userCode = :usercode"),
 		@NamedQuery(name = "User.findUserId", query = "SELECT u.id FROM User u ORDER BY u.name ASC") })
 @EntityListeners(IDInterceptor.class)
 public class User implements Serializable {
@@ -47,6 +49,7 @@ public class User implements Serializable {
 	 */
 	private static final long serialVersionUID = 1L;
 
+	public static final String DEFAULT_PASSWORD = "password";
 	@Id
 	@GeneratedValue(strategy = GenerationType.TABLE, generator = "ACCUSERS_GEN")
 	private String id;

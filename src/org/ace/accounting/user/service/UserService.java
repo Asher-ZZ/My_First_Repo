@@ -7,6 +7,7 @@ import javax.annotation.Resource;
 import org.ace.accounting.user.User;
 import org.ace.accounting.user.persistence.interfaces.IUserDAO;
 import org.ace.accounting.user.service.interfaces.IUserService;
+import org.ace.java.component.ErrorCode;
 import org.ace.java.component.SystemException;
 import org.ace.java.component.persistence.exception.DAOException;
 import org.ace.java.component.service.BaseService;
@@ -28,8 +29,12 @@ public class UserService extends BaseService implements IUserService {
 	@Resource(name = "PasswordCodecHandler")
 	private PasswordCodecHandler codecHandler;
 
+	/*
+	 * @Autowired private PasswordEncoder encoder;
+	 */
+
 	@Transactional(propagation = Propagation.REQUIRED)
-	public List<User> findAllUser() throws SystemException{
+	public List<User> findAllUser() throws SystemException {
 		List<User> result = null;
 		try {
 			result = userDAO.findAll();
@@ -40,13 +45,13 @@ public class UserService extends BaseService implements IUserService {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public User findUser(String userCode) throws SystemException{
+	public User findUser(String userCode) throws SystemException {
 		User user = userDAO.find(userCode);
 		return user;
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public boolean authenticate(String usercode, String password) throws SystemException{
+	public boolean authenticate(String usercode, String password) throws SystemException {
 		try {
 			User user = userDAO.find(usercode);
 			if (user != null) {
@@ -62,7 +67,7 @@ public class UserService extends BaseService implements IUserService {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public User addNewUser(User user) throws SystemException{
+	public User addNewUser(User user) throws SystemException {
 		try {
 			user.setPassword(codecHandler.encode(user.getPassword()));
 			dataRepService.insert(user);
@@ -73,7 +78,7 @@ public class UserService extends BaseService implements IUserService {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public User updateUser(User user) throws SystemException{
+	public User updateUser(User user) throws SystemException {
 		try {
 			user.setPassword(codecHandler.encode(user.getPassword()));
 			dataRepService.update(user);
@@ -84,7 +89,7 @@ public class UserService extends BaseService implements IUserService {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public void deleteUser(User user) throws SystemException{
+	public void deleteUser(User user) throws SystemException {
 		try {
 			dataRepService.delete(user);
 		} catch (DAOException e) {
@@ -94,6 +99,31 @@ public class UserService extends BaseService implements IUserService {
 
 	public String getDecodedPassword(User user) {
 		return codecHandler.decode(user.getPassword());
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void changePassword(String usercode, String newPassword, String oldPassword) {
+		try {
+			User user = userDAO.find(usercode);
+			if (user != null && oldPassword.equals(codecHandler.decode(user.getPassword()))) {
+				String encryptedPassword = codecHandler.encode(newPassword);
+				userDAO.changePassword(usercode, encryptedPassword);
+			} else {
+				throw new SystemException(ErrorCode.OLD_PASSWORD_DOES_NOT_MATCH, "Old password does not match.");
+			}
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Failed to change passowrd", e);
+		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void resetPassword(String usercode) {
+		try {
+			String encryptedPassword = codecHandler.encode(User.DEFAULT_PASSWORD);
+			userDAO.resetPassword(usercode, encryptedPassword);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Failed to reset passowrd", e);
+		}
 	}
 
 }
