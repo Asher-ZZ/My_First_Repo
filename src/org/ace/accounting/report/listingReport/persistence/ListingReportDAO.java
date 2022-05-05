@@ -162,9 +162,15 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 	private String getOpeningBalanceField(CurrencyType type, Date reportDate, boolean curConverted) {
 		String openingBalanceField = null;
 		int previousBudgetMonth;
+		String budgetYear;
 
-		String budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+		// String budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
 		String currentYear = BusinessUtil.getCurrentBudget();
+
+		if (DateUtils.isIntervalBugetYear(reportDate))
+			budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+		else
+			budgetYear = setupHistoryDAO.findbudgetyear(reportDate);
 
 		if (budgetYear.equals(currentYear)) {
 			previousBudgetMonth = Integer.parseInt(BusinessUtil.getBudgetInfo(reportDate, 3)) - 1;
