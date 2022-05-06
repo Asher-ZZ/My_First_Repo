@@ -258,7 +258,7 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 				q.setParameter("budget", BusinessUtil.getBudgetInfo(reportDate, 2));
 			else {
 				String budgetYear = setupHistoryDAO.findbudgetyear(reportDate);
-				q.setParameter("budget", BusinessUtil.getPrevBudgetInfo(reportDate, budgetYear, 2));
+				q.setParameter("budget", budgetYear);
 			}
 
 			if (branch != null) {
