@@ -91,9 +91,9 @@ public class VoucherPrintingActionBean extends BaseBean {
 	public void init() {
 		chkVoucherNo = false;
 		ftdto = new VPFTdto();
-		ftdto.setStartDate(startDate);
+		ftdto.setStartDate(new Date());
 		tidto = new VPFTdto();
-		tidto.setEndDate(endDate);
+		ftdto.setEndDate(new Date());
 		startDate = new Date();
 		endDate = new Date();
 		User user = userProcessService.getLoginUser();
@@ -151,9 +151,11 @@ public class VoucherPrintingActionBean extends BaseBean {
 	public void chkClick() {
 		if (startDate != null && endDate != null) {
 			filterVoucherNoList = new ArrayList<>();
+			filterVoucherNoList.clear();
 			voucherNoList.clear();
-			voucherNoList = listingReportService.findFromVoucherNo(startDate, endDate, branch);
+			voucherNoList = listingReportService.findFromVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), branch);
 			filterVoucherNoList.addAll(voucherNoList);
+			chkVoucherNo = true;
 		} else {
 			chkVoucherNo = false;
 			addErrorMessage(null, MessageId.SE_REQUIRED);
@@ -161,17 +163,21 @@ public class VoucherPrintingActionBean extends BaseBean {
 
 	}
 
+	public void checkData() {
+		voucherNoList = listingReportService.findFromVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), branch);
+	}
+
 	public void searchResults() {
 		if (validate()) {
 			if (!chkVoucherNo) {
-				dtoList = listingReportService.findVoucherPrinting(startDate, endDate);
+				dtoList = listingReportService.findVoucherPrinting(ftdto.getStartDate(), ftdto.getEndDate());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
 					generateReport(dtoList);
 				}
 			} else {
-				dtoList = listingReportService.findVoucherPrintingByVoucherNo(startDate, endDate, ftdto.getVoucherNo(), tidto.getVoucherNo());
+				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
@@ -223,14 +229,14 @@ public class VoucherPrintingActionBean extends BaseBean {
 		StreamedContent result = null;
 		if (validate()) {
 			if (!chkVoucherNo) {
-				dtoList = listingReportService.findVoucherPrinting(startDate, endDate);
+				dtoList = listingReportService.findVoucherPrinting(ftdto.getStartDate(), ftdto.getEndDate());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
 					result = getDownloadValue(dtoList);
 				}
 			} else {
-				dtoList = listingReportService.findVoucherPrintingByVoucherNo(startDate, endDate, ftdto.getVoucherNo(), tidto.getVoucherNo());
+				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {

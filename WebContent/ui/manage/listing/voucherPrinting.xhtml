@@ -11,7 +11,7 @@
 					<h:outputText value="" />
 					<p:message display="text" for="startDate" />
 					<h:outputText for="startDate" styleClass="input-label mandatory" value="#{label['STARTDATE_LABEL']}" escape="false" />
-					<p:calendar id="startDate" value="#{VoucherPrintingActionBean.startDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="99-99-9999"
+					<p:calendar id="startDate" value="#{VoucherPrintingActionBean.ftdto.startDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}"  mask="true"
 						maxdate="#{VoucherPrintingActionBean.todayDate}" required="true">
 						<p:ajax event="dateSelect" process="@this" update="voucherPrintingForm" />
 					</p:calendar>
@@ -19,45 +19,68 @@
 					<h:outputText value="" />
 					<p:message display="text" for="endDate" />
 					<h:outputText for="endDate" styleClass="input-label mandatory" value="#{label['ENDDATE_LABEL']}" escape="false" />
-					<p:calendar id="endDate" value="#{VoucherPrintingActionBean.endDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="99-99-9999"
+					<p:calendar id="endDate" value="#{VoucherPrintingActionBean.ftdto.endDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}"  mask="true"
 						maxdate="#{VoucherPrintingActionBean.todayDate}" required="true">
 						<p:ajax event="dateSelect" process="@this" update="voucherPrintingForm" />
 					</p:calendar>
 					
-					<h:outputText value="" />
+					<!-- <h:outputText value="" />
 					<p:message display="text" for="chkVoucherNo" />
 					<h:outputText styleClass="input-label" value="FilteredByVoucherNo" escape="false" />
 					<p:selectBooleanCheckbox id="chkVoucherNo" value="#{VoucherPrintingActionBean.chkVoucherNo}">
-						<p:ajax listener="#{VoucherPrintingActionBean.chkClick}" process="@this" update="@form"  />
-					</p:selectBooleanCheckbox>
+						<p:ajax listener="#{VoucherPrintingActionBean.chkClick}" process="@form" update="@form" />
+					</p:selectBooleanCheckbox> -->
 					
-					<h:outputText styleClass="input-label" value="#{label['MANAGE_FROMVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
+					<h:outputText value="" />
+					<p:message display="text" for="chkVoucherNo" />
+					<h:outputText styleClass="input-label" value="FilteredByVoucherNo" escape="false" />
+					<p:commandButton id="chkVoucherNo" value="#{label['COMMON_FILTER_BTN']}" style="width:85px;"
+				      update="voucherPrintingForm">
+				      <p:ajax listener="#{VoucherPrintingActionBean.chkClick}" process="@form" update="@form" />
+				      </p:commandButton>
+				<h:outputText styleClass="input-label" value="#{label['MANAGE_FROMVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
 					<p:panelGrid styleClass="ui-panelgrid-blank" id="fromVoucherNoPanelGroup">
-						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="fromVoucherNoPanelGroup">
+						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid">
 							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
 								<p:commandButton styleClass="green-button" icon="fa fa-search" oncomplete="PF('formVoucherNoDialog').show()"  id="selectFromVoucherNoDialogLink" 
-									update=":fromVoucherNoDialogForm"  process="@this" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}">
-							    </p:commandButton>
+									update=":fromVoucherNoDialogForm" process="@this"  disabled="#{!VoucherPrintingActionBean.chkVoucherNo}">
+									<p:ajax listener="#{VoucherPrintingActionBean.checkData}" process="@form" update="@form" />
+									</p:commandButton>
 							  	<p:inputText id="fromVoucherNo" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}" value="#{VoucherPrintingActionBean.ftdto.voucherNo}"/>
-							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{VoucherPrintingActionBean.setFtdto(null)}" process="@this" 
+							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{VoucherPrintingActionBean.getFtdto().setVoucherNo(null)}" process="@this" 
 							    	update="fromVoucherNo" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}"/>
 							</div>
 						</div>
 					 </p:panelGrid>
+					 
+					 <h:outputText styleClass="input-label" value="#{label['MANAGE_TOVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
+					<p:panelGrid styleClass="ui-panelgrid-blank" id="toVoucherNoPanelGroup">
+						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid">
+							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
+								<p:commandButton styleClass="green-button" icon="fa fa-search" oncomplete="PF('toVoucherNoDialog').show()"  id="selectToVoucherNoDialogLink" 
+									update=":toVoucherNoDialogForm"	 process="@this"  disabled="#{!VoucherPrintingActionBean.chkVoucherNo}">
+									<p:ajax listener="#{VoucherPrintingActionBean.checkData}" process="@form" update="@form" />
+									</p:commandButton>
+							  	<p:inputText id="toVoucherNo" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}" value="#{VoucherPrintingActionBean.tidto.voucherNo}"/>
+							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{VoucherPrintingActionBean.getTidto().setVoucherNo(null)}" process="@this" 
+							    	update="toVoucherNo" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}"/>
+							</div>
+						</div>
+					 </p:panelGrid>
 					
-					<h:outputText styleClass="input-label" value="#{label['MANAGE_TOVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
+					<!-- <h:outputText styleClass="input-label" value="#{label['MANAGE_TOVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
 					<p:panelGrid styleClass="ui-panelgrid-blank" id="toVoucherNoPanelGroup">
 						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="toVoucherNoPanelGroup">
 							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
 								<p:commandButton styleClass="green-button" icon="fa fa-search" oncomplete="PF('toVoucherNoDialog').show()"  id="selectToVoucherNoDialogLink" 
-									update=":toVoucherNoDialogForm"  process="@this" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}">
+									 process="@this" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}">
 							    </p:commandButton>
 							  	<p:inputText id="toVoucherNo" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}" value="#{VoucherPrintingActionBean.tidto.voucherNo}"/>
 							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{VoucherPrintingActionBean.setTidto(null)}" process="@this" 
 							    	update="toVoucherNo" disabled="#{!VoucherPrintingActionBean.chkVoucherNo}"/>
 							</div>
 						</div>
-					 </p:panelGrid>
+					 </p:panelGrid> -->
 					 
 				</p:panelGrid>
 			</p:panel>
@@ -90,7 +113,7 @@
 					</p:column>
 					<p:column style="width:7%;">
 		               <p:commandButton styleClass="green-button" icon="fa fa-check" action="#{VoucherPrintingActionBean.selectFromVoucherNo(vNo)}" immediate="true"
-		               		oncomplete="PF('formVoucherNoDialog').hide();PF('fromVoucherNoTable').clearFilters();" update=":voucherPrintingForm"/>
+		               		oncomplete="PF('formVoucherNoDialog').hide();PF('fromVoucherNoTable').clearFilters();" update=":voucherPrintingForm:fromVoucherNo"/>
 		            </p:column>
 				</p:dataTable>
 			</h:form>
@@ -112,7 +135,7 @@
 					</p:column>
 					<p:column style="width:7%;">
 		               <p:commandButton styleClass="green-button" icon="fa fa-check" action="#{VoucherPrintingActionBean.selectToVoucherNo(vNo)}" immediate="true"
-		               		oncomplete="PF('toVoucherNoDialog').hide();PF('toVoucherNoTable').clearFilters();"  update=":voucherPrintingForm"/>
+		               		oncomplete="PF('toVoucherNoDialog').hide();PF('toVoucherNoTable').clearFilters();"  update=":voucherPrintingForm:toVoucherNo"/>
 		            </p:column>
 				</p:dataTable>
 			</h:form>
