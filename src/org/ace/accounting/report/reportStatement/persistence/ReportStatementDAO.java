@@ -269,7 +269,7 @@ public class ReportStatementDAO extends BasicDAO implements IReportStatementDAO 
 			buffer.append(" LEFT JOIN DEPTCODE D ON PL.DEPTID = D.ID ");
 			buffer.append(" INNER JOIN VW_REPORT_FORMAT AS CC ON C.ACCODE = CC.ACODE ");
 			// Budget clause is moved here
-			buffer.append(" AND ISNULL(BUDGET,?1) = ?1 ");
+			// buffer.append(" AND ISNULL(BUDGET,?1) = ?1 ");
 
 			// MOVED HERE
 			// TODO -- according to vb code , currency clause is here
@@ -287,6 +287,10 @@ public class ReportStatementDAO extends BasicDAO implements IReportStatementDAO 
 			// according to vb code , budget clause is here -- ISNULL(BUDGET,?1)
 			// = ?1 AND
 			buffer.append(" WHERE FORMATTYPE = ?2 AND FORMATSTATUS = ?3 ");
+
+			buffer.append(" AND BUDGET = ?1 ");
+
+			buffer.append(" OR FORMATTYPE = ?2 AND FORMATSTATUS = ?3 AND BUDGET = '' ");
 
 			// TODO -- according to vb code , branch clause is here
 
