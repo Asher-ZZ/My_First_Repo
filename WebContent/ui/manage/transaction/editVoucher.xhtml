@@ -27,7 +27,7 @@
 						<div style="margin-top: -5px; margin-left: -5px;" class="ui-g ui-fluid" id="voucherNoPanelGroup">
 							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
 								<p:commandButton styleClass="green-button" icon="fa fa-search" oncomplete="PF('voucherNoDialog').show()" disabled="#{ManageEditVoucherActionBean.selectVoucherNo}"
-									id="selectVoucherNoDialogLink" process="@this"/>
+									id="selectVoucherNoDialogLink" update=":voucherNoDialogForm" process="@this"/>
 								<p:inputText id="voucherNo" readonly="#{ManageEditVoucherActionBean.voucherNo == null ? facesContext.currentPhaseId.ordinal eq 6 : true}"
 									value="#{ManageEditVoucherActionBean.voucherNo == null ? '' : ManageEditVoucherActionBean.voucherNo }" required="true"
 									disabled="#{ManageEditVoucherActionBean.selectVoucherNo}"/>

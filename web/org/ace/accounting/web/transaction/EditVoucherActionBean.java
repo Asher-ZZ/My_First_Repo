@@ -331,6 +331,7 @@ public class EditVoucherActionBean extends BaseBean {
 	public void deleteCurrentVoucher() {
 		voucherList.remove(editVoucherDto);
 		cancelNewVoucher();
+		rebindData();
 	}
 
 	public void deleteAllVoucher() {
