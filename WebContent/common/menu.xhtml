@@ -66,6 +66,7 @@
 			</p:submenu>
 			<p:submenu label="Posting" rendered="#{LoginBean.hasPermission('Posting')}">
 			<p:menuitem action="dailyPosting" ajax="false"  value="Daily Posting" rendered="#{LoginBean.hasSubmenuPermission('Daily Posting')}" />
+			<p:menuitem action="dataCloning" ajax="false" value="Data Cloning" rendered="#{LoginBean.hasSubmenuPermission('Data Cloning')}" />
 			<p:menuitem action="ibsClosing" ajax="false"  value="IBS Closing" rendered="#{LoginBean.hasSubmenuPermission('IBS Closing')}" />
 			<p:menuitem action="yearlyPosting" ajax="false" value="Yearly Posting" rendered="#{LoginBean.hasSubmenuPermission('Yearly Posting')}" />
 			</p:submenu>

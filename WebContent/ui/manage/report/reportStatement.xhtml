@@ -102,7 +102,7 @@
 							<p:selectOneMenu id="budgetYear" value="#{ReportStatementActionBean.budgetYear}" converter="omnifaces.SelectItemsConverter">				
 								<f:selectItems value="#{ReportStatementActionBean.budgetYearList}" var="budget">
 								</f:selectItems>
-							    <p:ajax event="valueChange" listener="#{ReportStatementActionBean.changeBudgetYear}" update="reportStatementForm month year"></p:ajax>
+							    <p:ajax event="valueChange" listener="#{ReportStatementActionBean.changeBudgetYear}" update="reportStatementForm month year budgetEnd"></p:ajax>
 							</p:selectOneMenu>
 							<h:outputText value="" />
 							<p:message display="text" for="month" />
@@ -147,6 +147,11 @@
 								<f:selectItems value="#{ReportStatementActionBean.formatStyles}" var="type" itemValue="#{type}" itemLabel="#{type.label}" />
 							</p:selectOneRadio>
 							<p:selectBooleanCheckbox value="#{ReportStatementActionBean.includeObal}" itemLabel="#{label['REPORT_STATEMENT_OBAL']}" />
+							<h:outputText value="" />
+							<p:selectBooleanCheckbox id="budgetEnd" value="#{ReportStatementActionBean.beforeBudgetEnd}" itemLabel="#{label['REPORT_STATEMENT_BEFOREBUDGETEND']}" disabled="#{ReportStatementActionBean.beforeDisabled}">
+							<!-- <p:ajax process="@this" update="@form" listener="#{ReportStatementActionBean.changeBudgetYear}" />
+							<p:ajax process="@this" update="@this" /> -->
+							</p:selectBooleanCheckbox>
 						</p:panelGrid>
 					</p:fieldset>
 				</p:panel>

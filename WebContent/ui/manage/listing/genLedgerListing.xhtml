@@ -73,15 +73,23 @@
 			</p:panelGrid>
 			<fieldset>
 				<legend style="font-size: 14px;">Select Date</legend>
-				<p:panelGrid id="selectDatePanel" columns="2" columnClasses="ui-grid-col-2,ui-grid-col-3" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
+				<p:panelGrid columns="2" columnClasses="ui-grid-col-6,ui-grid-col-6" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
+				<p:panelGrid id="selectDatePanel" columns="2" columnClasses="ui-grid-col-3,ui-grid-col-6" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
 					<h:outputText value="" />
 					<p:message display="text" for="startDate" />
 					<h:outputText value="#{label['MANAGE_GENLEDGERLISTING_STARTDATE_LABEL']}" styleClass="input-label" />
 					<p:calendar id="startDate" value="#{GenLedgerListActionBean.ledgerDto.startDate}" required="true" showOn="button" pattern="#{ApplicationSetting.dateFormat}"
-						timeZone="#{ApplicationSetting.timeZone}" mask="true" maxdate="#{GenLedgerListActionBean.todayDate}" />
+						timeZone="#{ApplicationSetting.timeZone}" mask="true" maxdate="#{GenLedgerListActionBean.todayDate}">
+						<p:ajax event="dateSelect" listener="#{GenLedgerListActionBean.dateSelect}" update="genLedgerListingForm budgetEnd"></p:ajax>
+							<p:ajax event="change" listener="#{GenLedgerListActionBean.dateChange}" update="genLedgerListingForm budgetEnd"></p:ajax>
+							</p:calendar>
 					<h:outputText value="#{label['MANAGE_GENLEDGERLISTING_ENDDATE_LABEL']}" styleClass="input-label" />
 					<p:calendar id="endDate" value="#{GenLedgerListActionBean.ledgerDto.endDate}" required="true" showOn="button" pattern="#{ApplicationSetting.dateFormat}"
 						timeZone="#{ApplicationSetting.timeZone}" mask="true" maxdate="#{GenLedgerListActionBean.todayDate}" />
+				</p:panelGrid>
+				<p:selectBooleanCheckbox id="budgetEnd" value="#{GenLedgerListActionBean.ledgerDto.beforeBudgetEnd}" itemLabel="#{label['REPORT_STATEMENT_BEFOREBUDGETEND']}"
+							disabled="#{GenLedgerListActionBean.ledgerDto.beforeDisabled}">
+						</p:selectBooleanCheckbox>
 				</p:panelGrid>
 			</fieldset>
 			<p:commandButton id="previewBtn" value="#{label['COMMON_PREVIEW_BTN']}" style="width: 80px;" action="#{GenLedgerListActionBean.previewReport}"

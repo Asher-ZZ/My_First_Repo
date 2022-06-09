@@ -37,4 +37,17 @@ public class TrialBalanceDetailService extends BaseService implements ITrialBala
 		return result;
 
 	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<TrialBalanceReportDto> findTrialBalanceDetailListByClone(TrialBalanceCriteriaDto dto) {
+		List<TrialBalanceReportDto> result = null;
+		try {
+			result = trialBalanceDetailDAO.findTrialBalanceDetailListByClone(dto);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Failed to find COA By Branch ID.", e);
+		}
+		return result;
+
+	}
 }

@@ -28,7 +28,7 @@
 					rendered="#{BalanceSheetReportActionBean.criteria.month}">
 					<f:selectItems value="#{BalanceSheetReportActionBean.budgetYearList}" var="budget">
 					</f:selectItems>
-					<!--  <p:ajax event="valueChange" listener="#{BalanceSheetReportActionBean.changeBudgetYear}" update="trialBalanceDetailForm month year"></p:ajax> -->
+				    <p:ajax event="valueChange" listener="#{BalanceSheetReportActionBean.changeBudgetYear}" update="balanceSheet budgetEnd"></p:ajax>
 				</p:selectOneMenu>
 				<h:outputText value="" />
 				<p:message display="text" for="startDate" />
@@ -36,15 +36,21 @@
 					rendered="#{!BalanceSheetReportActionBean.criteria.month}" />
 				<p:calendar id="startDate" value="#{BalanceSheetReportActionBean.criteria.startDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true" required="true"
 					rendered="#{!BalanceSheetReportActionBean.criteria.month}">
-					<p:ajax event="dateSelect" process="@this" update="@this" />
+					<p:ajax event="dateSelect" listener="#{BalanceSheetReportActionBean.dateSelect}" update="balanceSheet budgetEnd"></p:ajax>
+					<p:ajax event="change" listener="#{BalanceSheetReportActionBean.dateChange}" update="balanceSheet budgetEnd"></p:ajax>
 				</p:calendar>
 				<h:outputText value="" />
 				<p:message display="text" for="endDate" />
 				<h:outputText for="endDate" value="#{label['VL_ENDDATE_LABEL']}" escape="false" styleClass="input-label mandatory" rendered="#{!BalanceSheetReportActionBean.criteria.month}" />
 				<p:calendar id="endDate" value="#{BalanceSheetReportActionBean.criteria.endDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true" required="true"
 					rendered="#{!BalanceSheetReportActionBean.criteria.month}">
-					<p:ajax event="dateSelect" process="@this" update="@this" />
+					<!-- <p:ajax event="dateSelect" process="@this" update="@this" /> -->
+					<p:ajax event="dateSelect" listener="#{BalanceSheetReportActionBean.changeBudgetYear}" update="balanceSheet budgetEnd"></p:ajax>
 				</p:calendar>
+				<h:outputText value="" />
+				<p:selectBooleanCheckbox id="budgetEnd" value="#{BalanceSheetReportActionBean.beforeBudgetEnd}" itemLabel="#{label['REPORT_STATEMENT_BEFOREBUDGETEND']}"
+					disabled="#{BalanceSheetReportActionBean.beforeDisabled}" >
+				</p:selectBooleanCheckbox>
 				<h:outputText value="" />
 				<p:selectOneRadio id="currencyOption" value="#{BalanceSheetReportActionBean.criteria.currencyType}" converter="omnifaces.SelectItemsIndexConverter" styleClass="input-label">
 					<f:selectItems value="#{BalanceSheetReportActionBean.currencyTypes}" var="curType" itemLabel="#{curType.label}" itemValue="#{curType}" />

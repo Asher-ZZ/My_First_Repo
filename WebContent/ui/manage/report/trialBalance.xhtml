@@ -1,7 +1,7 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:h="http://java.sun.com/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
 	xmlns:p="http://primefaces.org/ui" template="/common/commonLayout.xhtml">
 	<ui:param name="header" value="#{label['TRIALBALANCEDETAIL_TITLE']}" />
-    <ui:param name="headerRendered" value="true" />
+	<ui:param name="headerRendered" value="true" />
 	<ui:define name="content">
 		<h:form id="trialBalanceDetailForm">
 			<p:panelGrid id="panelMessage" columns="1" columnClasses="ui-grid-col-12" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
@@ -40,22 +40,24 @@
 					<f:selectItems value="#{TrialBalanceDetailActionBean.branchList}" var="branch" itemLabel="#{branch.name}" itemValue="#{branch}"></f:selectItems>
 				</p:selectOneMenu>
 				<h:outputText value="" />
-							<p:message display="text" for="budgetYear" />
-							<h:outputText for="budgetYear" value="#{label['MANAGE_ALLOCATECODE_BUDGETYEAR_LABEL']}" styleClass="input-label" />
-							<p:selectOneMenu id="budgetYear" value="#{TrialBalanceDetailActionBean.budgetYear}" converter="omnifaces.SelectItemsConverter">				
-								<f:selectItems value="#{TrialBalanceDetailActionBean.budgetYearList}" var="budget">
-								</f:selectItems>
-							    <p:ajax event="valueChange" listener="#{TrialBalanceDetailActionBean.changeBudgetYear}" update="trialBalanceDetailForm month year"></p:ajax>
-							</p:selectOneMenu>
+				<p:message display="text" for="budgetYear" />
+				<h:outputText for="budgetYear" value="#{label['MANAGE_ALLOCATECODE_BUDGETYEAR_LABEL']}" styleClass="input-label" />
+				<p:selectOneMenu id="budgetYear" value="#{TrialBalanceDetailActionBean.budgetYear}" converter="omnifaces.SelectItemsConverter">
+					<f:selectItems value="#{TrialBalanceDetailActionBean.budgetYearList}" var="budget">
+					</f:selectItems>
+					<p:ajax event="valueChange" listener="#{TrialBalanceDetailActionBean.changeBudgetYear}" update="trialBalanceDetailForm month year budgetEnd"></p:ajax>
+				</p:selectOneMenu>
+				<h:outputText value="" />
+					<p:selectBooleanCheckbox id="budgetEnd" value="#{TrialBalanceDetailActionBean.beforeBudgetEnd}" itemLabel="#{label['REPORT_STATEMENT_BEFOREBUDGETEND']}"
+						disabled="#{TrialBalanceDetailActionBean.beforeDisabled}">
+					</p:selectBooleanCheckbox>
 			</p:panelGrid>
-			
-			
 			<p:panelGrid columns="2" columnClasses="ui-grid-col-2,ui-grid-col-3" layout="grid" styleClass="ui-panelgrid-blank ui-fluid">
 				<h:outputText value="#{label['TRIALBALANCEDETAIL_REQUIREDMONTH_LABEL']}" styleClass="input-label" />
 				<h:panelGroup>
 					<p:selectOneMenu id="month" value="#{TrialBalanceDetailActionBean.trialBalanceDto.requiredMonth}" converter="omnifaces.SelectItemsIndexConverter"
 						style="width:150px;text-align: right;">
-						<f:selectItems value="#{TrialBalanceDetailActionBean.monthSet}" var="month"  itemValue="#{month.value}" />
+						<f:selectItems value="#{TrialBalanceDetailActionBean.monthSet}" var="month" itemValue="#{month.value}" />
 					</p:selectOneMenu>
 					<p:selectOneMenu id="year" value="#{TrialBalanceDetailActionBean.trialBalanceDto.requiredYear}" style="width:70px;">
 						<f:selectItems value="#{TrialBalanceDetailActionBean.yearList}" />
@@ -68,7 +70,7 @@
 			</p:panelGrid>
 			<p:commandButton id="previewBtn" value="#{label['COMMON_PREVIEW_BTN']}" style="width: 80px;" action="#{TrialBalanceDetailActionBean.previewReport}"
 				update="trialBalanceDetailForm trialBalanceDialogForm" />
-			<p:commandButton id="downloadLink" value="Download" ajax="false" >
+			<p:commandButton id="downloadLink" value="Download" ajax="false">
 				<p:fileDownload value="#{TrialBalanceDetailActionBean.getDownload()}" />
 			</p:commandButton>
 			<p:commandButton id="cancelBtn" action="trialBalanceDetailReport" style="width: 80px;" value="#{label['COMMON_CANCEL_BTN']}" ajax="false" immediate="true" />

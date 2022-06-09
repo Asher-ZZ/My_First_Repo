@@ -287,6 +287,11 @@
 			<to-view-id>/ui/manage/posting/yearlyPosting.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
+		<navigation-case>
+			<from-outcome>dataCloning</from-outcome>
+			<to-view-id>/ui/manage/posting/dataCloning.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
 
 		<!-- Report -->
 
