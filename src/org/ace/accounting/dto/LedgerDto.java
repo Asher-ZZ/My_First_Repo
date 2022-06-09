@@ -25,6 +25,8 @@ public class LedgerDto implements Serializable {
 	// private ChartOfAccount coa;
 	private boolean groupAccount;
 	private boolean admin;
+	private boolean isBeforeBudgetEnd;
+	private boolean isBeforeDisabled;
 
 	public LedgerDto() {
 		super();
@@ -116,6 +118,22 @@ public class LedgerDto implements Serializable {
 
 	public void setGroupAccount(boolean groupAccount) {
 		this.groupAccount = groupAccount;
+	}
+
+	public boolean isBeforeBudgetEnd() {
+		return isBeforeBudgetEnd;
+	}
+
+	public void setBeforeBudgetEnd(boolean isBeforeBudgetEnd) {
+		this.isBeforeBudgetEnd = isBeforeBudgetEnd;
+	}
+
+	public boolean isBeforeDisabled() {
+		return isBeforeDisabled;
+	}
+
+	public void setBeforeDisabled(boolean isBeforeDisabled) {
+		this.isBeforeDisabled = isBeforeDisabled;
 	}
 
 	@Override

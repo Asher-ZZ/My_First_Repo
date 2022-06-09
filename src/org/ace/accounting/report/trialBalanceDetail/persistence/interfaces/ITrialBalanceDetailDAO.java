@@ -9,4 +9,6 @@ import org.ace.java.component.persistence.exception.DAOException;
 public interface ITrialBalanceDetailDAO {
 
 	public List<TrialBalanceReportDto> findTrialBalanceDetailList(TrialBalanceCriteriaDto dto) throws DAOException;
+
+	public List<TrialBalanceReportDto> findTrialBalanceDetailListByClone(TrialBalanceCriteriaDto dto) throws DAOException;
 }

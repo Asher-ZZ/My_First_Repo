@@ -49,4 +49,7 @@ public interface IListingReportDAO {
 	List<VLdto> findGenLournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean homeCurrencyConverted,
 			TransactionType tType);
 
+	List<VLdto> findGenJournalListingReportByVoucherNo(VoucherListingType type, Date startDate, Date endDate, String fromEno, String toEno, Branch branch, Currency currency,
+			Boolean homeCurrencyConverted, TransactionType tType);
+
 }

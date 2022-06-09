@@ -25,6 +25,9 @@ public interface IReportStatementService {
 	public List<ReportStatementDto> prevPreviewProcedure(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch, Date reportDate,
 			String budgetYear, String formatType) throws SystemException, Exception;
 
+	public List<ReportStatementDto> previewProcedureForCloneData(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch,
+			Date reportDate, String budgetYear, String formatType) throws SystemException, Exception;
+
 	public List<ReportStatementDto> liabilitiesAcodeCheck(LiabilitiesACDto plDto, LiabilitiesACDto taxDto, List<ReportStatementDto> dtoList) throws SystemException;
 
 }

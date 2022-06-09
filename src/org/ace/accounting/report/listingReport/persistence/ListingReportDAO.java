@@ -748,4 +748,92 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 		return result;
 	}
 
+	@SuppressWarnings("unchecked")
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<VLdto> findGenJournalListingReportByVoucherNo(VoucherListingType type, Date startDate, Date endDate, String fromEno, String toEno, Branch branch, Currency currency,
+			Boolean homeCurrencyConverted, TransactionType tType) {
+		List<VLdto> result = null;
+		String tableName = "TLF";
+		String localAmount = null;
+		Date budgetStartDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
+
+		try {
+
+			StringBuffer queryString = null;
+
+			if (startDate.before(budgetStartDate)) {
+				tableName = "TLFHIST";
+			}
+
+			if (homeCurrencyConverted) {
+				localAmount = "homeAmount";
+			} else {
+				localAmount = "localAmount";
+			}
+
+			queryString = new StringBuffer(
+					" SELECT NEW org.ace.accounting.dto.VLdto(tlf.settlementDate, tlf.eNo, tlf.ccoa.coa.acCode, tlf.ccoa.coa.acName, tlf.narration,tlf.currency.currencyCode, tlf.rate, "
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ,"
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ) FROM " + tableName
+							+ " tlf WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= false AND tlf.paid=true ");
+
+			if (branch != null) {
+				queryString.append(" AND tlf.branch.id = :branchId ");
+			}
+
+			if (currency != null) {
+				queryString.append(" AND tlf.currency.id = :currencyId ");
+			}
+
+			if (tType.equals(TransactionType.VOC)) {
+				queryString.append(" AND tlf.eNo like 'VOC%' ");
+			} else if (tType.equals(TransactionType.T)) {
+				queryString.append(" AND tlf.eNo not like 'VOC%' ");
+			}
+
+			if (type.equals(VoucherListingType.CC)) {
+				queryString.append(" AND ((tlf.tranType.status='CCV' AND  tlf.ccoa.coa NOT IN :coaList) OR (tlf.tranType.status='CDV' AND  tlf.ccoa.coa IN :coaList))  ");
+			} else if (type.equals(VoucherListingType.T)) {
+				queryString.append(" AND tlf.tranType.status IN ('TCV','TDV') ");
+			} else if (type.equals(VoucherListingType.CD)) {
+				queryString.append(" AND ((tlf.tranType.status='CDV' AND  tlf.ccoa.coa NOT IN :coaList) OR (tlf.tranType.status='CCV' AND  tlf.ccoa.coa IN :coaList))  ");
+			}
+
+			queryString.append(" AND tlf.eNo BETWEEN :fromEno AND :toEno ORDER BY tlf.currency.currencyCode, tlf.eNo  ASC ");
+
+			Query q = em.createQuery(queryString.toString());
+
+			startDate = DateUtils.resetStartDate(startDate);
+			q.setParameter("startDate", startDate);
+
+			endDate = DateUtils.resetEndDate(endDate);
+
+			q.setParameter("endDate", endDate);
+
+			if (branch != null) {
+				q.setParameter("branchId", branch.getId());
+			}
+
+			if (currency != null) {
+				q.setParameter("currencyId", currency.getId());
+			}
+
+			if (type.equals(VoucherListingType.CC) || type.equals(VoucherListingType.CD)) {
+				List<ChartOfAccount> coaList = getCashCoaList(currency, branch);
+				q.setParameter("coaList", coaList);
+			}
+
+			q.setParameter("fromEno", fromEno);
+			q.setParameter("toEno", toEno);
+			result = q.getResultList();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find General Journal listing report", pe);
+		}
+		return result;
+	}
+
 }

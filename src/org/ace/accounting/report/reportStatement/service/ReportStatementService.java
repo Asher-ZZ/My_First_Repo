@@ -54,6 +54,21 @@ public class ReportStatementService extends BaseService implements IReportStatem
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<ReportStatementDto> previewProcedureForCloneData(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch,
+			Date reportDate, String budgetYear, String formatType) throws Exception {
+		List<ReportStatementDto> result = null;
+		try {
+			result = reportStatementDAO.previewProcedureForCloneData(isObal, reportType, currencyType, currency, branch, reportDate, budgetYear, formatType);
+			result = formulaProcess(result, reportType, formatType);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Preview procedure failed", e);
+		}
+		return result;
+
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 	public List<ReportStatementDto> prevPreviewProcedure(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch, Date reportDate,
 			String budgetYear, String formatType) throws Exception {
 		List<ReportStatementDto> result = null;
