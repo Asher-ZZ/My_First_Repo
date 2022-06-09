@@ -110,14 +110,15 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 	private BigDecimal totalCreditAmount;
 	private boolean homeCurrencyConverted;
 	private boolean isAllCurrency;
+	private List<VLdto> dtoList;
 
 	@PostConstruct
 	private void init() {
 		chkVoucherNo = false;
 		ftdto = new VPFTdto();
-		ftdto.setStartDate(startDate);
+		ftdto.setStartDate(new Date());
 		tidto = new VPFTdto();
-		tidto.setEndDate(endDate);
+		ftdto.setEndDate(new Date());
 		startDate = new Date();
 		endDate = new Date();
 		User user = userProcessService.getLoginUser();
@@ -181,9 +182,11 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 	public void chkClick() {
 		if (startDate != null && endDate != null) {
 			filterVoucherNoList = new ArrayList<>();
+			filterVoucherNoList.clear();
 			voucherNoList.clear();
-			voucherNoList = listingReportService.findFromVoucherNoForGenJournal(type, startDate, endDate, branch, currency, tType);
+			voucherNoList = listingReportService.findFromVoucherNoForGenJournal(type, ftdto.getStartDate(), ftdto.getEndDate(), branch, currency, tType);
 			filterVoucherNoList.addAll(voucherNoList);
+			chkVoucherNo = true;
 		} else {
 			chkVoucherNo = false;
 			addErrorMessage(null, MessageId.SE_REQUIRED);
@@ -193,12 +196,23 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 
 	public void search() {
 		if (validate()) {
-			List<VLdto> dtoList = listingReportService.findGenJournalListingReport(type, startDate, endDate, branch, currency, homeCurrencyConverted, tType);
-			if (dtoList.size() == 0) {
-				addErrorMessage(null, MessageId.NO_RESULT);
-			} else if (generateReport(dtoList)) {
-				PrimeFaces.current().executeScript("PF('voucherListingPdfDialog').show();");
+			if (!chkVoucherNo) {
+				dtoList = listingReportService.findGenJournalListingReport(type, ftdto.getStartDate(), ftdto.getEndDate(), branch, currency, homeCurrencyConverted, tType);
+				if (dtoList.size() == 0) {
+					addErrorMessage(null, MessageId.NO_RESULT);
+				} else if (generateReport(dtoList)) {
+					PrimeFaces.current().executeScript("PF('voucherListingPdfDialog').show();");
 
+				}
+			} else {
+				dtoList = listingReportService.findGenJournalListingReportByVoucherNo(type, ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo(),
+						branch, currency, homeCurrencyConverted, tType);
+				if (dtoList.size() == 0) {
+					addErrorMessage(null, MessageId.NO_RESULT);
+				} else if (generateReport(dtoList)) {
+					PrimeFaces.current().executeScript("PF('voucherListingPdfDialog').show();");
+
+				}
 			}
 		}
 	}
@@ -417,6 +431,10 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 			return null;
 		}
 
+	}
+
+	public void checkData() {
+		voucherNoList = listingReportService.findFromVoucherNoForGenJournal(type, ftdto.getStartDate(), ftdto.getEndDate(), branch, currency, tType);
 	}
 
 	public void selectFromVoucherNo(VPFTdto ftdto) {

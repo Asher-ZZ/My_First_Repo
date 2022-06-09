@@ -15,16 +15,6 @@
 						<p:ajax update="@form" listener="#{GeneralJouranlListingActionBean.changeVType}" />
 					</p:selectOneRadio>
 					
-					<!-- <h:outputText value="" />
-					<p:message display="text" for="transactionType" />
-					<h:outputText for="transactionType" value="Transaction Type" escape="false" styleClass="input-label mandatory" />
-					<p:selectOneRadio id="transactionType" value="#{GeneralJouranlListingActionBean.onlyVoucher}" layout="grid" columns="2">
-						<f:selectItem itemLabel="Voucher Only" itemValue="true"/>
-						<f:selectItem itemLabel="Transaction Only" itemValue="false"/>
-						<f:selectItem itemLabel="All" itemValue="false"/>
-						<p:ajax update="@form" process="@this" />
-					</p:selectOneRadio> -->
-					
 					<h:outputText value="" />
 					<p:message display="text" for="transactionType" />
 					<h:outputText for="transactionType" value="Transaction Type" escape="false" styleClass="input-label mandatory" />
@@ -35,17 +25,18 @@
 					
 					<h:outputText value="" />
 					<p:message display="text" for="startDate" />
-					<h:outputText for="startDate" value="#{label['VL_STARTDATE_LABEL']}" escape="false" styleClass="input-label mandatory" />
-					<p:calendar id="startDate" value="#{GeneralJouranlListingActionBean.startDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true" required="true"
-						 maxdate="#{GeneralJouranlListingActionBean.todayDate}">
-						<p:ajax event="dateSelect" process="@this" update="@this" />
+					<h:outputText for="startDate" styleClass="input-label mandatory" value="#{label['STARTDATE_LABEL']}" escape="false" />
+					<p:calendar id="startDate" value="#{GeneralJouranlListingActionBean.ftdto.startDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}"  mask="true"
+						maxdate="#{GeneralJouranlListingActionBean.todayDate}" required="true">
+						<p:ajax event="dateSelect" process="@this" update="@form" />
 					</p:calendar>
+					
 					<h:outputText value="" />
 					<p:message display="text" for="endDate" />
-					<h:outputText for="endDate" value="#{label['VL_ENDDATE_LABEL']}" escape="false" styleClass="input-label mandatory" />
-					<p:calendar id="endDate" value="#{GeneralJouranlListingActionBean.endDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true" required="true"
-						 maxdate="#{GeneralJouranlListingActionBean.todayDate}">
-						<p:ajax event="dateSelect" process="@this" update="@this" />
+					<h:outputText for="endDate" styleClass="input-label mandatory" value="#{label['ENDDATE_LABEL']}" escape="false" />
+					<p:calendar id="endDate" value="#{GeneralJouranlListingActionBean.ftdto.endDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}"  mask="true"
+						maxdate="#{GeneralJouranlListingActionBean.todayDate}" required="true">
+						<p:ajax event="dateSelect" process="@this" update="@form" />
 					</p:calendar>
 					<h:outputText value="" />
 					<p:message display="text" for="branch" />
@@ -69,21 +60,30 @@
 						</p:selectBooleanCheckbox>
 						<h:outputText value="#{label['MANAGE_ACCLEDGERLISTING_HOMECURRENCYCONVERTED_LABEL']}" styleClass="input-label" />
 					</p:outputPanel>
+					<!-- <h:outputText value="" />
+					<p:message display="text" for="chkVoucherNo" />
+					<h:outputText styleClass="input-label" value="FilteredByVoucherNo" escape="false" />
+					<p:selectBooleanCheckbox id="chkVoucherNo" value="#{GeneralJouranlListingActionBean.chkVoucherNo}" update="voucherPrintingForm">
+						<p:ajax listener="#{GeneralJouranlListingActionBean.chkClick}" process="@this" update="@form" />
+					</p:selectBooleanCheckbox> -->
+					
 					<h:outputText value="" />
 					<p:message display="text" for="chkVoucherNo" />
 					<h:outputText styleClass="input-label" value="FilteredByVoucherNo" escape="false" />
-					<p:selectBooleanCheckbox id="chkVoucherNo" value="#{GeneralJouranlListingActionBean.chkVoucherNo}">
-						<p:ajax listener="#{GeneralJouranlListingActionBean.chkClick}" process="@this" update="@form"  />
-					</p:selectBooleanCheckbox>
+					<p:commandButton id="chkVoucherNo" value="#{label['COMMON_FILTER_BTN']}" style="width:85px;"
+				      update="voucherListingForm">
+				      <p:ajax listener="#{GeneralJouranlListingActionBean.chkClick}" process="@form" update="@form" />
+				      </p:commandButton>
 					<h:outputText styleClass="input-label" value="#{label['MANAGE_FROMVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
 					<p:panelGrid styleClass="ui-panelgrid-blank" id="fromVoucherNoPanelGroup">
-						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="fromVoucherNoPanelGroup">
+						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid">
 							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
 								<p:commandButton styleClass="green-button" icon="fa fa-search" oncomplete="PF('formVoucherNoDialog').show()"  id="selectFromVoucherNoDialogLink" 
 									update=":fromVoucherNoDialogForm"  process="@this" disabled="#{!GeneralJouranlListingActionBean.chkVoucherNo}">
+									<p:ajax listener="#{GeneralJouranlListingActionBean.checkData}" process="@form" update="@form" />
 							    </p:commandButton>
 							  	<p:inputText id="fromVoucherNo" disabled="#{!GeneralJouranlListingActionBean.chkVoucherNo}" value="#{GeneralJouranlListingActionBean.ftdto.voucherNo}"/>
-							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{GeneralJouranlListingActionBean.setFtdto(null)}" process="@this" 
+							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{GeneralJouranlListingActionBean.getFtdto().setVoucherNo(null)}" process="@this" 
 							    	update="fromVoucherNo" disabled="#{!GeneralJouranlListingActionBean.chkVoucherNo}"/>
 							</div>
 						</div>
@@ -91,13 +91,14 @@
 					
 					<h:outputText styleClass="input-label" value="#{label['MANAGE_TOVOUCHER_VOUCHERNO_LABEL']}" escape="false" />
 					<p:panelGrid styleClass="ui-panelgrid-blank" id="toVoucherNoPanelGroup">
-						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="toVoucherNoPanelGroup">
+						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid">
 							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
 								<p:commandButton styleClass="green-button" icon="fa fa-search" oncomplete="PF('toVoucherNoDialog').show()"  id="selectToVoucherNoDialogLink" 
 									update=":toVoucherNoDialogForm"  process="@this" disabled="#{!GeneralJouranlListingActionBean.chkVoucherNo}">
+									<p:ajax listener="#{GeneralJouranlListingActionBean.checkData}" process="@form" update="@form" />
 							    </p:commandButton>
 							  	<p:inputText id="toVoucherNo" disabled="#{!GeneralJouranlListingActionBean.chkVoucherNo}" value="#{GeneralJouranlListingActionBean.tidto.voucherNo}"/>
-							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{GeneralJouranlListingActionBean.setTidto(null)}" process="@this" 
+							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{GeneralJouranlListingActionBean.getTidto().setVoucherNo(null)}" process="@this" 
 							    	update="toVoucherNo" disabled="#{!GeneralJouranlListingActionBean.chkVoucherNo}"/>
 							</div>
 						</div>
@@ -137,7 +138,7 @@
 					</p:column>
 					<p:column style="width:7%;">
 		               <p:commandButton styleClass="green-button" icon="fa fa-check" action="#{GeneralJouranlListingActionBean.selectFromVoucherNo(vNo)}" immediate="true"
-		               		oncomplete="PF('formVoucherNoDialog').hide();PF('fromVoucherNoTable').clearFilters();" update=":voucherListingForm"/>
+		               		oncomplete="PF('formVoucherNoDialog').hide();PF('fromVoucherNoTable').clearFilters();" update=":voucherListingForm:fromVoucherNo"/>
 		            </p:column>
 				</p:dataTable>
 			</h:form>
@@ -159,7 +160,7 @@
 					</p:column>
 					<p:column style="width:7%;">
 		               <p:commandButton styleClass="green-button" icon="fa fa-check" action="#{GeneralJouranlListingActionBean.selectToVoucherNo(vNo)}" immediate="true"
-		               		oncomplete="PF('toVoucherNoDialog').hide();PF('toVoucherNoTable').clearFilters();"  update=":voucherListingForm"/>
+		               		oncomplete="PF('toVoucherNoDialog').hide();PF('toVoucherNoTable').clearFilters();"  update=":voucherListingForm:toVoucherNo"/>
 		            </p:column>
 				</p:dataTable>
 			</h:form>
