@@ -4,6 +4,7 @@ import java.util.Date;
 
 import javax.annotation.Resource;
 
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.posting.persistence.interfaces.IDataCloningDAO;
 import org.ace.accounting.posting.service.interfaces.IDataCloningService;
 import org.ace.accounting.system.chartaccount.CcoaHistory;
@@ -58,7 +59,7 @@ public class DataCloningService extends BaseService implements IDataCloningServi
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void handleDataCloning(Date postingDate) {
 		try {
-
+			postingDate = DateUtils.resetEndDate(postingDate);
 			dataCloningDAO.insertCCOAClone();
 			dataCloningDAO.insertTLFCLONEByPostingDate(postingDate);
 

@@ -485,6 +485,180 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws DAOException {
+		try {
+			List<BalanceSheetDTO> resultList = new ArrayList<>();
+			String amountColumn = null;
+			if (isHomeCurrency) {
+				amountColumn = "HOMEAMOUNT";
+			} else {
+				amountColumn = "LOCALAMOUNT";
+			}
+
+			StringBuffer query = new StringBuffer();
+
+			query.append(" SELECT");
+			query.append(" ID \"ID\",");
+			query.append(" ACTYPE \"ACTYPE\",");
+			query.append(" ACCODE \"ACCODE\",");
+			query.append(" ACCODETYPE \"ACCODETYPE\",");
+			query.append(" RTRIM(ACNAME) \"ACNAME\",");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,");
+
+			query.append(" CASE WHEN ACCODETYPE = 'DETAIL' THEN GROUPID WHEN ACCODETYPE = 'GROUP'");
+			query.append(" THEN HEADID ELSE NULL END AS PARENTID,");
+			query.append(" CASE WHEN ACCODETYPE != 'DETAIL' THEN ACNAME");
+			query.append(" ELSE NULL END AS PARENTNAME");
+
+			query.append(" FROM");
+			query.append(" (");
+			query.append(" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\",");
+			query.append(" case when Actype = 'A' or Actype ='E' then sum(Debit-Credit)");
+			query.append("  WHEN ACTYPE = 'I' OR ACTYPE ='L' THEN SUM(CREDIT-DEBIT)");
+			query.append("  END \"HOMEAMOUNT\",MONTHOFBUSINESS FROM");
+			query.append(" (SELECT");
+			query.append(" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM(" + amountColumn + ")");
+			query.append(" ELSE 0");
+			query.append(" END \"CREDIT\",");
+			query.append(" CASE WHEN TP.TRANCODE = 'CSDEBIT' OR TP.TRANCODE ='TRDEBIT' THEN SUM(" + amountColumn + ")");
+			query.append(" ELSE 0");
+			query.append(" END \"DEBIT\",");
+			query.append(" TP.TRANCODE \"TRANCODE\",");
+			query.append(" C.ID \"ID\",");
+			query.append(" C.ACCODE \"ACODE\",");
+			query.append(" C.ACNAME \"ACNAME\",");
+			query.append(" C.ACCODETYPE \"ACCODETYPE\",");
+			query.append(" C.ACTYPE \"ACTYPE\",");
+			query.append(" C.GROUPID \"GROUPID\",");
+			query.append(" C.HEADID \"HEADID\",");
+			query.append(" B.NAME \"BRANCH\",");
+			query.append(" CR.CUR \"CURRENCY\",");
+			query.append(" FORMAT(T.SETTLEMENTDATE, 'MMMM') \"MONTHOFBUSINESS\"");
+			/* query.append(" FROM TLF  T"); */
+			query.append(" FROM VW_TLFCLONE  T");
+			query.append(" LEFT JOIN CCOA CC");
+			query.append(" ON CC.ID = T.CCOAID");
+			query.append(" LEFT JOIN COA C");
+			query.append(" ON C.ID = CC.COAID");
+			query.append(" LEFT JOIN TRANTYPE TP");
+			/* query.append(" ON TP.ID = T.TRANTYPEID"); */
+			query.append(" ON TP.TRANCODE = T.TRANCODE");
+			query.append(" LEFT JOIN BRANCH B");
+			query.append(" ON B.ID = T.BRANCHID");
+			query.append(" LEFT JOIN CUR CR");
+			/* query.append(" ON CR.ID = T.CURRENCYID"); */
+			query.append(" ON CR.ID = T.CURID");
+			query.append(" WHERE");
+			query.append(" T.REVERSE =0 AND T.PAID=1 ");
+
+			if (null != fromDate) {
+				query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)>=?1");
+			}
+
+			if (null != toDate) {
+				query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)<=?2");
+			}
+
+			if (null != branchId) {
+				query.append(" AND T.BRANCHID=?3");
+			}
+
+			if (null != currencyId) {
+				query.append(" AND T.CURID=?4");
+			}
+
+			query.append(" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
+			query.append(" UNION ALL ");
+			query.append(" SELECT");
+			query.append(" 0 \"CREDIT\",0 \"DEBIT\",");
+			query.append(" '' \"TRANCODE\",");
+			query.append(" C.ID \"ID\",");
+			query.append(" C.ACCODE \"ACODE\",");
+			query.append(" C.ACNAME \"ACNAME\",");
+			query.append(" C.ACCODETYPE \"ACCODETYPE\",");
+			query.append(" C.ACTYPE \"ACTYPE\",");
+			query.append(" C.GROUPID \"GROUPID\",");
+			query.append(" C.HEADID \"HEADID\",");
+			query.append(" '' \"BRANCH\",");
+			query.append(" '' \"CURRENCY\",");
+			query.append(" '' \"MONTHOFBUSINESS\"");
+			query.append(" FROM COA C");
+			query.append(" )B");
+			query.append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS");
+			query.append(" )A");
+			query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],");
+			query.append(" [AUGUST],[SEPTEMBER]))PIV");
+			query.append(" GROUP BY ID,ACCODE,ACNAME,ACCODETYPE,ACTYPE,HEADID,GROUPID");
+			query.append(" ORDER BY ACCODE");
+
+			Query q = em.createNativeQuery(query.toString());
+
+			if (null != fromDate) {
+				q.setParameter("1", fromDate);
+			}
+
+			if (null != toDate) {
+				q.setParameter("2", toDate);
+			}
+
+			if (null != branchId) {
+				q.setParameter("3", branchId);
+			}
+
+			if (null != currencyId) {
+				q.setParameter("4", currencyId);
+			}
+
+			List<Object[]> objectList = q.getResultList();
+
+			for (Object[] dbResult : objectList) {
+				BalanceSheetDTO dto = new BalanceSheetDTO();
+				dto.setId(dbResult[0].toString());
+				dto.setAcType(dbResult[1].toString());
+				dto.setAcCode(dbResult[2].toString());
+				dto.setAcCodeType(dbResult[3].toString());
+				dto.setAcName(dbResult[4].toString());
+
+				dto.setM1(new BigDecimal(dbResult[5].toString()));
+				dto.setM2(new BigDecimal(dbResult[6].toString()));
+				dto.setM3(new BigDecimal(dbResult[7].toString()));
+				dto.setM4(new BigDecimal(dbResult[8].toString()));
+				dto.setM5(new BigDecimal(dbResult[9].toString()));
+				dto.setM6(new BigDecimal(dbResult[10].toString()));
+				dto.setM7(new BigDecimal(dbResult[11].toString()));
+				dto.setM8(new BigDecimal(dbResult[12].toString()));
+				dto.setM9(new BigDecimal(dbResult[13].toString()));
+				dto.setM10(new BigDecimal(dbResult[14].toString()));
+				dto.setM11(new BigDecimal(dbResult[15].toString()));
+				dto.setM12(new BigDecimal(dbResult[16].toString()));
+
+				dto.setParentId(dbResult[17] == null ? "" : dbResult[17].toString());
+				dto.setParentName(dbResult[18] == null ? "" : dbResult[18].toString());
+
+				resultList.add(dto);
+			}
+
+			return resultList;
+		} catch (NoResultException ne) {
+			return new ArrayList<>();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find Balance Sheet data: ", pe);
+		}
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 	public List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws DAOException {
 		try {
 			List<BalanceSheetDTO> resultList = new ArrayList<>();
@@ -657,195 +831,175 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 		}
 	}
 
-	@Override
-	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws DAOException {
-		try {
-			List<BalanceSheetDTO> resultList = new ArrayList<>();
-			String amountColumn = null;
-			if (isHomeCurrency) {
-				amountColumn = "HOMEAMOUNT";
-			} else {
-				amountColumn = "LOCALAMOUNT";
-			}
-
-			StringBuffer query = new StringBuffer();
-
-			query.append(" SELECT");
-			query.append(" ID \"ID\",");
-			query.append(" ACTYPE \"ACTYPE\",");
-			query.append(" ACCODE \"ACCODE\",");
-			query.append(" ACCODETYPE \"ACCODETYPE\",");
-			query.append(" RTRIM(ACNAME) \"ACNAME\",");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,");
-
-			query.append(" CASE WHEN ACCODETYPE = 'DETAIL' THEN GROUPID WHEN ACCODETYPE = 'GROUP'");
-			query.append(" THEN HEADID ELSE NULL END AS PARENTID,");
-			query.append(" CASE WHEN ACCODETYPE != 'DETAIL' THEN ACNAME");
-			query.append(" ELSE NULL END AS PARENTNAME");
-
-			query.append(" FROM");
-			query.append(" (");
-			query.append(" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\",");
-			query.append(" case when Actype = 'A' or Actype ='E' then sum(Debit-Credit)");
-			query.append("  WHEN ACTYPE = 'I' OR ACTYPE ='L' THEN SUM(CREDIT-DEBIT)");
-			query.append("  END \"HOMEAMOUNT\",MONTHOFBUSINESS FROM");
-			query.append(" (SELECT");
-			query.append(" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM(" + amountColumn + ")");
-			query.append(" ELSE 0");
-			query.append(" END \"CREDIT\",");
-			query.append(" CASE WHEN TP.TRANCODE = 'CSDEBIT' OR TP.TRANCODE ='TRDEBIT' THEN SUM(" + amountColumn + ")");
-			query.append(" ELSE 0");
-			query.append(" END \"DEBIT\",");
-			query.append(" TP.TRANCODE \"TRANCODE\",");
-			query.append(" C.ID \"ID\",");
-			query.append(" C.ACCODE \"ACODE\",");
-			query.append(" C.ACNAME \"ACNAME\",");
-			query.append(" C.ACCODETYPE \"ACCODETYPE\",");
-			query.append(" C.ACTYPE \"ACTYPE\",");
-			query.append(" C.GROUPID \"GROUPID\",");
-			query.append(" C.HEADID \"HEADID\",");
-			query.append(" B.NAME \"BRANCH\",");
-			query.append(" CR.CUR \"CURRENCY\",");
-			query.append(" FORMAT(T.SETTLEMENTDATE, 'MMMM') \"MONTHOFBUSINESS\"");
-			/* query.append(" FROM TLF  T"); */
-			query.append(" FROM VW_TLFCLONE  T");
-			query.append(" LEFT JOIN CCOA CC");
-			query.append(" ON CC.ID = T.CCOAID");
-			query.append(" LEFT JOIN COA C");
-			query.append(" ON C.ID = CC.COAID");
-			query.append(" LEFT JOIN TRANTYPE TP");
-			/* query.append(" ON TP.ID = T.TRANTYPEID"); */
-			query.append(" ON TP.TRANCODE = T.TRANCODE");
-			query.append(" LEFT JOIN BRANCH B");
-			query.append(" ON B.ID = T.BRANCHID");
-			query.append(" LEFT JOIN CUR CR");
-			/* query.append(" ON CR.ID = T.CURRENCYID"); */
-			query.append(" ON CR.ID = T.CURID");
-			query.append(" WHERE");
-			query.append(" T.REVERSE =0 AND T.PAID=1 ");
-
-			if (null != fromDate) {
-				query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)>=?1");
-			}
-
-			if (null != toDate) {
-				query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)<=?2");
-			}
-
-			if (null != branchId) {
-				query.append(" AND T.BRANCHID=?3");
-			}
-
-			query.append(" AND T.REFERENCETYPE IS NULL ");
-
-			if (null != fromDate) {
-				query.append(" OR CAST(T.SETTLEMENTDATE AS DATE)>=?1");
-			}
-
-			if (null != toDate) {
-				query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)<=?2");
-			}
-
-			if (null != branchId) {
-				query.append(" AND T.BRANCHID=?3");
-			}
-
-			query.append(" AND T.REFERENCETYPE IS NOT NULL AND T.REFERENCETYPE <> 'IBS_CLOSING' AND T.REFERENCETYPE <> 'HO_IBS_CLOSING' ");
-
-			if (null != currencyId) {
-				query.append(" AND T.CURID=?4");
-			}
-
-			query.append(" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
-			query.append(" UNION ALL ");
-			query.append(" SELECT");
-			query.append(" 0 \"CREDIT\",0 \"DEBIT\",");
-			query.append(" '' \"TRANCODE\",");
-			query.append(" C.ID \"ID\",");
-			query.append(" C.ACCODE \"ACODE\",");
-			query.append(" C.ACNAME \"ACNAME\",");
-			query.append(" C.ACCODETYPE \"ACCODETYPE\",");
-			query.append(" C.ACTYPE \"ACTYPE\",");
-			query.append(" C.GROUPID \"GROUPID\",");
-			query.append(" C.HEADID \"HEADID\",");
-			query.append(" '' \"BRANCH\",");
-			query.append(" '' \"CURRENCY\",");
-			query.append(" '' \"MONTHOFBUSINESS\"");
-			query.append(" FROM COA C");
-			query.append(" )B");
-			query.append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS");
-			query.append(" )A");
-			query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],");
-			query.append(" [AUGUST],[SEPTEMBER]))PIV");
-			query.append(" GROUP BY ID,ACCODE,ACNAME,ACCODETYPE,ACTYPE,HEADID,GROUPID");
-			query.append(" ORDER BY ACCODE");
-
-			Query q = em.createNativeQuery(query.toString());
-
-			if (null != fromDate) {
-				q.setParameter("1", fromDate);
-			}
-
-			if (null != toDate) {
-				q.setParameter("2", toDate);
-			}
-
-			if (null != branchId) {
-				q.setParameter("3", branchId);
-			}
-
-			if (null != currencyId) {
-				q.setParameter("4", currencyId);
-			}
-
-			List<Object[]> objectList = q.getResultList();
-
-			for (Object[] dbResult : objectList) {
-				BalanceSheetDTO dto = new BalanceSheetDTO();
-				dto.setId(dbResult[0].toString());
-				dto.setAcType(dbResult[1].toString());
-				dto.setAcCode(dbResult[2].toString());
-				dto.setAcCodeType(dbResult[3].toString());
-				dto.setAcName(dbResult[4].toString());
-
-				dto.setM1(new BigDecimal(dbResult[5].toString()));
-				dto.setM2(new BigDecimal(dbResult[6].toString()));
-				dto.setM3(new BigDecimal(dbResult[7].toString()));
-				dto.setM4(new BigDecimal(dbResult[8].toString()));
-				dto.setM5(new BigDecimal(dbResult[9].toString()));
-				dto.setM6(new BigDecimal(dbResult[10].toString()));
-				dto.setM7(new BigDecimal(dbResult[11].toString()));
-				dto.setM8(new BigDecimal(dbResult[12].toString()));
-				dto.setM9(new BigDecimal(dbResult[13].toString()));
-				dto.setM10(new BigDecimal(dbResult[14].toString()));
-				dto.setM11(new BigDecimal(dbResult[15].toString()));
-				dto.setM12(new BigDecimal(dbResult[16].toString()));
-
-				dto.setParentId(dbResult[17] == null ? "" : dbResult[17].toString());
-				dto.setParentName(dbResult[18] == null ? "" : dbResult[18].toString());
-
-				resultList.add(dto);
-			}
-
-			return resultList;
-		} catch (NoResultException ne) {
-			return new ArrayList<>();
-		} catch (PersistenceException pe) {
-			throw translate("Failed to find Balance Sheet data: ", pe);
-		}
-	}
+	/*
+	 * @Override
+	 * 
+	 * @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	 * public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String
+	 * branchId, String currencyId, Date fromDate, Date toDate, boolean
+	 * isHomeCurrency) throws DAOException { try { List<BalanceSheetDTO>
+	 * resultList = new ArrayList<>(); String amountColumn = null; if
+	 * (isHomeCurrency) { amountColumn = "HOMEAMOUNT"; } else { amountColumn =
+	 * "LOCALAMOUNT"; }
+	 * 
+	 * StringBuffer query = new StringBuffer();
+	 * 
+	 * query.append(" SELECT"); query.append(" ID \"ID\",");
+	 * query.append(" ACTYPE \"ACTYPE\","); query.append(" ACCODE \"ACCODE\",");
+	 * query.append(" ACCODETYPE \"ACCODETYPE\",");
+	 * query.append(" RTRIM(ACNAME) \"ACNAME\","); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,"
+	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,"
+	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,"
+	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,"
+	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,"
+	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
+	 * query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
+	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
+	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,"
+	 * );
+	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,"
+	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
+	 * query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,"
+	 * );
+	 * 
+	 * query.
+	 * append(" CASE WHEN ACCODETYPE = 'DETAIL' THEN GROUPID WHEN ACCODETYPE = 'GROUP'"
+	 * ); query.append(" THEN HEADID ELSE NULL END AS PARENTID,");
+	 * query.append(" CASE WHEN ACCODETYPE != 'DETAIL' THEN ACNAME");
+	 * query.append(" ELSE NULL END AS PARENTNAME");
+	 * 
+	 * query.append(" FROM"); query.append(" ("); query.
+	 * append(" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\","
+	 * ); query.
+	 * append(" case when Actype = 'A' or Actype ='E' then sum(Debit-Credit)");
+	 * query.append("  WHEN ACTYPE = 'I' OR ACTYPE ='L' THEN SUM(CREDIT-DEBIT)"
+	 * ); query.append("  END \"HOMEAMOUNT\",MONTHOFBUSINESS FROM");
+	 * query.append(" (SELECT"); query.
+	 * append(" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM("
+	 * + amountColumn + ")"); query.append(" ELSE 0");
+	 * query.append(" END \"CREDIT\","); query.
+	 * append(" CASE WHEN TP.TRANCODE = 'CSDEBIT' OR TP.TRANCODE ='TRDEBIT' THEN SUM("
+	 * + amountColumn + ")"); query.append(" ELSE 0");
+	 * query.append(" END \"DEBIT\",");
+	 * query.append(" TP.TRANCODE \"TRANCODE\",");
+	 * query.append(" C.ID \"ID\","); query.append(" C.ACCODE \"ACODE\",");
+	 * query.append(" C.ACNAME \"ACNAME\",");
+	 * query.append(" C.ACCODETYPE \"ACCODETYPE\",");
+	 * query.append(" C.ACTYPE \"ACTYPE\",");
+	 * query.append(" C.GROUPID \"GROUPID\",");
+	 * query.append(" C.HEADID \"HEADID\",");
+	 * query.append(" B.NAME \"BRANCH\",");
+	 * query.append(" CR.CUR \"CURRENCY\",");
+	 * query.append(" FORMAT(T.SETTLEMENTDATE, 'MMMM') \"MONTHOFBUSINESS\"");
+	 * query.append(" FROM TLF  T"); query.append(" FROM VW_TLFCLONE  T");
+	 * query.append(" LEFT JOIN CCOA CC"); query.append(" ON CC.ID = T.CCOAID");
+	 * query.append(" LEFT JOIN COA C"); query.append(" ON C.ID = CC.COAID");
+	 * query.append(" LEFT JOIN TRANTYPE TP");
+	 * query.append(" ON TP.ID = T.TRANTYPEID");
+	 * query.append(" ON TP.TRANCODE = T.TRANCODE");
+	 * query.append(" LEFT JOIN BRANCH B");
+	 * query.append(" ON B.ID = T.BRANCHID"); query.append(" LEFT JOIN CUR CR");
+	 * query.append(" ON CR.ID = T.CURRENCYID");
+	 * query.append(" ON CR.ID = T.CURID"); query.append(" WHERE");
+	 * query.append(" T.REVERSE =0 AND T.PAID=1 ");
+	 * 
+	 * if (null != fromDate) {
+	 * query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)>=?1"); }
+	 * 
+	 * if (null != toDate) {
+	 * query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)<=?2"); }
+	 * 
+	 * if (null != branchId) { query.append(" AND T.BRANCHID=?3"); }
+	 * 
+	 * if (null != currencyId) { query.append(" AND T.CURID=?4"); }
+	 * 
+	 * query.append(" AND T.REFERENCETYPE IS NULL ");
+	 * 
+	 * if (null != fromDate) {
+	 * query.append(" OR CAST(T.SETTLEMENTDATE AS DATE)>=?1"); }
+	 * 
+	 * if (null != toDate) {
+	 * query.append(" AND CAST(T.SETTLEMENTDATE AS DATE)<=?2"); }
+	 * 
+	 * if (null != branchId) { query.append(" AND T.BRANCHID=?3"); }
+	 * 
+	 * query.
+	 * append(" AND T.REFERENCETYPE IS NOT NULL AND T.REFERENCETYPE <> 'IBS_CLOSING' AND T.REFERENCETYPE <> 'HO_IBS_CLOSING' "
+	 * );
+	 * 
+	 * if (null != currencyId) { query.append(" AND T.CURID=?4"); }
+	 * 
+	 * query.
+	 * append(" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE"
+	 * ); query.append(" UNION ALL "); query.append(" SELECT");
+	 * query.append(" 0 \"CREDIT\",0 \"DEBIT\",");
+	 * query.append(" '' \"TRANCODE\","); query.append(" C.ID \"ID\",");
+	 * query.append(" C.ACCODE \"ACODE\",");
+	 * query.append(" C.ACNAME \"ACNAME\",");
+	 * query.append(" C.ACCODETYPE \"ACCODETYPE\",");
+	 * query.append(" C.ACTYPE \"ACTYPE\",");
+	 * query.append(" C.GROUPID \"GROUPID\",");
+	 * query.append(" C.HEADID \"HEADID\","); query.append(" '' \"BRANCH\",");
+	 * query.append(" '' \"CURRENCY\",");
+	 * query.append(" '' \"MONTHOFBUSINESS\""); query.append(" FROM COA C");
+	 * query.append(" )B"); query.
+	 * append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS"
+	 * ); query.append(" )A"); query.
+	 * append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],"
+	 * ); query.append(" [AUGUST],[SEPTEMBER]))PIV"); query.
+	 * append(" GROUP BY ID,ACCODE,ACNAME,ACCODETYPE,ACTYPE,HEADID,GROUPID");
+	 * query.append(" ORDER BY ACCODE");
+	 * 
+	 * Query q = em.createNativeQuery(query.toString());
+	 * 
+	 * if (null != fromDate) { q.setParameter("1", fromDate); }
+	 * 
+	 * if (null != toDate) { q.setParameter("2", toDate); }
+	 * 
+	 * if (null != branchId) { q.setParameter("3", branchId); }
+	 * 
+	 * if (null != currencyId) { q.setParameter("4", currencyId); }
+	 * 
+	 * List<Object[]> objectList = q.getResultList();
+	 * 
+	 * for (Object[] dbResult : objectList) { BalanceSheetDTO dto = new
+	 * BalanceSheetDTO(); dto.setId(dbResult[0].toString());
+	 * dto.setAcType(dbResult[1].toString());
+	 * dto.setAcCode(dbResult[2].toString());
+	 * dto.setAcCodeType(dbResult[3].toString());
+	 * dto.setAcName(dbResult[4].toString());
+	 * 
+	 * dto.setM1(new BigDecimal(dbResult[5].toString())); dto.setM2(new
+	 * BigDecimal(dbResult[6].toString())); dto.setM3(new
+	 * BigDecimal(dbResult[7].toString())); dto.setM4(new
+	 * BigDecimal(dbResult[8].toString())); dto.setM5(new
+	 * BigDecimal(dbResult[9].toString())); dto.setM6(new
+	 * BigDecimal(dbResult[10].toString())); dto.setM7(new
+	 * BigDecimal(dbResult[11].toString())); dto.setM8(new
+	 * BigDecimal(dbResult[12].toString())); dto.setM9(new
+	 * BigDecimal(dbResult[13].toString())); dto.setM10(new
+	 * BigDecimal(dbResult[14].toString())); dto.setM11(new
+	 * BigDecimal(dbResult[15].toString())); dto.setM12(new
+	 * BigDecimal(dbResult[16].toString()));
+	 * 
+	 * dto.setParentId(dbResult[17] == null ? "" : dbResult[17].toString());
+	 * dto.setParentName(dbResult[18] == null ? "" : dbResult[18].toString());
+	 * 
+	 * resultList.add(dto); }
+	 * 
+	 * return resultList; } catch (NoResultException ne) { return new
+	 * ArrayList<>(); } catch (PersistenceException pe) { throw
+	 * translate("Failed to find Balance Sheet data: ", pe); } }
+	 */
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
