@@ -22,6 +22,8 @@ import javax.faces.event.AjaxBehaviorEvent;
 
 import org.ace.accounting.common.CurrencyType;
 import org.ace.accounting.common.PropertiesManager;
+import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.dto.AccountLedgerDto;
 import org.ace.accounting.dto.AccountLedgerGroupDto;
@@ -35,10 +37,12 @@ import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
 import org.ace.accounting.system.chartaccount.service.interfaces.ICoaService;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
+import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
 import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
 import org.primefaces.PrimeFaces;
+import org.primefaces.event.SelectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.DefaultTreeNode;
 import org.primefaces.model.StreamedContent;
@@ -118,6 +122,13 @@ public class AccLedgerListActionBean extends BaseBean {
 		this.ledgerListingReportService = ledgerListingReportService;
 	}
 
+	@ManagedProperty(value = "#{Setup_HistoryDAO}")
+	private ISetup_HistoryDAO setup_HistoryDAO;
+
+	public void setSetup_HistoryDAO(ISetup_HistoryDAO setup_HistoryDAO) {
+		this.setup_HistoryDAO = setup_HistoryDAO;
+	}
+
 	private List<Currency> currencyList;
 	private List<ChartOfAccount> coaList;
 	private List<Branch> branchList;
@@ -129,6 +140,9 @@ public class AccLedgerListActionBean extends BaseBean {
 
 	private TreeNode root;
 	private TreeNode[] selectedNodes;
+	private String budgetYear;
+	// private boolean isBeforeBudgetEnd;
+	// private boolean isBeforeDisabled;
 
 	@PostConstruct
 	public void init() {
@@ -149,6 +163,7 @@ public class AccLedgerListActionBean extends BaseBean {
 		ledgerDto.setEndDate(new Date());
 		root = new DefaultTreeNode("Root", null);
 		selectedNodes = null;
+		ledgerDto.setBeforeDisabled(true);
 	}
 
 	public void rebindData() {
@@ -236,12 +251,19 @@ public class AccLedgerListActionBean extends BaseBean {
 			try {
 
 				List<ChartOfAccount> coaList = new ArrayList<>();
+				List<AccountLedgerDto> dtoList;
+
 				selectedNodes = Stream.of(selectedNodes).filter(node -> !node.getData().equals("ChartOfAccount")).toArray(TreeNode[]::new);
 				for (TreeNode node : selectedNodes) {
 					coaList.add((ChartOfAccount) node.getData());
 				}
 
-				List<AccountLedgerDto> dtoList = ledgerListingReportService.findAccLedgerListing(ledgerDto, coaList);
+				if (ledgerDto.isBeforeBudgetEnd()) {
+					dtoList = ledgerListingReportService.findAccLedgerListingByClone(ledgerDto, coaList);
+				} else {
+					dtoList = ledgerListingReportService.findAccLedgerListing(ledgerDto, coaList);
+				}
+
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 					return null;
@@ -353,8 +375,12 @@ public class AccLedgerListActionBean extends BaseBean {
 			for (TreeNode node : selectedNodes) {
 				coaList.add((ChartOfAccount) node.getData());
 			}
+			if (ledgerDto.isBeforeBudgetEnd()) {
+				list = ledgerListingReportService.findAccLedgerListingByClone(ledgerDto, coaList);
+			} else {
+				list = ledgerListingReportService.findAccLedgerListing(ledgerDto, coaList);
+			}
 
-			list = ledgerListingReportService.findAccLedgerListing(ledgerDto, coaList);
 			if (list.size() == 0) {
 				addErrorMessage(null, MessageId.NO_RESULT);
 			} else if (generateReport(list)) {
@@ -365,6 +391,34 @@ public class AccLedgerListActionBean extends BaseBean {
 				 */
 			}
 		} // End Of Valid
+	}
+
+	public void changeBudgetYear() {
+		String currentBudget;
+		currentBudget = BusinessUtil.getCurrentBudget();
+		Date reportDate = DateUtils.resetStartDate(ledgerDto.getStartDate());
+		if (DateUtils.isIntervalBugetYear(reportDate))
+			budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+		else
+			budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
+
+		if (!budgetYear.equals(currentBudget)) {
+			ledgerDto.setBeforeDisabled(false);
+			ledgerDto.setBeforeBudgetEnd(true);
+		} else {
+			ledgerDto.setBeforeDisabled(true);
+		}
+		// monthSet = bindMonth();
+		// yearList = getActiveYears();
+
+	}
+
+	public void dateSelect(SelectEvent event) {
+		changeBudgetYear();
+	}
+
+	public void dateChange(AjaxBehaviorEvent event) {
+		changeBudgetYear();
 	}
 
 	public String getStream() {
@@ -459,5 +513,25 @@ public class AccLedgerListActionBean extends BaseBean {
 	public TreeNode getRoot() {
 		return root;
 	}
+
+	public String getBudgetYear() {
+		return budgetYear;
+	}
+
+	public void setBudgetYear(String budgetYear) {
+		this.budgetYear = budgetYear;
+	}
+
+	/*
+	 * public boolean isBeforeBudgetEnd() { return isBeforeBudgetEnd; }
+	 * 
+	 * public void setBeforeBudgetEnd(boolean isBeforeBudgetEnd) {
+	 * this.isBeforeBudgetEnd = isBeforeBudgetEnd; }
+	 * 
+	 * public boolean isBeforeDisabled() { return isBeforeDisabled; }
+	 * 
+	 * public void setBeforeDisabled(boolean isBeforeDisabled) {
+	 * this.isBeforeDisabled = isBeforeDisabled; }
+	 */
 
 }

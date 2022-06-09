@@ -108,6 +108,7 @@ public class DebitVoucherActionBean extends BaseBean {
 		try {
 			if (!isEdit) {
 				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+				minDate = BusinessUtil.getBackDate();
 				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, voucherDto.getSettlementDate());
 				if (pwdControl) {
 					PrimeFaces.current().executeScript("PF('passwordDialog').show();");

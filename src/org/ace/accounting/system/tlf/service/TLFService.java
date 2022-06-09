@@ -448,9 +448,31 @@ public class TLFService extends BaseService implements ITLFService {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<BalanceSheetDTO> generateBalanceSheetByClone(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws SystemException {
+		try {
+			return tlfDao.generateBalanceSheetByClone(branchId, currencyId, isHomeCurrency, budgetYear);
+		} catch (DAOException de) {
+			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
+		}
+
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 	public List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws SystemException {
 		try {
 			return tlfDao.generateBalanceSheetByDate(branchId, currencyId, fromDate, toDate, isHomeCurrency);
+		} catch (DAOException de) {
+			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
+		}
+
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws SystemException {
+		try {
+			return tlfDao.generateCloneBalanceSheetByDate(branchId, currencyId, fromDate, toDate, isHomeCurrency);
 		} catch (DAOException de) {
 			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
 		}

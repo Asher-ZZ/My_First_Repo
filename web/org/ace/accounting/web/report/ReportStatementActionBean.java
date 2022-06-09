@@ -160,6 +160,7 @@ public class ReportStatementActionBean extends BaseBean {
 	private List<ReportFormatDto> filteredList = null;
 	private List<ReportStatementDto> reportStatementDtoList = null;
 	private boolean isIncludeObal;
+	private boolean isBeforeBudgetEnd;
 
 	private boolean isPreviewDone = false;
 	private boolean isLacSelection;
@@ -169,6 +170,7 @@ public class ReportStatementActionBean extends BaseBean {
 	private List<String> budgetYearList;
 	private String budgetYear;
 	private boolean isInterval;
+	private boolean isBeforeDisabled;
 
 	private final String reportName = "ReportStatement";
 	// private final String pdfDirPath = "/pdf-report/" + reportName + "/" +
@@ -187,6 +189,7 @@ public class ReportStatementActionBean extends BaseBean {
 		yearList = DateUtils.getActiveYears();
 		reportType = ReportType.PL;
 		isReportTypeSelection = true;
+		isBeforeDisabled = true;
 		bindBudgetYear();
 
 	}
@@ -274,13 +277,18 @@ public class ReportStatementActionBean extends BaseBean {
 				cal.set(reportYear, reportMonth, 1);
 				Date reportDate = cal.getTime();
 				isInterval = DateUtils.isIntervalBugetYear(reportDate);
-				if (isInterval) {
-
-					reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
+				if (isBeforeBudgetEnd) {
+					reportStatementDtoList = reportStatementService.previewProcedureForCloneData(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
 							reportFormatDto.getFormatType());
 				} else {
-					reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
-							reportFormatDto.getFormatType());
+					if (isInterval) {
+
+						reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
+								reportFormatDto.getFormatType());
+					} else {
+						reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+								reportFormatDto.getFormatType());
+					}
 				}
 				/*
 				 * if (reportType.equals(ReportType.BS)) {
@@ -530,13 +538,25 @@ public class ReportStatementActionBean extends BaseBean {
 				cal.set(reportYear, reportMonth, 1);
 				Date reportDate = cal.getTime();
 				isInterval = DateUtils.isIntervalBugetYear(reportDate);
-				if (isInterval) {
-
-					reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
+				if (isBeforeBudgetEnd) {
+					reportStatementDtoList = reportStatementService.previewProcedureForCloneData(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
 							reportFormatDto.getFormatType());
 				} else {
-					reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
-							reportFormatDto.getFormatType());
+					if (isInterval) {
+
+						reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
+								reportFormatDto.getFormatType());
+
+						// List<ReportStatementDto> totalList =
+						// reportStatementDtoList.stream().filter(report -> null
+						// !=
+						// report.getDesp())
+						// .filter(report ->
+						// report.getDesp().equals("Total")).collect(Collectors.toList());
+					} else {
+						reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+								reportFormatDto.getFormatType());
+					}
 				}
 
 				if (reportStatementDtoList.isEmpty()) {
@@ -719,6 +739,15 @@ public class ReportStatementActionBean extends BaseBean {
 	}
 
 	public void changeBudgetYear() {
+		String currentBudget;
+
+		currentBudget = BusinessUtil.getCurrentBudget();
+		if (!budgetYear.equals(currentBudget)) {
+			isBeforeDisabled = false;
+			isBeforeBudgetEnd = true;
+		} else {
+			isBeforeDisabled = true;
+		}
 		monthSet = bindMonth();
 		yearList = getActiveYears();
 
@@ -994,6 +1023,22 @@ public class ReportStatementActionBean extends BaseBean {
 
 	public void setInterval(boolean isInterval) {
 		this.isInterval = isInterval;
+	}
+
+	public boolean isBeforeBudgetEnd() {
+		return isBeforeBudgetEnd;
+	}
+
+	public void setBeforeBudgetEnd(boolean isBeforeBudgetEnd) {
+		this.isBeforeBudgetEnd = isBeforeBudgetEnd;
+	}
+
+	public boolean isBeforeDisabled() {
+		return isBeforeDisabled;
+	}
+
+	public void setBeforeDisabled(boolean isBeforeDisabled) {
+		this.isBeforeDisabled = isBeforeDisabled;
 	}
 
 	public void handleClose(CloseEvent event) {

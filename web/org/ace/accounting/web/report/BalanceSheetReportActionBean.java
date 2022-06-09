@@ -43,6 +43,7 @@ import org.ace.java.component.SystemException;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
 import org.primefaces.PrimeFaces;
+import org.primefaces.event.SelectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
@@ -115,6 +116,8 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 	private String budgetYear;
 	private List<String> budgetYearList;
+	private boolean isBeforeDisabled;
+	private boolean isBeforeBudgetEnd;
 
 	@PostConstruct
 	public void init() {
@@ -126,6 +129,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		criteria.setStartDate(new Date());
 		criteria.setEndDate(new Date());
 		User user = (User) getParam("LoginUser");
+		isBeforeDisabled = true;
 		if (user.isAdmin()) {
 			isBranchDisabled = false;
 		} else {
@@ -152,17 +156,36 @@ public class BalanceSheetReportActionBean extends BaseBean {
 				budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
 		}
 
-		if (criteria.isMonth()) {
-			dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur(), budgetYear);
-		} else {
-			List<BalanceSheetDTO> dtoDayList = tlfService.generateBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(), criteria.isHomeCur());
-			/*
-			 * BalanceSheetDTO blsheetDto = dtoDayList.stream().filter(c ->
-			 * c.getAcCode().equals("02-015-001")).findAny().orElse(null);
-			 */
+		if (isBeforeBudgetEnd) {
+			if (criteria.isMonth()) {
+				dtoList = tlfService.generateBalanceSheetByClone(branchId, currencyId, criteria.isHomeCur(), budgetYear);
+			} else {
+				List<BalanceSheetDTO> dtoDayList = tlfService.generateCloneBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(),
+						criteria.isHomeCur());
+				/*
+				 * BalanceSheetDTO blsheetDto = dtoDayList.stream().filter(c ->
+				 * c.getAcCode().equals("02-015-001")).findAny().orElse(null);
+				 */
 
-			if (!dtoDayList.isEmpty()) {
-				calculateGroupTotal(dtoList, dtoDayList, criteria.getReportType());
+				if (!dtoDayList.isEmpty()) {
+					calculateGroupTotal(dtoList, dtoDayList, criteria.getReportType());
+				}
+			}
+		} else {
+
+			if (criteria.isMonth()) {
+				dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur(), budgetYear);
+			} else {
+				List<BalanceSheetDTO> dtoDayList = tlfService.generateBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(),
+						criteria.isHomeCur());
+				/*
+				 * BalanceSheetDTO blsheetDto = dtoDayList.stream().filter(c ->
+				 * c.getAcCode().equals("02-015-001")).findAny().orElse(null);
+				 */
+
+				if (!dtoDayList.isEmpty()) {
+					calculateGroupTotal(dtoList, dtoDayList, criteria.getReportType());
+				}
 			}
 		}
 
@@ -2305,12 +2328,29 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		String branchId = criteria.getBranch() == null ? null : criteria.getBranch().getId();
 		String currencyId = criteria.getCurrency() == null ? null : criteria.getCurrency().getId();
 		String budgetYear = criteria.getBudgetYear();
-		if (criteria.isMonth()) {
-			dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur(), budgetYear);
+
+		if (isBeforeBudgetEnd) {
+			if (criteria.isMonth()) {
+				dtoList = tlfService.generateBalanceSheetByClone(branchId, currencyId, criteria.isHomeCur(), budgetYear);
+			} else {
+				List<BalanceSheetDTO> dtoDayList = tlfService.generateCloneBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(),
+						criteria.isHomeCur());
+
+				if (!dtoDayList.isEmpty()) {
+					calculateGroupTotal(dtoList, dtoDayList, criteria.getReportType());
+				}
+			}
 		} else {
-			List<BalanceSheetDTO> dtoDayList = tlfService.generateBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(), criteria.isHomeCur());
-			if (!dtoDayList.isEmpty()) {
-				calculateGroupTotal(dtoList, dtoDayList, criteria.getReportType());
+
+			if (criteria.isMonth()) {
+				dtoList = tlfService.generateBalanceSheet(branchId, currencyId, criteria.isHomeCur(), budgetYear);
+			} else {
+				List<BalanceSheetDTO> dtoDayList = tlfService.generateBalanceSheetByDate(branchId, currencyId, criteria.getStartDate(), criteria.getEndDate(),
+						criteria.isHomeCur());
+
+				if (!dtoDayList.isEmpty()) {
+					calculateGroupTotal(dtoList, dtoDayList, criteria.getReportType());
+				}
 			}
 		}
 
@@ -2472,6 +2512,37 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		}
 	}
 
+	public void dateSelect(SelectEvent event) {
+		changeBudgetYear();
+	}
+
+	public void dateChange(AjaxBehaviorEvent event) {
+		changeBudgetYear();
+	}
+
+	public void changeBudgetYear() {
+		String currentBudget;
+		currentBudget = BusinessUtil.getCurrentBudget();
+		Date reportDate = DateUtils.resetStartDate(criteria.getStartDate());
+		if (criteria.isMonth()) {
+			budgetYear = criteria.getBudgetYear();
+		} else {
+			if (DateUtils.isIntervalBugetYear(reportDate))
+				budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+			else
+				budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
+		}
+		if (!budgetYear.equals(currentBudget)) {
+			isBeforeDisabled = false;
+			isBeforeBudgetEnd = true;
+		} else {
+			isBeforeDisabled = true;
+		}
+		// monthSet = bindMonth();
+		// yearList = getActiveYears();
+
+	}
+
 	public String getStream() {
 		String fullFilePath = dirPath + fileName.concat(".pdf");
 		return fullFilePath;
@@ -2531,4 +2602,21 @@ public class BalanceSheetReportActionBean extends BaseBean {
 	public List<String> getBudgetYearList() {
 		return budgetYearList;
 	}
+
+	public boolean isBeforeDisabled() {
+		return isBeforeDisabled;
+	}
+
+	public void setBeforeDisabled(boolean isBeforeDisabled) {
+		this.isBeforeDisabled = isBeforeDisabled;
+	}
+
+	public boolean isBeforeBudgetEnd() {
+		return isBeforeBudgetEnd;
+	}
+
+	public void setBeforeBudgetEnd(boolean isBeforeBudgetEnd) {
+		this.isBeforeBudgetEnd = isBeforeBudgetEnd;
+	}
+
 }

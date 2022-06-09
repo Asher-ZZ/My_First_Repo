@@ -113,12 +113,15 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 	private boolean isBranchDiabled = true;
 	private List<String> budgetYearList;
 	private String budgetYear;
+	private boolean isBeforeBudgetEnd;
+	private boolean isBeforeDisabled;
 
 	@PostConstruct
 	public void init() {
 		// monthSet = EnumSet.allOf(MonthNames.class);
 		monthSet = Arrays.asList(MonthNames.values());
 		yearList = DateUtils.getActiveYears();
+		isBeforeDisabled = true;
 		bindBudgetYear();
 		createNewTrialBalance();
 	}
@@ -149,6 +152,15 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 	}
 
 	public void changeBudgetYear() {
+		String currentBudget;
+
+		currentBudget = BusinessUtil.getCurrentBudget();
+		if (!budgetYear.equals(currentBudget)) {
+			isBeforeDisabled = false;
+			isBeforeBudgetEnd = true;
+		} else {
+			isBeforeDisabled = true;
+		}
 		monthSet = bindMonth();
 		yearList = getActiveYears();
 
@@ -219,7 +231,12 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 
 	public void previewReport() {
 		trialBalanceCriteriaDto.setBudgetYear(budgetYear);
-		reportResultList = trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
+
+		if (isBeforeBudgetEnd) {
+			reportResultList = trialBalanceService.findTrialBalanceDetailListByClone(trialBalanceCriteriaDto);
+		} else {
+			reportResultList = trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
+		}
 		if (reportResultList.size() == 0) {
 			addErrorMessage(null, MessageId.NO_RESULT);
 		} else
@@ -298,8 +315,15 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 
 	public StreamedContent getDownload() {
 		trialBalanceCriteriaDto.setBudgetYear(budgetYear);
-		reportResultList = trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
 		StreamedContent result = null;
+		// reportResultList =
+		// trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
+		if (isBeforeBudgetEnd) {
+			reportResultList = trialBalanceService.findTrialBalanceDetailListByClone(trialBalanceCriteriaDto);
+		} else {
+			reportResultList = trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
+		}
+
 		if (reportResultList.size() == 0) {
 			addErrorMessage(null, MessageId.NO_RESULT);
 		} else {
@@ -452,6 +476,22 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 
 	public void setReportResultList(List<TrialBalanceReportDto> reportResultList) {
 		this.reportResultList = reportResultList;
+	}
+
+	public boolean isBeforeBudgetEnd() {
+		return isBeforeBudgetEnd;
+	}
+
+	public void setBeforeBudgetEnd(boolean isBeforeBudgetEnd) {
+		this.isBeforeBudgetEnd = isBeforeBudgetEnd;
+	}
+
+	public boolean isBeforeDisabled() {
+		return isBeforeDisabled;
+	}
+
+	public void setBeforeDisabled(boolean isBeforeDisabled) {
+		this.isBeforeDisabled = isBeforeDisabled;
 	}
 
 }
