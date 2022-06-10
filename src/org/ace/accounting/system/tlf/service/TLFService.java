@@ -1,6 +1,7 @@
 package org.ace.accounting.system.tlf.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -33,6 +34,7 @@ import org.ace.accounting.system.trantype.TranCode;
 import org.ace.accounting.system.trantype.TranType;
 import org.ace.accounting.system.trantype.persistence.interfaces.ITranTypeDAO;
 import org.ace.java.component.SystemException;
+import org.ace.java.component.idgen.IDGen;
 import org.ace.java.component.idgen.service.interfaces.ICustomIDGenerator;
 import org.ace.java.component.persistence.exception.DAOException;
 import org.ace.java.component.service.BaseService;
@@ -136,6 +138,67 @@ public class TLFService extends BaseService implements ITLFService {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
+	public String getVoucherNoForVocherTypes(TranCode tranCode, Date settlementDate) {
+		String voucherNo = null;
+		/*
+		 * String voucherCodeprefix = ""; if
+		 * (TranCode.CSCREDIT.equals(tranCode)) { voucherCodeprefix = "R"; }
+		 * else if (TranCode.CSDEBIT.equals(tranCode)) { voucherCodeprefix =
+		 * "P"; } else { voucherCodeprefix = "J"; }
+		 */
+		int month = DateUtils.getMonthFromDate(settlementDate) + 1;
+		int year = DateUtils.getYearFromDate(settlementDate);
+		IDGen idgen = null;
+		if (TranCode.CSCREDIT.equals(tranCode)) {
+			idgen = customIDGenerator.findCustomIDGenByBranchCodeMonthandYear(SystemConstants.CREDIT_VOUCHER_NO, month, year,
+					userProcessService.getLoginUser().getBranch().getId());
+			if (null == idgen) {
+				idgen = new IDGen();
+				idgen.setGenerateItem(SystemConstants.CREDIT_VOUCHER_NO);
+				idgen.setPrefix("VOC/R");
+				idgen.setLength(10);
+				idgen.setMonth(month);
+				idgen.setYear(year);
+				idgen.setBranch(userProcessService.getLoginUser().getBranch());
+				customIDGenerator.insert(idgen);
+
+			}
+			voucherNo = customIDGenerator.getNextId(SystemConstants.CREDIT_VOUCHER_NO, userProcessService.getLoginUser().getBranch().getId(), month, year, settlementDate);
+		} else if (TranCode.CSDEBIT.equals(tranCode)) {
+			idgen = customIDGenerator.findCustomIDGenByBranchCodeMonthandYear(SystemConstants.DEBIT_VOUCHER_NO, month, year, userProcessService.getLoginUser().getBranch().getId());
+			if (null == idgen) {
+				idgen = new IDGen();
+				idgen.setGenerateItem(SystemConstants.DEBIT_VOUCHER_NO);
+				idgen.setPrefix("VOC/P");
+				idgen.setLength(10);
+				idgen.setMonth(month);
+				idgen.setYear(year);
+				idgen.setBranch(userProcessService.getLoginUser().getBranch());
+				customIDGenerator.insert(idgen);
+
+			}
+			voucherNo = customIDGenerator.getNextId(SystemConstants.DEBIT_VOUCHER_NO, userProcessService.getLoginUser().getBranch().getId(), month, year, settlementDate);
+		} else {
+			idgen = customIDGenerator.findCustomIDGenByBranchCodeMonthandYear(SystemConstants.JOURNAL_VOUCHER_NO, month, year,
+					userProcessService.getLoginUser().getBranch().getId());
+			if (null == idgen) {
+				idgen = new IDGen();
+				idgen.setGenerateItem(SystemConstants.JOURNAL_VOUCHER_NO);
+				idgen.setPrefix("VOC/J");
+				idgen.setLength(10);
+				idgen.setMonth(month);
+				idgen.setYear(year);
+				idgen.setBranch(userProcessService.getLoginUser().getBranch());
+				customIDGenerator.insert(idgen);
+
+			}
+			voucherNo = customIDGenerator.getNextId(SystemConstants.JOURNAL_VOUCHER_NO, userProcessService.getLoginUser().getBranch().getId(), month, year, settlementDate);
+		}
+
+		return voucherNo;
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
 	public List<TLF> findVoucherListByReverseZero(String voucherNo) {
 		List<TLF> result = null;
 		try {
@@ -204,11 +267,12 @@ public class TLFService extends BaseService implements ITLFService {
 			TLF tlf = null;
 			Branch branch = null;
 			COASetup coaSetup = null;
-			String voucherNo = getVoucherNoForVocherTypes(tranCode);
+			String voucherNo = getVoucherNoForVocherTypes(tranCode, settlementDate);
+			/* String voucherNo = voucherDto.getVoucherNo(); */
 			branch = userProcessService.getLoginUser().getBranch();
 			// .round(new MathContext(6))
-			voucherDto.setHomeAmount(voucherDto.getAmount().multiply(voucherDto.getHomeExchangeRate()));
-			voucherDto.setLocalAmount(voucherDto.getAmount());
+			voucherDto.setHomeAmount(voucherDto.getAmount().multiply(voucherDto.getHomeExchangeRate()).setScale(2, RoundingMode.HALF_UP));
+			voucherDto.setLocalAmount(voucherDto.getAmount().setScale(2, RoundingMode.HALF_UP));
 
 			// credit account
 			tranType = tranTypeDAO.findByTransCode(tranCode);
@@ -261,16 +325,41 @@ public class TLFService extends BaseService implements ITLFService {
 	}
 
 	public void prepareSaveVoucher(List<EditVoucherDto> voucherList, Currency currency, Date settlementDate) {
+		BigDecimal totalCreditHomeAmount = BigDecimal.ZERO;
+		BigDecimal totalCreditAmount = BigDecimal.ZERO;
+		BigDecimal totalDebitHomeAmount = BigDecimal.ZERO;
+		BigDecimal totalDebitAmount = BigDecimal.ZERO;
+		BigDecimal differentAmount = BigDecimal.ZERO;
+		BigDecimal differentHomeAmount = BigDecimal.ZERO;
+		BigDecimal homeAmount = BigDecimal.ZERO;
 		for (EditVoucherDto dto : voucherList) {
-			BigDecimal homeExchangeRate = BigDecimal.valueOf(getExchangeRate(currency, RateType.CS, settlementDate));
-			BigDecimal localAmount = dto.getLocalAmount();
-			BigDecimal homeAmount = localAmount.multiply(homeExchangeRate);
+			// BigDecimal homeExchangeRate =
+			// BigDecimal.valueOf(getExchangeRate(currency, RateType.CS,
+			// settlementDate));
+			BigDecimal homeExchangeRate = dto.getRate();
+			BigDecimal localAmount = dto.getLocalAmount().setScale(2, RoundingMode.HALF_UP);
+			homeAmount = (localAmount.multiply(homeExchangeRate).setScale(2, RoundingMode.HALF_UP));
+			if (differentAmount.equals(localAmount)) {
+				dto.setHomeAmount(differentHomeAmount);
+			} else {
+				dto.setHomeAmount(homeAmount);
+			}
 			dto.setRate(homeExchangeRate);
-			dto.setHomeAmount(homeAmount);
+
 			dto.setSettlementDate(settlementDate);
 			dto.setReverse(false);
 			dto.setPaid(true);
+			if (dto.getTranType().getTranCode().equals(TranCode.CSCREDIT) || dto.getTranType().getTranCode().equals(TranCode.TRCREDIT)) {
+				totalCreditHomeAmount = totalCreditHomeAmount.add(dto.getHomeAmount()).setScale(2, RoundingMode.HALF_UP);
+				totalCreditAmount = totalCreditAmount.add(dto.getLocalAmount()).setScale(2, RoundingMode.HALF_UP);
+			} else {
+				totalDebitHomeAmount = totalDebitHomeAmount.add(dto.getHomeAmount()).setScale(2, RoundingMode.HALF_UP);
+				totalDebitAmount = totalDebitAmount.add(dto.getLocalAmount()).setScale(2, RoundingMode.HALF_UP);
+			}
+			differentAmount = totalDebitAmount.subtract(totalCreditAmount).setScale(2, RoundingMode.HALF_UP);
+			differentHomeAmount = totalDebitHomeAmount.subtract(totalCreditHomeAmount).setScale(2, RoundingMode.HALF_UP);
 		}
+
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
@@ -279,21 +368,33 @@ public class TLFService extends BaseService implements ITLFService {
 			if (voucherType.equals(VoucherType.JOURNAL)) {
 				for (TLF tlf : oldList) {
 					tlfDao.updateReverseByID(tlf.getId(), reverse);
-					TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(), tlf.getHomeAmount(), tlf.getLocalAmount(), tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
-							tlf.getRate(), tlf.getBranch(), reverse, tlf.getSettlementDate(), tlf.getChequeNo());
-					if (tlf.getTranType().getTranCode().equals(TranCode.TRDEBIT)) {
-						reverseVoucher.setTranType(tranTypeDAO.findByTransCode(TranCode.TRCREDIT));
-					} else {
-						reverseVoucher.setTranType(tranTypeDAO.findByTransCode(TranCode.TRDEBIT));
-					}
-					dataRepService.insert(reverseVoucher);
+					/*
+					 * TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(),
+					 * tlf.getHomeAmount(), tlf.getLocalAmount(),
+					 * tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
+					 * tlf.getRate(), tlf.getBranch(), reverse,
+					 * tlf.getSettlementDate(), tlf.getChequeNo()); if
+					 * (tlf.getTranType().getTranCode().equals(TranCode.TRDEBIT)
+					 * ) {
+					 * reverseVoucher.setTranType(tranTypeDAO.findByTransCode(
+					 * TranCode.TRCREDIT)); } else {
+					 * reverseVoucher.setTranType(tranTypeDAO.findByTransCode(
+					 * TranCode.TRDEBIT)); }
+					 * dataRepService.insert(reverseVoucher);
+					 */
 				}
 			} else {
 				for (TLF tlf : oldList) {
 					tlfDao.updateReverseByID(tlf.getId(), reverse);
-					TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(), tlf.getHomeAmount(), tlf.getLocalAmount(), tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
-							tlf.getRate(), tlf.getBranch(), reverse, tlf.getSettlementDate(), tlf.getChequeNo());
-					dataRepService.insert(reverseVoucher);
+					/*
+					 * TLF reverseVoucher = new TLF(tlf.getCcoa(), tlf.geteNo(),
+					 * tlf.getHomeAmount(), tlf.getLocalAmount(),
+					 * tlf.getNarration(), tlf.getTranType(), tlf.getCurrency(),
+					 * tlf.getRate(), tlf.getBranch(), reverse,
+					 * tlf.getSettlementDate(), tlf.getChequeNo()); //
+					 * dataRepService.insert(reverseVoucher);
+					 * tlf.setReverse(reverse);
+					 */
 				}
 			}
 
@@ -306,11 +407,15 @@ public class TLFService extends BaseService implements ITLFService {
 	public String addNewTlfByDto(List<JVdto> dtoList) {
 		String voucherNo;
 		Branch branch = null;
-		String voucherCodePrefix = "J";
+		Date settlementDate = dtoList.get(0).getSettlementDate();
 		try {
-			voucherNo = customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null, voucherCodePrefix);
+			// voucherNo =
+			// customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null,
+			// voucherCodePrefix);
+			voucherNo = getVoucherNoForVocherTypes(null, settlementDate);
 			// voucherNo =
 			// customIDGenerator.getNextId(SystemConstants.VOUCHER_NO, null);
+			// voucherNo = dtoList.get(0).getVoucherNo();
 			for (JVdto dto : dtoList) {
 				branch = userProcessService.getLoginUser().getBranch();
 				TLF tlf = new TLF(dto);
@@ -332,9 +437,20 @@ public class TLFService extends BaseService implements ITLFService {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency) throws SystemException {
+	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws SystemException {
 		try {
-			return tlfDao.generateBalanceSheet(branchId, currencyId, isHomeCurrency);
+			return tlfDao.generateBalanceSheet(branchId, currencyId, isHomeCurrency, budgetYear);
+		} catch (DAOException de) {
+			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
+		}
+
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<BalanceSheetDTO> generateBalanceSheetByClone(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws SystemException {
+		try {
+			return tlfDao.generateBalanceSheetByClone(branchId, currencyId, isHomeCurrency, budgetYear);
 		} catch (DAOException de) {
 			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
 		}
@@ -346,6 +462,17 @@ public class TLFService extends BaseService implements ITLFService {
 	public List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws SystemException {
 		try {
 			return tlfDao.generateBalanceSheetByDate(branchId, currencyId, fromDate, toDate, isHomeCurrency);
+		} catch (DAOException de) {
+			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
+		}
+
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws SystemException {
+		try {
+			return tlfDao.generateCloneBalanceSheetByDate(branchId, currencyId, fromDate, toDate, isHomeCurrency);
 		} catch (DAOException de) {
 			throw new SystemException(de.getErrorCode(), "Failed to add Balance Sheet Data)", de);
 		}

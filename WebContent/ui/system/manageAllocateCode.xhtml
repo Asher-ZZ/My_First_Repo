@@ -40,7 +40,7 @@
 				</p:column>
 				<p:column headerText="#{label['MANAGE_ALLOCATECODE_PERCENT_LABEL']}" style="width:100px;">
 					<h:outputText value="#{allocateCode.amtPercent}" rendered="#{!AllocateCodeActionBean.editData}" />
-					<p:inputNumber id="percent" value="#{allocateCode.amtPercent}" rendered="#{AllocateCodeActionBean.editData}" decimalPlaces="0">
+					<p:inputNumber id="percent" value="#{allocateCode.amtPercent}" rendered="#{AllocateCodeActionBean.editData}" padControl="false" decimalPlaces="2">
 					</p:inputNumber>
 				</p:column>
 			</p:dataTable>

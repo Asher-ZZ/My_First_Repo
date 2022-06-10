@@ -321,4 +321,17 @@ public class CoaService extends BaseService implements ICoaService {
 		}
 
 	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<ChartOfAccount> findForIbsCode(String ibsCode) throws SystemException {
+		List<ChartOfAccount> result = new ArrayList<>();
+		try {
+			result = coaDAO.findForIbsCode(ibsCode);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Failed to findLiabilitiesACDtos", e);
+		}
+		return result;
+	}
 }
+

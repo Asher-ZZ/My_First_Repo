@@ -28,8 +28,14 @@ public interface ITLFDAO {
 
 	List<BalanceSheetDTO> generateBalanceSheetByGroup() throws DAOException;
 
-	List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency) throws DAOException;
+	List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws DAOException;
+
+	List<BalanceSheetDTO> generateBalanceSheetByClone(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws DAOException;
 
 	List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws DAOException;
+
+	List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws DAOException;
+
+	List<TLF> findTLFListForBranchConso(String branchId) throws DAOException;
 
 }

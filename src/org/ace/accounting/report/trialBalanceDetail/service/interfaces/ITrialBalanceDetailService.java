@@ -8,4 +8,6 @@ import org.ace.accounting.dto.TrialBalanceReportDto;
 public interface ITrialBalanceDetailService {
 
 	public List<TrialBalanceReportDto> findTrialBalanceDetailList(TrialBalanceCriteriaDto dto);
+
+	public List<TrialBalanceReportDto> findTrialBalanceDetailListByClone(TrialBalanceCriteriaDto dto);
 }

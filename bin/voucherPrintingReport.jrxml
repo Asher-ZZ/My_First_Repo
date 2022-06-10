@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports 
-http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="voucherPrintingReport" pageWidth="595" pageHeight="842" 
-columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="LANGUAGE_en" isIgnorePagination="true" uuid="8f21b2cc-160f-484a-bdfe-520a49085d15">
+<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="voucherPrintingReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="LANGUAGE_en" isIgnorePagination="true" uuid="8f21b2cc-160f-484a-bdfe-520a49085d15">
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -119,6 +118,7 @@ columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="
 			<variableExpression><![CDATA[$F{credit}]]></variableExpression>
 		</variable>
 	</subDataset>
+	
 	<parameter name="runDate" class="java.lang.String"/>
 	<parameter name="dtoList" class="net.sf.jasperreports.engine.JRDataSource"/>
 	<parameter name="logoPath" class="java.lang.String"/>
@@ -169,10 +169,10 @@ columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="
 						<property name="com.jaspersoft.studio.unit.x" value="px"/>
 					</reportElement>
 				</line>
-				<textField>
+				<textField textAdjust="StretchHeight">
 					<reportElement x="410" y="84" width="134" height="20" uuid="8c8bb148-fa8d-413d-b05e-8c57c7b14f33"/>
 					<textElement textAlignment="Left" verticalAlignment="Middle">
-						<font fontName="Zawgyi-One" size="7"/>
+						<font fontName="Zawgyi-One" size="9"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{voucherNo}]]></textFieldExpression>
 				</textField>
@@ -296,8 +296,8 @@ columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="
 					</textElement>
 					<text><![CDATA[Descriptions]]></text>
 				</staticText>
-				<textField isBlankWhenNull="true">
-					<reportElement x="70" y="145" width="474" height="20" uuid="b723ea94-20e2-4c70-8e16-5988c9b6dfc9"/>
+				<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+					<reportElement x="70" y="145" width="474" height="34" isPrintWhenDetailOverflows="true" uuid="b723ea94-20e2-4c70-8e16-5988c9b6dfc9"/>
 					<textElement textAlignment="Left" verticalAlignment="Middle">
 						<font fontName="Zawgyi-One" size="10" isUnderline="false"/>
 					</textElement>
@@ -311,7 +311,7 @@ columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="
 					<text><![CDATA[Journal Voucher]]></text>
 				</staticText>
 				<line>
-					<reportElement x="70" y="174" width="474" height="1" uuid="bab3dccb-e095-49ca-9850-e8aa52345cc6">
+					<reportElement x="70" y="179" width="474" height="1" uuid="bab3dccb-e095-49ca-9850-e8aa52345cc6">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.y" value="px"/>
 					</reportElement>

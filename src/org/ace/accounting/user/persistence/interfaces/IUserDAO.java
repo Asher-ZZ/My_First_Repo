@@ -10,4 +10,8 @@ public interface IUserDAO {
 
 	public User find(String username) throws DAOException;
 
+	public void changePassword(String username, String newPassword) throws DAOException;
+
+	public void resetPassword(String user, String defaultPassword) throws DAOException;
+
 }

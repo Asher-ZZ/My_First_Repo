@@ -137,6 +137,18 @@ public class DateUtils {
 	}
 
 	/**
+	 * Add Month from given date.
+	 * 
+	 * @param date
+	 * @param month
+	 * @return date that is added by given day
+	 */
+	public static Date plusMonths(Date date, int month) {
+		DateTime dateTime = new DateTime(date, DateTimeZone.getDefault());
+		return dateTime.plusMonths(month).toDate();
+	}
+
+	/**
 	 * Calculate number of days between start date and end date.
 	 * 
 	 * @param startDate

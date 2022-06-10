@@ -32,7 +32,10 @@ import org.ace.accounting.system.coasetup.COASetup;
 import org.ace.accounting.system.coasetup.persistence.interfaces.ICOASetupDAO;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.persistence.interfaces.ICurrencyDAO;
+import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
+import org.ace.accounting.system.setup.service.ISetupService;
 import org.ace.accounting.system.trantype.TranCode;
+import org.ace.accounting.web.listing.TransactionType;
 import org.ace.accounting.web.listing.VoucherListingType;
 import org.ace.java.component.persistence.BasicDAO;
 import org.ace.java.component.persistence.exception.DAOException;
@@ -48,6 +51,12 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 
 	@Resource(name = "CurrencyDAO")
 	private ICurrencyDAO currencyDao;
+
+	@Resource(name = "SetupService")
+	private ISetupService setupService;
+
+	@Resource(name = "Setup_HistoryDAO")
+	private ISetup_HistoryDAO setupHistoryDAO;
 
 	@SuppressWarnings("unchecked")
 	@Transactional(propagation = Propagation.REQUIRED)
@@ -70,12 +79,28 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 	public List<VLdto> findVoucherListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean isOnlyVoucher, boolean isReverse) {
 		List<VLdto> result = null;
+		String localAmount = null;
+		StringBuffer sf;
+		String tableName = "TLF";
+		Date budgetStartDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
+		/*
+		 * if (currency == null) { localAmount = "homeAmount"; } else {
+		 * localAmount = "localAmount"; }
+		 */
+
 		try {
-			StringBuffer queryString = new StringBuffer(
+
+			StringBuffer queryString = null;
+
+			if (startDate.before(budgetStartDate)) {
+				tableName = "TLFHIST";
+			}
+
+			queryString = new StringBuffer(
 					" SELECT NEW org.ace.accounting.dto.VLdto(tlf.settlementDate, tlf.eNo, tlf.ccoa.coa.acCode, tlf.ccoa.coa.acName, tlf.narration,tlf.currency.currencyCode, tlf.rate, "
 							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf.localAmount ELSE  0  END ,"
-							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf.localAmount ELSE  0  END ) FROM TLF tlf "
-							+ " WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= :isReverse ");
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf.localAmount ELSE  0  END ) FROM "
+							+ tableName + " tlf WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= :isReverse AND tlf.paid=true ");
 
 			if (branch != null) {
 				queryString.append(" AND tlf.branch.id = :branchId ");
@@ -100,7 +125,7 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 				queryString.append(" AND ((tlf.tranType.status='CDV' AND  tlf.ccoa.coa NOT IN :coaList) OR (tlf.tranType.status='CCV' AND  tlf.ccoa.coa IN :coaList))  ");
 			}
 
-			queryString.append(" ORDER BY tlf.currency.currencyCode, tlf.eNo  ASC ");
+			queryString.append(" ORDER BY tlf.currency.currencyCode, tlf.eNo ASC ");
 
 			Query q = em.createQuery(queryString.toString());
 
@@ -136,7 +161,23 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 	@Transactional(propagation = Propagation.REQUIRED)
 	private String getOpeningBalanceField(CurrencyType type, Date reportDate, boolean curConverted) {
 		String openingBalanceField = null;
-		int previousBudgetMonth = Integer.parseInt(BusinessUtil.getBudgetInfo(reportDate, 3)) - 1;
+		int previousBudgetMonth;
+		String budgetYear;
+
+		// String budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+		String currentYear = BusinessUtil.getCurrentBudget();
+
+		if (DateUtils.isIntervalBugetYear(reportDate))
+			budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+		else
+			budgetYear = setupHistoryDAO.findbudgetyear(reportDate);
+
+		if (budgetYear.equals(currentYear)) {
+			previousBudgetMonth = Integer.parseInt(BusinessUtil.getBudgetInfo(reportDate, 3)) - 1;
+		} else {
+			previousBudgetMonth = Integer.parseInt(BusinessUtil.getPrevBudgetInfo(reportDate, budgetYear, 3)) - 1;
+		}
+
 		if (previousBudgetMonth == 0) {
 			if (type.equals(CurrencyType.HOMECURRENCY) || curConverted) {
 				openingBalanceField = "hOBal";
@@ -210,7 +251,16 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 			Query q = em.createQuery(queryString.toString());
 			List<ChartOfAccount> cashCoaList = getCashCoaList(currency, branch);
 			q.setParameter("cashCoaList", cashCoaList);
-			q.setParameter("budget", BusinessUtil.getBudgetInfo(reportDate, 2));
+			// q.setParameter("budget", BusinessUtil.getBudgetInfo(reportDate,
+			// 2));
+
+			if (DateUtils.isIntervalBugetYear(reportDate))
+				q.setParameter("budget", BusinessUtil.getBudgetInfo(reportDate, 2));
+			else {
+				String budgetYear = setupHistoryDAO.findbudgetyear(reportDate);
+				q.setParameter("budget", budgetYear);
+			}
+
 			if (branch != null) {
 				q.setParameter("branch", branch);
 			}
@@ -274,8 +324,23 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 			 * of criteria.
 			 */
 			buffer = new StringBuffer();
-			String budgetInfo = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 3);
-			String cashBookYear = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 2);
+			// String budgetInfo =
+			// BusinessUtil.getBudgetInfo(criteria.getFromDate(), 3);
+			String budgetInfo;
+			String cashBookYear;
+			String currentYear = BusinessUtil.getCurrentBudget();
+
+			if (DateUtils.isIntervalBugetYear(criteria.getFromDate()))
+				cashBookYear = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 2);
+			else
+				cashBookYear = setupHistoryDAO.findbudgetyear(criteria.getFromDate());
+
+			if (cashBookYear.equals(currentYear)) {
+				budgetInfo = BusinessUtil.getBudgetInfo(criteria.getFromDate(), 3);
+			} else {
+				budgetInfo = BusinessUtil.getPrevBudgetInfo(criteria.getFromDate(), cashBookYear, 3);
+			}
+
 			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 			int cashBookMonth = Integer.parseInt(budgetInfo);
 			String ccoaColumn = null;
@@ -458,6 +523,66 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 
 	@SuppressWarnings("unchecked")
 	@Transactional(propagation = Propagation.REQUIRED)
+	public List<VPFTdto> findFromVoucherNoForGenJournal(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType) {
+		List<VPFTdto> result = null;
+		try {
+			StringBuffer queryString = new StringBuffer();
+			queryString.append(
+					"SELECT DISTINCT new org.ace.accounting.dto.VPFTdto(t.eNo) FROM TLF t WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.paid=true ");
+			if (branch != null) {
+				queryString.append(" AND t.branch=:branch ");
+			}
+
+			if (currency != null) {
+				queryString.append(" AND t.currency.id = :currencyId ");
+			}
+
+			if (tType.equals(TransactionType.VOC)) {
+				queryString.append(" AND t.eNo like 'VOC%' ");
+			} else if (tType.equals(TransactionType.T)) {
+				queryString.append(" AND t.eNo not like 'VOC%' ");
+			}
+
+			if (type.equals(VoucherListingType.CC)) {
+				queryString.append(" AND ((t.tranType.status='CCV' AND  t.ccoa.coa NOT IN :coaList) OR (t.tranType.status='CDV' AND  t.ccoa.coa IN :coaList))  ");
+			} else if (type.equals(VoucherListingType.T)) {
+				queryString.append(" AND t.tranType.status IN ('TCV','TDV') ");
+			} else if (type.equals(VoucherListingType.CD)) {
+				queryString.append(" AND ((t.tranType.status='CDV' AND  t.ccoa.coa NOT IN :coaList) OR (t.tranType.status='CCV' AND  t.ccoa.coa IN :coaList))  ");
+			}
+
+			queryString.append(" ORDER BY t.settlementDate,t.eNo ");
+
+			Query q = em.createQuery(queryString.toString());
+			startDate = DateUtils.resetStartDate(startDate);
+			q.setParameter("startDate", startDate);
+			endDate = DateUtils.resetEndDate(endDate);
+			q.setParameter("endDate", endDate);
+			if (branch != null) {
+				q.setParameter("branch", branch);
+			}
+
+			if (currency != null) {
+				q.setParameter("currencyId", currency.getId());
+			}
+
+			if (type.equals(VoucherListingType.CC) || type.equals(VoucherListingType.CD)) {
+				List<ChartOfAccount> coaList = getCashCoaList(currency, branch);
+				q.setParameter("coaList", coaList);
+			}
+			result = q.getResultList();
+			em.flush();
+		} catch (NoResultException pe) {
+			return null;
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find VoucherNo", pe);
+		}
+		return result;
+
+	}
+
+	@SuppressWarnings("unchecked")
+	@Transactional(propagation = Propagation.REQUIRED)
 	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromEno, String toEno) {
 		List<VPdto> result = null;
 		try {
@@ -492,7 +617,7 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 			queryString.append("SELECT NEW org.ace.accounting.dto.VPdto(t.settlementDate,t.eNo,t.ccoa.coa.acCode,t.ccoa.coa.acName,t.narration,t.currency.currencyCode,"
 					+ " CASE WHEN (t.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN t.localAmount ELSE  0  END ,"
 					+ " CASE WHEN (t.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN t.localAmount ELSE  0  END) FROM TLF t"
-					+ " WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false ORDER BY t.settlementDate,t.eNo");
+					+ " WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.paid=true ORDER BY t.settlementDate,t.eNo");
 
 			Query q = em.createQuery(queryString.toString());
 			startDate = DateUtils.resetStartDate(startDate);
@@ -519,7 +644,7 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 			queryString.append("SELECT NEW org.ace.accounting.dto.VPdto(t.settlementDate,t.eNo,t.ccoa.coa.acCode,t.ccoa.coa.acName,t.narration,t.currency.currencyCode,"
 					+ " CASE WHEN (t.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN t.localAmount ELSE  0  END ,"
 					+ " CASE WHEN (t.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN t.localAmount ELSE  0  END) FROM TLF t"
-					+ " WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false");
+					+ " WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.paid=true");
 
 			Query q = em.createQuery(queryString.toString());
 			startDate = DateUtils.resetStartDate(startDate);
@@ -535,6 +660,180 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 		}
 		return result;
 
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<VLdto> findGenLournalListingReport(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, Boolean homeCurrencyConverted,
+			TransactionType tType) {
+		List<VLdto> result = null;
+		String tableName = "TLF";
+		String localAmount = null;
+		Date budgetStartDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
+
+		try {
+
+			StringBuffer queryString = null;
+
+			if (startDate.before(budgetStartDate)) {
+				tableName = "TLFHIST";
+			}
+
+			if (homeCurrencyConverted) {
+				localAmount = "homeAmount";
+			} else {
+				localAmount = "localAmount";
+			}
+
+			queryString = new StringBuffer(
+					" SELECT NEW org.ace.accounting.dto.VLdto(tlf.settlementDate, tlf.eNo, tlf.ccoa.coa.acCode, tlf.ccoa.coa.acName, tlf.narration,tlf.currency.currencyCode, tlf.rate, "
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ,"
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ) FROM " + tableName
+							+ " tlf WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= false AND tlf.paid=true ");
+
+			if (branch != null) {
+				queryString.append(" AND tlf.branch.id = :branchId ");
+			}
+
+			if (currency != null) {
+				queryString.append(" AND tlf.currency.id = :currencyId ");
+			}
+
+			if (tType.equals(TransactionType.VOC)) {
+				queryString.append(" AND tlf.eNo like 'VOC%' ");
+			} else if (tType.equals(TransactionType.T)) {
+				queryString.append(" AND tlf.eNo not like 'VOC%' ");
+			}
+
+			if (type.equals(VoucherListingType.CC)) {
+				queryString.append(" AND ((tlf.tranType.status='CCV' AND  tlf.ccoa.coa NOT IN :coaList) OR (tlf.tranType.status='CDV' AND  tlf.ccoa.coa IN :coaList))  ");
+			} else if (type.equals(VoucherListingType.T)) {
+				queryString.append(" AND tlf.tranType.status IN ('TCV','TDV') ");
+			} else if (type.equals(VoucherListingType.CD)) {
+				queryString.append(" AND ((tlf.tranType.status='CDV' AND  tlf.ccoa.coa NOT IN :coaList) OR (tlf.tranType.status='CCV' AND  tlf.ccoa.coa IN :coaList))  ");
+			}
+
+			queryString.append(" ORDER BY tlf.currency.currencyCode, tlf.eNo  ASC ");
+
+			Query q = em.createQuery(queryString.toString());
+
+			startDate = DateUtils.resetStartDate(startDate);
+			q.setParameter("startDate", startDate);
+
+			endDate = DateUtils.resetEndDate(endDate);
+
+			q.setParameter("endDate", endDate);
+
+			if (branch != null) {
+				q.setParameter("branchId", branch.getId());
+			}
+
+			if (currency != null) {
+				q.setParameter("currencyId", currency.getId());
+			}
+
+			if (type.equals(VoucherListingType.CC) || type.equals(VoucherListingType.CD)) {
+				List<ChartOfAccount> coaList = getCashCoaList(currency, branch);
+				q.setParameter("coaList", coaList);
+			}
+
+			result = q.getResultList();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find General Journal listing report", pe);
+		}
+		return result;
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<VLdto> findGenJournalListingReportByVoucherNo(VoucherListingType type, Date startDate, Date endDate, String fromEno, String toEno, Branch branch, Currency currency,
+			Boolean homeCurrencyConverted, TransactionType tType) {
+		List<VLdto> result = null;
+		String tableName = "TLF";
+		String localAmount = null;
+		Date budgetStartDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
+
+		try {
+
+			StringBuffer queryString = null;
+
+			if (startDate.before(budgetStartDate)) {
+				tableName = "TLFHIST";
+			}
+
+			if (homeCurrencyConverted) {
+				localAmount = "homeAmount";
+			} else {
+				localAmount = "localAmount";
+			}
+
+			queryString = new StringBuffer(
+					" SELECT NEW org.ace.accounting.dto.VLdto(tlf.settlementDate, tlf.eNo, tlf.ccoa.coa.acCode, tlf.ccoa.coa.acName, tlf.narration,tlf.currency.currencyCode, tlf.rate, "
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ,"
+							+ " CASE WHEN (tlf.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN tlf."
+							+ localAmount + " ELSE  0  END ) FROM " + tableName
+							+ " tlf WHERE tlf.settlementDate >= :startDate AND tlf.settlementDate <= :endDate AND tlf.reverse= false AND tlf.paid=true ");
+
+			if (branch != null) {
+				queryString.append(" AND tlf.branch.id = :branchId ");
+			}
+
+			if (currency != null) {
+				queryString.append(" AND tlf.currency.id = :currencyId ");
+			}
+
+			if (tType.equals(TransactionType.VOC)) {
+				queryString.append(" AND tlf.eNo like 'VOC%' ");
+			} else if (tType.equals(TransactionType.T)) {
+				queryString.append(" AND tlf.eNo not like 'VOC%' ");
+			}
+
+			if (type.equals(VoucherListingType.CC)) {
+				queryString.append(" AND ((tlf.tranType.status='CCV' AND  tlf.ccoa.coa NOT IN :coaList) OR (tlf.tranType.status='CDV' AND  tlf.ccoa.coa IN :coaList))  ");
+			} else if (type.equals(VoucherListingType.T)) {
+				queryString.append(" AND tlf.tranType.status IN ('TCV','TDV') ");
+			} else if (type.equals(VoucherListingType.CD)) {
+				queryString.append(" AND ((tlf.tranType.status='CDV' AND  tlf.ccoa.coa NOT IN :coaList) OR (tlf.tranType.status='CCV' AND  tlf.ccoa.coa IN :coaList))  ");
+			}
+
+			queryString.append(" AND tlf.eNo BETWEEN :fromEno AND :toEno ORDER BY tlf.currency.currencyCode, tlf.eNo  ASC ");
+
+			Query q = em.createQuery(queryString.toString());
+
+			startDate = DateUtils.resetStartDate(startDate);
+			q.setParameter("startDate", startDate);
+
+			endDate = DateUtils.resetEndDate(endDate);
+
+			q.setParameter("endDate", endDate);
+
+			if (branch != null) {
+				q.setParameter("branchId", branch.getId());
+			}
+
+			if (currency != null) {
+				q.setParameter("currencyId", currency.getId());
+			}
+
+			if (type.equals(VoucherListingType.CC) || type.equals(VoucherListingType.CD)) {
+				List<ChartOfAccount> coaList = getCashCoaList(currency, branch);
+				q.setParameter("coaList", coaList);
+			}
+
+			q.setParameter("fromEno", fromEno);
+			q.setParameter("toEno", toEno);
+			result = q.getResultList();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find General Journal listing report", pe);
+		}
+		return result;
 	}
 
 }

@@ -10,8 +10,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.ace.accounting.common.MonthNames;
 import org.ace.accounting.common.Utils;
 import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.report.balancesheet.BalanceSheetCriteria;
 import org.ace.accounting.report.balancesheet.BalanceSheetDTO;
 import org.ace.accounting.web.common.ExcelUtils;
@@ -65,7 +67,7 @@ public class BalanceSheetReportExcel {
 
 	}
 
-	public void generate(OutputStream op, List<BalanceSheetDTO> orderList, BalanceSheetCriteria criteria) {
+	public void generate(OutputStream op, List<BalanceSheetDTO> orderList, BalanceSheetCriteria criteria, List<MonthNames> monthList, int budsmth, String budgetYear) {
 		try {
 			Sheet sheet = wb.getSheet("Report");
 			String type = "";
@@ -97,6 +99,33 @@ public class BalanceSheetReportExcel {
 			cell = row.getCell(0);
 			String branch = "";
 			String currency = "";
+			int startYear = 3000;
+			int endYear = 0;
+			int y1 = 0, y2 = 0;
+			Date budgetEndDate;
+			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+			int month = DateUtils.getMonthFromDate(budgetStartDate) + 1;
+			String currentYear = BusinessUtil.getCurrentBudget();
+
+			if (budgetYear != null) {
+				if (Integer.parseInt(budgetYear.split("/")[0]) < startYear) {
+					y1 = Integer.parseInt(budgetYear.split("/")[0]);
+				}
+				if (Integer.parseInt(budgetYear.split("/")[0]) > endYear) {
+					y2 = Integer.parseInt(budgetYear.split("/")[1]);
+				}
+			}
+
+			if (!budgetYear.equals(currentYear)) {
+				budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
+				budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
+				budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
+			} else {
+				budsmth = BusinessUtil.getBudSmth();
+				budgetStartDate = BusinessUtil.getBudgetStartDate();
+				budgetEndDate = BusinessUtil.getBudgetEndDate();
+
+			}
 
 			if (criteria.getBranch() == null) {
 				branch = "All Branches";
@@ -117,7 +146,7 @@ public class BalanceSheetReportExcel {
 			cell = row.createCell(7);
 			String dateValue = "";
 			if (criteria.isMonth()) {
-				dateValue = type + "as at " + Utils.getDateFormatString(BusinessUtil.getBudgetStartDate()) + " To " + Utils.getDateFormatString(BusinessUtil.getBudgetEndDate());
+				dateValue = type + "as at " + Utils.getDateFormatString(budgetStartDate) + " To " + Utils.getDateFormatString(budgetEndDate);
 			} else {
 				dateValue = type + "as at " + Utils.getDateFormatString(criteria.getStartDate()) + " To " + Utils.getDateFormatString(criteria.getEndDate());
 			}
@@ -141,6 +170,113 @@ public class BalanceSheetReportExcel {
 			cell = row.createCell(14);
 			cell.setCellValue(Utils.getDateFormatString(new Date()));
 			// cell.setCellStyle(dateCellStyle);
+
+			row = sheet.getRow(4);
+			cell = row.getCell(0);
+			cell.setCellValue("Sr NO.");
+
+			cell = row.getCell(1);
+			cell.setCellValue("ACCODE");
+
+			cell = row.getCell(2);
+			cell.setCellValue("ACNAME");
+
+			cell = row.getCell(3);
+			MonthNames M1 = monthList.get((budsmth - 1 > 11) ? budsmth - 1 - 12 : budsmth - 1);
+			if ((M1.ordinal() + 1) <= 12 && (M1.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M1.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M1.toString() + "-" + y2);
+
+			}
+
+			cell = row.getCell(4);
+			MonthNames M2 = monthList.get((budsmth > 12) ? budsmth - 12 : budsmth);
+			if ((M2.ordinal() + 1) <= 12 && (M2.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M2.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M2.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(5);
+			MonthNames M3 = monthList.get((budsmth + 1 > 11) ? budsmth + 1 - 12 : budsmth + 1);
+			if ((M3.ordinal() + 1) <= 12 && (M3.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M3.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M3.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(6);
+			MonthNames M4 = monthList.get((budsmth + 2 > 11) ? budsmth + 2 - 12 : budsmth + 2);
+			if ((M4.ordinal() + 1) <= 12 && (M4.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M4.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M4.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(7);
+			MonthNames M5 = monthList.get((budsmth + 3 > 11) ? budsmth + 3 - 12 : budsmth + 3);
+			if ((M5.ordinal() + 1) <= 12 && (M5.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M5.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M5.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(8);
+			MonthNames M6 = monthList.get((budsmth + 4 > 11) ? budsmth + 4 - 12 : budsmth + 4);
+			if ((M6.ordinal() + 1) <= 12 && (M6.ordinal() + 1) >= month) {
+				cell.setCellValue(M6.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M6.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(9);
+			MonthNames M7 = monthList.get((budsmth + 5 > 11) ? budsmth + 5 - 12 : budsmth + 5);
+			if ((M7.ordinal() + 1) <= 12 && (M7.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M7.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M7.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(10);
+			MonthNames M8 = monthList.get((budsmth + 6 > 11) ? budsmth + 6 - 12 : budsmth + 6);
+			if ((M8.ordinal() + 1) <= 12 && (M8.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M8.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M8.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(11);
+			MonthNames M9 = monthList.get((budsmth + 7 > 11) ? budsmth + 7 - 12 : budsmth + 7);
+			if ((M9.ordinal() + 1) <= 12 && (M9.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M9.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M9.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(12);
+			MonthNames M10 = monthList.get((budsmth + 8 > 11) ? budsmth + 8 - 12 : budsmth + 8);
+			if ((M10.ordinal() + 1) <= 12 && (M10.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M10.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M10.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(13);
+			MonthNames M11 = monthList.get((budsmth + 9 > 11) ? budsmth + 9 - 12 : budsmth + 9);
+			if ((M11.ordinal() + 1) <= 12 && (M11.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M11.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M11.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(14);
+			MonthNames M12 = monthList.get((budsmth + 10 > 11) ? budsmth + 10 - 12 : budsmth + 10);
+			if ((M12.ordinal() + 1) <= 12 && (M12.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M12.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M12.toString() + "-" + y2);
+			}
 
 			int i = 4;
 			int index = 0;
@@ -343,7 +479,7 @@ public class BalanceSheetReportExcel {
 		}
 	}
 
-	public void generateDateRange(OutputStream op, List<BalanceSheetDTO> orderList, BalanceSheetCriteria criteria) {
+	public void generateDateRange(OutputStream op, List<BalanceSheetDTO> orderList, BalanceSheetCriteria criteria, List<MonthNames> monthList, int budsmth, String budgetYear) {
 		try {
 			Sheet sheet = wb.getSheet("Report");
 			String type = "";
@@ -377,6 +513,34 @@ public class BalanceSheetReportExcel {
 			String branch = "";
 			String currency = "";
 			int startIndex;
+			int startYear = 3000;
+			int endYear = 0;
+			int y1 = 0, y2 = 0;
+			Date budgetEndDate;
+			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+			int month = DateUtils.getMonthFromDate(budgetStartDate) + 1;
+			String currentYear = BusinessUtil.getCurrentBudget();
+
+			// TODO - two records in prev_ccoa has no budget
+			if (budgetYear != null) {
+				if (Integer.parseInt(budgetYear.split("/")[0]) < startYear) {
+					y1 = Integer.parseInt(budgetYear.split("/")[0]);
+				}
+				if (Integer.parseInt(budgetYear.split("/")[0]) > endYear) {
+					y2 = Integer.parseInt(budgetYear.split("/")[1]);
+				}
+			}
+
+			if (!budgetYear.equals(currentYear)) {
+				budsmth = BusinessUtil.getPrevBudSmth(budgetYear);
+				budgetStartDate = BusinessUtil.getPrevBudgetStartDate(budgetYear);
+				budgetEndDate = BusinessUtil.getPrevBudgetEndDate(budgetYear);
+			} else {
+				budsmth = BusinessUtil.getBudSmth();
+				budgetStartDate = BusinessUtil.getBudgetStartDate();
+				budgetEndDate = BusinessUtil.getBudgetEndDate();
+
+			}
 
 			if (criteria.getBranch() == null) {
 				branch = "All Branches";
@@ -397,7 +561,7 @@ public class BalanceSheetReportExcel {
 			cell = row.createCell(7);
 			String dateValue = "";
 			if (criteria.isMonth()) {
-				dateValue = type + "as at " + Utils.getDateFormatString(BusinessUtil.getBudgetStartDate()) + " To " + Utils.getDateFormatString(BusinessUtil.getBudgetEndDate());
+				dateValue = type + "as at " + Utils.getDateFormatString(budgetStartDate) + " To " + Utils.getDateFormatString(budgetEndDate);
 			} else {
 				dateValue = type + "as at " + Utils.getDateFormatString(criteria.getStartDate()) + " To " + Utils.getDateFormatString(criteria.getEndDate());
 			}
@@ -422,6 +586,116 @@ public class BalanceSheetReportExcel {
 			cell.setCellValue(Utils.getDateFormatString(new Date()));
 
 			// cell.setCellStyle(defaultCellStyle);
+
+			row = sheet.getRow(4);
+			cell = row.getCell(0);
+			cell.setCellValue("Sr NO.");
+
+			cell = row.getCell(1);
+			cell.setCellValue("ACCODE");
+
+			cell = row.getCell(2);
+			cell.setCellValue("ACNAME");
+
+			cell = row.getCell(3);
+			MonthNames M1 = monthList.get((budsmth - 1 > 11) ? budsmth - 1 - 12 : budsmth - 1);
+			if ((M1.ordinal() + 1) <= 12 && (M1.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M1.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M1.toString() + "-" + y2);
+
+			}
+
+			cell = row.getCell(4);
+			MonthNames M2 = monthList.get((budsmth > 12) ? budsmth - 12 : budsmth);
+			if ((M2.ordinal() + 1) <= 12 && (M2.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M2.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M2.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(5);
+			MonthNames M3 = monthList.get((budsmth + 1 > 11) ? budsmth + 1 - 12 : budsmth + 1);
+			if ((M3.ordinal() + 1) <= 12 && (M3.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M3.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M3.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(6);
+			MonthNames M4 = monthList.get((budsmth + 2 > 11) ? budsmth + 2 - 12 : budsmth + 2);
+			if ((M4.ordinal() + 1) <= 12 && (M4.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M4.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M4.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(7);
+			MonthNames M5 = monthList.get((budsmth + 3 > 11) ? budsmth + 3 - 12 : budsmth + 3);
+			if ((M5.ordinal() + 1) <= 12 && (M5.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M5.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M5.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(8);
+			MonthNames M6 = monthList.get((budsmth + 4 > 11) ? budsmth + 4 - 12 : budsmth + 4);
+			if ((M6.ordinal() + 1) <= 12 && (M6.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M6.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M6.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(9);
+			MonthNames M7 = monthList.get((budsmth + 5 > 11) ? budsmth + 5 - 12 : budsmth + 5);
+			if ((M7.ordinal() + 1) <= 12 && (M7.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M7.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M7.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(10);
+			MonthNames M8 = monthList.get((budsmth + 6 > 11) ? budsmth + 6 - 12 : budsmth + 6);
+			if ((M8.ordinal() + 1) <= 12 && (M8.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M8.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M8.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(11);
+			MonthNames M9 = monthList.get((budsmth + 7 > 11) ? budsmth + 7 - 12 : budsmth + 7);
+			if ((M9.ordinal() + 1) <= 12 && (M9.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M9.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M9.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(12);
+			MonthNames M10 = monthList.get((budsmth + 8 > 11) ? budsmth + 8 - 12 : budsmth + 8);
+			if ((M10.ordinal() + 1) <= 12 && (M10.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M10.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M10.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(13);
+			MonthNames M11 = monthList.get((budsmth + 9 > 11) ? budsmth + 9 - 12 : budsmth + 9);
+			if ((M11.ordinal() + 1) <= 12 && (M11.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M11.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M11.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(14);
+			MonthNames M12 = monthList.get((budsmth + 10 > 11) ? budsmth + 10 - 12 : budsmth + 10);
+			if ((M12.ordinal() + 1) <= 12 && (M12.ordinal() + 1) >= budsmth) {
+				cell.setCellValue(M12.toString() + "-" + y1);
+			} else {
+				cell.setCellValue(M12.toString() + "-" + y2);
+			}
+
+			cell = row.getCell(15);
+			cell.setCellValue("Total");
 
 			int i = 4;
 			int index = 0;

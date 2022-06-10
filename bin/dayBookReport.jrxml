@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="dayBookReport" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="LANGUAGE_en" uuid="06e92159-151d-4481-9b43-611eb07a4aaf">
-	<property name="ireport.zoom" value="1.1"/>
+	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<property name="com.jaspersoft.studio.unit." value="pixel"/>
@@ -116,76 +115,62 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 	<title>
 		<band height="78" splitType="Stretch">
 			<textField>
-				<reportElement x="205" y="21" width="385" height="28" uuid="f30837aa-8de4-4682-b076-50f5ad9f2623"/>
+				<reportElement x="205" y="3" width="385" height="28" uuid="f30837aa-8de4-4682-b076-50f5ad9f2623"/>
 				<textElement textAlignment="Center">
 					<font fontName="Zawgyi-One" size="14" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$R{CLIENT_COMPANY_LABEL}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="247" y="49" width="169" height="20" uuid="0d897e53-9cba-43a5-aab5-cf8fe29eff89"/>
+				<reportElement x="247" y="31" width="169" height="20" uuid="0d897e53-9cba-43a5-aab5-cf8fe29eff89"/>
 				<textElement textAlignment="Right">
 					<font fontName="Zawgyi-One" size="10" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Day Book Domestic as at]]></text>
 			</staticText>
-			<textField pattern="dd/MM/yyyy">
-				<reportElement x="416" y="49" width="84" height="20" uuid="da09465d-8953-4f48-85cb-7d750faf6b31"/>
+			<textField pattern="dd-MM-yyyy">
+				<reportElement x="416" y="31" width="84" height="20" uuid="da09465d-8953-4f48-85cb-7d750faf6b31"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{startDate}]]></textFieldExpression>
 			</textField>
 			<image>
-				<reportElement x="1" y="0" width="179" height="78" uuid="321afbcd-baee-4b5d-a96a-ad7997bb79b1"/>
+				<reportElement x="1" y="0" width="135" height="51" uuid="321afbcd-baee-4b5d-a96a-ad7997bb79b1"/>
 				<imageExpression><![CDATA[$P{logoPath}]]></imageExpression>
 			</image>
 		</band>
 	</title>
 	<pageHeader>
 		<band height="46" splitType="Stretch">
-			<textField>
-				<reportElement x="53" y="21" width="100" height="20" uuid="6454e6a7-2b83-493d-ad97-1107cadf028b"/>
-				<textElement verticalAlignment="Middle">
-					<font size="9"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$P{currency}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="1" y="21" width="53" height="20" uuid="81e612ed-5494-4346-9f35-35a22fcfff58"/>
-				<textElement verticalAlignment="Middle">
-					<font size="9"/>
-				</textElement>
-				<text><![CDATA[Currency]]></text>
-			</staticText>
 			<staticText>
 				<reportElement x="715" y="20" width="29" height="20" uuid="3ac39b0c-2fdc-41a1-80e6-43d60ba58335"/>
 				<textElement>
 					<font size="9"/>
 				</textElement>
-				<text><![CDATA[Date]]></text>
+				<text><![CDATA[Date :]]></text>
 			</staticText>
-			<textField>
-				<reportElement x="54" y="0" width="100" height="20" uuid="bad2f82e-3ce8-4358-bcbe-2cf26f057696"/>
-				<textElement verticalAlignment="Middle">
-					<font size="9"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$P{branches}]]></textFieldExpression>
-			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd-MM-yyyy">
 				<reportElement x="742" y="20" width="53" height="20" uuid="3b85527f-839f-4a92-8c5a-d8e5c9e5de11"/>
 				<textElement textAlignment="Right">
 					<font size="9"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
 			</textField>
-			<staticText>
-				<reportElement x="2" y="1" width="53" height="20" uuid="88347399-440e-46c6-a04a-9d6f16802a73"/>
+			<textField>
+				<reportElement x="0" y="10" width="203" height="18" uuid="ca1f5dcf-7e6d-47b2-9d28-ed9d86af4761"/>
 				<textElement verticalAlignment="Middle">
-					<font size="9"/>
+					<font fontName="Zawgyi-One" size="10"/>
 				</textElement>
-				<text><![CDATA[Branch]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[" Branch     : "+$P{branches}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="28" width="203" height="18" uuid="65705003-6a84-46f7-9261-b6dfde0533cb"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Zawgyi-One" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" Currency  : "+$P{currency}]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageHeader>
 	<detail>
@@ -254,7 +239,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 						</jr:tableHeader>
 						<jr:groupFooter groupName="groupCOA">
 							<jr:cell height="18" rowSpan="1">
-								<textField textAdjust="ScaleFont" pattern="#,##0.00">
+								<textField pattern="#,##0.00">
 									<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="18" backcolor="#CCFFFE" uuid="97c59ca3-b40a-4359-b8d3-3f225bbbae1b"/>
 									<textElement textAlignment="Right" verticalAlignment="Middle">
 										<font size="8"/>
@@ -265,7 +250,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="40" rowSpan="1">
-							<textField textAdjust="ScaleFont" pattern="#,##0.00">
+							<textField pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="40" uuid="506a4a52-cce9-4952-9c5c-c40d2b88a510"/>
 								<textElement textAlignment="Right" verticalAlignment="Middle">
 									<font size="8"/>
@@ -289,7 +274,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 						</jr:tableHeader>
 						<jr:groupFooter groupName="groupCOA">
 							<jr:cell height="18" rowSpan="1">
-								<textField textAdjust="ScaleFont" pattern="#,##0.00">
+								<textField pattern="#,##0.00">
 									<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="18" backcolor="#CCFFFE" uuid="94b2a208-9eef-463d-954e-25892e12a1a3"/>
 									<textElement textAlignment="Right" verticalAlignment="Middle">
 										<font size="8"/>
@@ -300,7 +285,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="40" rowSpan="1">
-							<textField textAdjust="ScaleFont" pattern="#,##0.00">
+							<textField pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="40" uuid="3b83b48c-9705-43d9-8918-2631e99266f0"/>
 								<textElement textAlignment="Right" verticalAlignment="Middle">
 									<font size="8"/>
@@ -324,7 +309,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 						</jr:tableHeader>
 						<jr:groupFooter groupName="groupCOA">
 							<jr:cell height="18" rowSpan="1">
-								<textField textAdjust="ScaleFont" pattern="#,##0.00">
+								<textField pattern="#,##0.00">
 									<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="18" backcolor="#CCFFFE" uuid="adcf534d-d47f-42b5-be50-9dd305ebbcf7">
 										<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 									</reportElement>
@@ -337,7 +322,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="40" rowSpan="1">
-							<textField textAdjust="ScaleFont" pattern="#,##0.00">
+							<textField pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="40" uuid="680339b8-ab6c-4daf-937b-eee0f11dfb58"/>
 								<textElement textAlignment="Right" verticalAlignment="Middle">
 									<font size="8"/>
@@ -427,7 +412,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="40" rowSpan="1">
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement style="table_TD" positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="0" y="0" width="230" height="40" isPrintWhenDetailOverflows="true" uuid="48b037d0-e1dd-4542-bb89-4ac57da0be79">
 									<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 								</reportElement>
@@ -453,7 +438,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 						</jr:tableHeader>
 						<jr:groupFooter groupName="groupCOA">
 							<jr:cell height="18" rowSpan="1">
-								<textField textAdjust="ScaleFont" pattern="#,##0.00">
+								<textField pattern="#,##0.00">
 									<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="18" backcolor="#CCFFFE" uuid="a53439f9-50ae-42c9-9be7-6f21d17d7de3"/>
 									<textElement textAlignment="Right" verticalAlignment="Middle">
 										<font size="8"/>
@@ -464,7 +449,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="40" rowSpan="1">
-							<textField textAdjust="ScaleFont" pattern="#,##0.00">
+							<textField pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="40" uuid="3b20ff05-d77e-47e6-aa56-17b40089787e"/>
 								<textElement textAlignment="Right" verticalAlignment="Middle">
 									<font size="8"/>
@@ -488,7 +473,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 						</jr:tableHeader>
 						<jr:groupFooter groupName="groupCOA">
 							<jr:cell height="18" rowSpan="1">
-								<textField textAdjust="ScaleFont" pattern="#,##0.00">
+								<textField pattern="#,##0.00">
 									<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="18" backcolor="#CCFFFE" uuid="961aac20-169f-4bf9-9dc6-a94a403adfd4"/>
 									<textElement textAlignment="Right" verticalAlignment="Middle">
 										<font size="8"/>
@@ -499,7 +484,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="40" rowSpan="1">
-							<textField textAdjust="ScaleFont" pattern="#,##0.00">
+							<textField pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="40" uuid="323bcdc7-08ad-4dd6-b93f-b6dace7fadf8"/>
 								<textElement textAlignment="Right" verticalAlignment="Middle">
 									<font size="8"/>
@@ -523,7 +508,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 						</jr:tableHeader>
 						<jr:groupFooter groupName="groupCOA">
 							<jr:cell height="18" rowSpan="1">
-								<textField textAdjust="ScaleFont" pattern="#,##0.00">
+								<textField pattern="#,##0.00">
 									<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="18" backcolor="#CCFFFE" uuid="18ded7ed-3e8e-442a-89d7-970aaaa5908f"/>
 									<textElement textAlignment="Right" verticalAlignment="Middle">
 										<font size="8"/>
@@ -534,7 +519,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 							</jr:cell>
 						</jr:groupFooter>
 						<jr:detailCell style="table_TD" height="40" rowSpan="1">
-							<textField textAdjust="ScaleFont" pattern="#,##0.00">
+							<textField pattern="#,##0.00">
 								<reportElement style="table_TD" positionType="FixRelativeToBottom" x="0" y="0" width="55" height="40" uuid="13634cc5-07f2-4294-bd14-1fc2fc006287"/>
 								<textElement textAlignment="Right" verticalAlignment="Middle">
 									<font size="8"/>
@@ -570,7 +555,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 	</lastPageFooter>
 	<summary>
 		<band height="27">
-			<textField textAdjust="ScaleFont" pattern="#,##0.00">
+			<textField pattern="#,##0.00">
 				<reportElement key="" style="table_TD" isPrintRepeatedValues="false" x="40" y="0" width="55" height="20" uuid="b77c96c6-43a5-4415-8c64-e8f8b0c9fba6">
 					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
@@ -602,7 +587,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 				</textElement>
 				<text><![CDATA[Grand Total]]></text>
 			</staticText>
-			<textField textAdjust="ScaleFont" pattern="#,##0.00">
+			<textField pattern="#,##0.00">
 				<reportElement key="" style="table_TD" isPrintRepeatedValues="false" x="95" y="0" width="55" height="20" uuid="a4439f15-8483-4ec8-bde3-1937bf6c192c">
 					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
@@ -619,7 +604,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{trDebitTotal}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="ScaleFont" pattern="#,##0.00">
+			<textField pattern="#,##0.00">
 				<reportElement key="" style="table_TD" isPrintRepeatedValues="false" x="150" y="0" width="55" height="20" uuid="d83dc95b-c670-4520-9c7f-dd1e8230e863">
 					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
@@ -636,7 +621,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{crDebitTotal}.add($V{trDebitTotal})]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="ScaleFont" pattern="#,##0.00">
+			<textField pattern="#,##0.00">
 				<reportElement key="" style="table_TD" isPrintRepeatedValues="false" x="685" y="0" width="55" height="20" uuid="4d25e430-443c-49de-9754-ec711ea76e87">
 					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
@@ -653,7 +638,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{trCreditTotal}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="ScaleFont" pattern="#,##0.00">
+			<textField pattern="#,##0.00">
 				<reportElement key="" style="table_TD" isPrintRepeatedValues="false" x="630" y="0" width="55" height="20" uuid="cc5afaac-5b44-4ec9-826e-704730f10281">
 					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
@@ -670,7 +655,7 @@ $F{grandTotal}.getTrCredit()]]></variableExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{crCreditTotal}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="ScaleFont" pattern="#,##0.00">
+			<textField pattern="#,##0.00">
 				<reportElement key="" style="table_TD" isPrintRepeatedValues="false" x="740" y="0" width="55" height="20" uuid="d372bf85-6a22-422e-94d6-d9b9a9ae0e46">
 					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
 				</reportElement>

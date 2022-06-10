@@ -48,6 +48,22 @@ public class SetupDAO extends BasicDAO implements ISetupDAO {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
+	public String findSetupBudgetByVariable(String variable) throws DAOException {
+		String result = null;
+		try {
+			Query q = em.createNamedQuery("Setup.findSetupBudgetByVariable");
+			q.setParameter("variable", variable);
+			result = (String) q.getSingleResult();
+			em.flush();
+		} catch (NoResultException e) {
+			return null;
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find all of User", pe);
+		}
+		return result;
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateSetupValueByVariable(String variable, String value) {
 		try {
 			Query q = em.createNamedQuery("Setup.updateSetupValueByVariable");
@@ -58,6 +74,33 @@ public class SetupDAO extends BasicDAO implements ISetupDAO {
 		} catch (PersistenceException pe) {
 			throw translate("Failed to find all of User", pe);
 		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void updateSetupBudget(String budget) {
+		try {
+			Query q = em.createNamedQuery("Setup.updateSetupBudget");
+			q.setParameter("budget", budget);
+			q.executeUpdate();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to update", pe);
+		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void insert(String variable) throws DAOException {
+		try {
+			Query q = em.createNativeQuery("update Setup set value=?1 where variable=?2 and version= 1");
+			q.setParameter(1, variable);
+			q.setParameter(2, "EDITPASSWORD");
+			q.executeUpdate();
+			em.flush();
+
+		} catch (PersistenceException pe) {
+			throw translate("Failed to insert all of Password", pe);
+		}
+
 	}
 
 }

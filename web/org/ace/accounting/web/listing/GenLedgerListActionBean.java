@@ -21,6 +21,8 @@ import javax.faces.event.AjaxBehaviorEvent;
 
 import org.ace.accounting.common.CurrencyType;
 import org.ace.accounting.common.PropertiesManager;
+import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.dto.GenLedgerDto;
 import org.ace.accounting.dto.LedgerDto;
@@ -33,10 +35,12 @@ import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
 import org.ace.accounting.system.chartaccount.service.interfaces.ICoaService;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
+import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
 import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
 import org.primefaces.PrimeFaces;
+import org.primefaces.event.SelectEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
@@ -114,6 +118,13 @@ public class GenLedgerListActionBean extends BaseBean {
 		this.ledgerListingReportService = ledgerListingReportService;
 	}
 
+	@ManagedProperty(value = "#{Setup_HistoryDAO}")
+	private ISetup_HistoryDAO setup_HistoryDAO;
+
+	public void setSetup_HistoryDAO(ISetup_HistoryDAO setup_HistoryDAO) {
+		this.setup_HistoryDAO = setup_HistoryDAO;
+	}
+
 	public static String formId = "genLedgerListingForm";
 
 	private List<Currency> currencyList;
@@ -121,6 +132,7 @@ public class GenLedgerListActionBean extends BaseBean {
 	private List<Branch> branchList;
 	private LedgerDto ledgerDto;
 	private ChartOfAccount coa;
+	private String budgetYear;
 
 	private String dirPath = "/pdf-report/" + "genLedgerListingReport" + "/" + System.currentTimeMillis() + "/";
 	private final String fileName = "General Ledger Listing";
@@ -140,6 +152,7 @@ public class GenLedgerListActionBean extends BaseBean {
 		ledgerDto.setAdmin(userProcessService.getLoginUser().isAdmin());
 		ledgerDto.setStartDate(new Date());
 		ledgerDto.setEndDate(new Date());
+		ledgerDto.setBeforeDisabled(true);
 		currencyList = new ArrayList<Currency>();
 		coaList = new ArrayList<ChartOfAccount>();
 		branchList = new ArrayList<Branch>();
@@ -161,15 +174,27 @@ public class GenLedgerListActionBean extends BaseBean {
 	public boolean generateReport(List<GenLedgerDto> dtoList) throws IOException, JRException {
 		try {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("genLedgerListingReport.jrxml");
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
+			String currencyString = "";
+			if (ledgerDto.getCurrency() == null) {
+				currencyString = "All Currencies";
+			} else {
+				currencyString = ledgerDto.getCurrency().getCurrencyCode();
+				if (ledgerDto.isHomeCurrencyConverted()) {
+					currencyString = currencyString + " By Home Amount";
+				}
+			}
 			parameters.put("reportTitle", "AcePlus Accounting System");
 			parameters.put("logoPath", image);
 			parameters.put("reportDate", new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
 			parameters.put("startDate", ledgerDto.getStartDate());
 			parameters.put("endDate", ledgerDto.getEndDate());
 			parameters.put("branches", (ledgerDto.isAllBranch() && ledgerDto.isAdmin()) ? "All Branches" : ledgerDto.getBranch().getName());
-			parameters.put("currency", (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ? "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+			// parameters.put("currency",
+			// (ledgerDto.getCurrencyType().equals(CurrencyType.HOMECURRENCY)) ?
+			// "MMK" : ledgerDto.getCurrency().getCurrencyCode());
+			parameters.put("currency", currencyString);
 			parameters.put("ledgerList", new JRBeanCollectionDataSource(dtoList));
 
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
@@ -190,7 +215,13 @@ public class GenLedgerListActionBean extends BaseBean {
 
 	public StreamedContent getDownloadValue() {
 		try {
-			List<GenLedgerDto> dtoList = ledgerListingReportService.findGenLedgerListing(ledgerDto, coa);
+			List<GenLedgerDto> dtoList;
+
+			if (ledgerDto.isBeforeBudgetEnd()) {
+				dtoList = ledgerListingReportService.findGenLedgerListingByClone(ledgerDto, coa);
+			} else {
+				dtoList = ledgerListingReportService.findGenLedgerListing(ledgerDto, coa);
+			}
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("genLedgerListingReport.jrxml");
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
 			Map<String, Object> parameters = new HashMap<String, Object>();
@@ -248,7 +279,11 @@ public class GenLedgerListActionBean extends BaseBean {
 			// return;
 			// }
 
-			list = ledgerListingReportService.findGenLedgerListing(ledgerDto, coa);
+			if (ledgerDto.isBeforeBudgetEnd()) {
+				list = ledgerListingReportService.findGenLedgerListingByClone(ledgerDto, coa);
+			} else {
+				list = ledgerListingReportService.findGenLedgerListing(ledgerDto, coa);
+			}
 			if (list.size() == 0) {
 				addErrorMessage(null, MessageId.NO_RESULT);
 			} else if (generateReport(list)) {
@@ -262,6 +297,35 @@ public class GenLedgerListActionBean extends BaseBean {
 			}
 
 		} // end of validate
+	}
+
+	public void changeBudgetYear() {
+		String currentBudget;
+		currentBudget = BusinessUtil.getCurrentBudget();
+		Date reportDate = DateUtils.resetStartDate(ledgerDto.getStartDate());
+		if (DateUtils.isIntervalBugetYear(reportDate))
+			budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
+		else
+			budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
+
+		if (!budgetYear.equals(currentBudget)) {
+			ledgerDto.setBeforeDisabled(false);
+			ledgerDto.setBeforeBudgetEnd(true);
+		} else {
+			ledgerDto.setBeforeDisabled(true);
+
+		}
+		// monthSet = bindMonth();
+		// yearList = getActiveYears();
+
+	}
+
+	public void dateSelect(SelectEvent event) {
+		changeBudgetYear();
+	}
+
+	public void dateChange(AjaxBehaviorEvent event) {
+		changeBudgetYear();
 	}
 
 	public String getStream() {
@@ -344,4 +408,13 @@ public class GenLedgerListActionBean extends BaseBean {
 		return new Date();
 
 	}
+
+	public String getBudgetYear() {
+		return budgetYear;
+	}
+
+	public void setBudgetYear(String budgetYear) {
+		this.budgetYear = budgetYear;
+	}
+
 }

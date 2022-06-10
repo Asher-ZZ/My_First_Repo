@@ -39,12 +39,41 @@ public class ReportStatementService extends BaseService implements IReportStatem
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<ReportStatementDto> previewProcedure(boolean isObal, ReportType reportType, CurrencyType currencyType,
-			Currency currency, Branch branch, Date reportDate, String formatType) throws Exception {
+	public List<ReportStatementDto> previewProcedure(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch, Date reportDate,
+			String formatType) throws Exception {
 		List<ReportStatementDto> result = null;
 		try {
-			result = reportStatementDAO.previewProcedure(isObal, reportType, currencyType, currency, branch, reportDate,
-					formatType);
+			result = reportStatementDAO.previewProcedure(isObal, reportType, currencyType, currency, branch, reportDate, formatType);
+			result = formulaProcess(result, reportType, formatType);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Preview procedure failed", e);
+		}
+		return result;
+
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<ReportStatementDto> previewProcedureForCloneData(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch,
+			Date reportDate, String budgetYear, String formatType) throws Exception {
+		List<ReportStatementDto> result = null;
+		try {
+			result = reportStatementDAO.previewProcedureForCloneData(isObal, reportType, currencyType, currency, branch, reportDate, budgetYear, formatType);
+			result = formulaProcess(result, reportType, formatType);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Preview procedure failed", e);
+		}
+		return result;
+
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+	public List<ReportStatementDto> prevPreviewProcedure(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch, Date reportDate,
+			String budgetYear, String formatType) throws Exception {
+		List<ReportStatementDto> result = null;
+		try {
+			result = reportStatementDAO.prevPreviewProcedure(isObal, reportType, currencyType, currency, branch, reportDate, budgetYear, formatType);
 			result = formulaProcess(result, reportType, formatType);
 		} catch (DAOException e) {
 			throw new SystemException(e.getErrorCode(), "Preview procedure failed", e);
@@ -55,8 +84,7 @@ public class ReportStatementService extends BaseService implements IReportStatem
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
-	public List<ReportStatementDto> liabilitiesAcodeCheck(LiabilitiesACDto plDto, LiabilitiesACDto taxDto,
-			List<ReportStatementDto> dtoList) {
+	public List<ReportStatementDto> liabilitiesAcodeCheck(LiabilitiesACDto plDto, LiabilitiesACDto taxDto, List<ReportStatementDto> dtoList) {
 		try {
 
 			// TODO
@@ -71,14 +99,12 @@ public class ReportStatementService extends BaseService implements IReportStatem
 			for (ReportStatementDto dto : dtoList) {
 				if (departmentStatus) {
 					if (plDto.getAcCode().equals(dto.getAcCode())) {
-						if ((dto.getdCode() == null && plDto.getdCode() == null)
-								|| (dto.getdCode() != null && dto.getdCode().equals(plDto.getdCode()))) {
+						if ((dto.getdCode() == null && plDto.getdCode() == null) || (dto.getdCode() != null && dto.getdCode().equals(plDto.getdCode()))) {
 							dto.setcBal(plDto.getcBal());
 						}
 					}
 					if (taxDto.getAcCode().equals(dto.getAcCode())) {
-						if ((dto.getdCode() == null && taxDto.getdCode() == null)
-								|| (dto.getdCode() != null && dto.getdCode().equals(taxDto.getdCode()))) {
+						if ((dto.getdCode() == null && taxDto.getdCode() == null) || (dto.getdCode() != null && dto.getdCode().equals(taxDto.getdCode()))) {
 							dto.setcBal(taxDto.getcBal());
 						}
 					}
@@ -106,8 +132,7 @@ public class ReportStatementService extends BaseService implements IReportStatem
 
 	}
 
-	private List<ReportStatementDto> formulaProcess(List<ReportStatementDto> dtoList, ReportType reportType,
-			String formatType) throws Exception {
+	private List<ReportStatementDto> formulaProcess(List<ReportStatementDto> dtoList, ReportType reportType, String formatType) throws Exception {
 		try {
 			List<FormatFile> ffList;
 			// For LR ( will not use )
@@ -185,8 +210,7 @@ public class ReportStatementService extends BaseService implements IReportStatem
 	}
 
 	// {1-2}
-	private ReportStatementDto calculateFormula(ColType coltype, List<ReportStatementDto> dtoList,
-			ReportStatementDto targetDto, String formula) throws Exception {
+	private ReportStatementDto calculateFormula(ColType coltype, List<ReportStatementDto> dtoList, ReportStatementDto targetDto, String formula) throws Exception {
 		// targetDto is the total line which it's formula is being calculated
 		// operand is for none line numbers
 
@@ -243,8 +267,7 @@ public class ReportStatementService extends BaseService implements IReportStatem
 											rangeTotalTotal = rangeTotalTotal.add(rangeDto.getTotal());
 										}
 									}
-									targetDto = handleOperator(targetDto, rangeCbalTotal, rangeObalTotal, rangeAmtTotal,
-											rangeBfamountTotal, rangeTotalTotal, null, prevOperator);
+									targetDto = handleOperator(targetDto, rangeCbalTotal, rangeObalTotal, rangeAmtTotal, rangeBfamountTotal, rangeTotalTotal, null, prevOperator);
 								} else if (coltype.equals(ColType.R)) {
 									BigDecimal rangeRamtTotal = BigDecimal.ZERO;
 									BigDecimal rangeCbalTotal = BigDecimal.ZERO;
@@ -263,8 +286,7 @@ public class ReportStatementService extends BaseService implements IReportStatem
 										}
 										rangeRamtTotal = rangeRamtTotal.add(rangeDto.getrAmt());
 									}
-									targetDto = handleOperator(targetDto, rangeCbalTotal, rangeObalTotal, rangeAmtTotal,
-											rangeBfamountTotal, rangeTotalTotal, null, prevOperator);
+									targetDto = handleOperator(targetDto, rangeCbalTotal, rangeObalTotal, rangeAmtTotal, rangeBfamountTotal, rangeTotalTotal, null, prevOperator);
 								} else if (coltype.equals(ColType.B)) {
 									BigDecimal rangeCbalTotal = BigDecimal.ZERO;
 									BigDecimal rangeRamtTotal = BigDecimal.ZERO;
@@ -279,8 +301,7 @@ public class ReportStatementService extends BaseService implements IReportStatem
 									} else {
 										result = rangeRamtTotal;
 									}
-									targetDto = handleOperator(targetDto, result, null, null, null, null, result,
-											prevOperator);
+									targetDto = handleOperator(targetDto, result, null, null, null, null, result, prevOperator);
 								}
 								numString = "";
 								prevOperator = null;
@@ -293,46 +314,54 @@ public class ReportStatementService extends BaseService implements IReportStatem
 								// int latestLineNo =
 								// Integer.parseInt(String.valueOf(numString.charAt(numString.length()
 								// - 1)));
-//								ReportStatementDto prevLineDto = getAmountOfLine(dtoList, startLine);
+								// ReportStatementDto prevLineDto =
+								// getAmountOfLine(dtoList, startLine);
 								ReportStatementDto lineDto = getAmountOfLine(dtoList, Integer.parseInt(numString));
 								if (coltype.equals(ColType.L)) {
-//									if (null != prevLineDto) {
-//										targetDto = handleOperator(targetDto, prevLineDto.getcBal(),
-//												prevLineDto.getoBal(), prevLineDto.getAmt(), prevLineDto.getBfAmount(),
-//												prevLineDto.getTotal(), null, "+");
-//									}
-//
-//									targetDto = handleOperator(targetDto, lineDto.getcBal(), lineDto.getoBal(),
-//											lineDto.getAmt(), lineDto.getBfAmount(), lineDto.getTotal(), null,
-//											prevOperator);
-//								} else if (coltype.equals(ColType.R)) {
-//									if (null != prevLineDto) {
-//										targetDto = handleOperator(targetDto, null, null, null, null, null,
-//												prevLineDto.getrAmt(), "+");
-//									}
-//
-//									targetDto = handleOperator(targetDto, null, null, null, null, null,
-//											lineDto.getrAmt(), prevOperator);
-//								} else if (coltype.equals(ColType.B)) {
-//									if (null != prevLineDto) {
-//										targetDto = handleOperator(targetDto, prevLineDto.getcBal(), null, null, null,
-//												null, prevLineDto.getrAmt(), "+");
-//									}
-//
-//									targetDto = handleOperator(targetDto, lineDto.getcBal(), null, null, null, null,
-//											lineDto.getrAmt(), prevOperator);
-//								}
+									// if (null != prevLineDto) {
+									// targetDto = handleOperator(targetDto,
+									// prevLineDto.getcBal(),
+									// prevLineDto.getoBal(),
+									// prevLineDto.getAmt(),
+									// prevLineDto.getBfAmount(),
+									// prevLineDto.getTotal(), null, "+");
+									// }
+									//
+									// targetDto = handleOperator(targetDto,
+									// lineDto.getcBal(), lineDto.getoBal(),
+									// lineDto.getAmt(), lineDto.getBfAmount(),
+									// lineDto.getTotal(), null,
+									// prevOperator);
+									// } else if (coltype.equals(ColType.R)) {
+									// if (null != prevLineDto) {
+									// targetDto = handleOperator(targetDto,
+									// null, null, null, null, null,
+									// prevLineDto.getrAmt(), "+");
+									// }
+									//
+									// targetDto = handleOperator(targetDto,
+									// null, null, null, null, null,
+									// lineDto.getrAmt(), prevOperator);
+									// } else if (coltype.equals(ColType.B)) {
+									// if (null != prevLineDto) {
+									// targetDto = handleOperator(targetDto,
+									// prevLineDto.getcBal(), null, null, null,
+									// null, prevLineDto.getrAmt(), "+");
+									// }
+									//
+									// targetDto = handleOperator(targetDto,
+									// lineDto.getcBal(), null, null, null,
+									// null,
+									// lineDto.getrAmt(), prevOperator);
+									// }
 
-									targetDto = handleOperator(targetDto, lineDto.getcBal(), lineDto.getoBal(),
-											lineDto.getAmt(), lineDto.getBfAmount(), lineDto.getTotal(), null,
+									targetDto = handleOperator(targetDto, lineDto.getcBal(), lineDto.getoBal(), lineDto.getAmt(), lineDto.getBfAmount(), lineDto.getTotal(), null,
 											prevOperator);
 								} else if (coltype.equals(ColType.R)) {
-									targetDto = handleOperator(targetDto, lineDto.getcBal(), lineDto.getoBal(),
-											lineDto.getAmt(), lineDto.getBfAmount(), lineDto.getTotal(),
+									targetDto = handleOperator(targetDto, lineDto.getcBal(), lineDto.getoBal(), lineDto.getAmt(), lineDto.getBfAmount(), lineDto.getTotal(),
 											lineDto.getrAmt(), prevOperator);
 								} else if (coltype.equals(ColType.B)) {
-									targetDto = handleOperator(targetDto, lineDto.getcBal(), null, null, null, null,
-											lineDto.getrAmt(), prevOperator);
+									targetDto = handleOperator(targetDto, lineDto.getcBal(), null, null, null, null, lineDto.getrAmt(), prevOperator);
 								}
 								prevOperator = null;
 								numString = "";
@@ -344,16 +373,13 @@ public class ReportStatementService extends BaseService implements IReportStatem
 						// it is a raw number
 						if (prevOperator != null) {
 							if (coltype.equals(ColType.L)) {
-								targetDto = handleOperator(targetDto, new BigDecimal(numString),
-										new BigDecimal(numString), new BigDecimal(numString), new BigDecimal(numString),
+								targetDto = handleOperator(targetDto, new BigDecimal(numString), new BigDecimal(numString), new BigDecimal(numString), new BigDecimal(numString),
 										new BigDecimal(numString), null, prevOperator);
 							} else if (coltype.equals(ColType.R)) {
-								targetDto = handleOperator(targetDto, new BigDecimal(numString),
-										new BigDecimal(numString), new BigDecimal(numString), new BigDecimal(numString),
+								targetDto = handleOperator(targetDto, new BigDecimal(numString), new BigDecimal(numString), new BigDecimal(numString), new BigDecimal(numString),
 										new BigDecimal(numString), new BigDecimal(numString), prevOperator);
 							} else if (coltype.equals(ColType.B)) {
-								targetDto = handleOperator(targetDto, new BigDecimal(numString), null, null, null, null,
-										new BigDecimal(numString), prevOperator);
+								targetDto = handleOperator(targetDto, new BigDecimal(numString), null, null, null, null, new BigDecimal(numString), prevOperator);
 
 							}
 							prevOperator = null;
@@ -393,7 +419,7 @@ public class ReportStatementService extends BaseService implements IReportStatem
 				continue;
 			} else if (currentType.equals(FIType.OPERATOR)) {
 				prevOperator = currentChar;
-//				startLine = Integer.parseInt(numString);
+				// startLine = Integer.parseInt(numString);
 				numString = "";
 				continue;
 			} else if (currentType.equals(FIType.COMMADOT)) {
@@ -415,8 +441,8 @@ public class ReportStatementService extends BaseService implements IReportStatem
 		return null;
 	}
 
-	private ReportStatementDto handleOperator(ReportStatementDto resultDto, BigDecimal cbal, BigDecimal obal,
-			BigDecimal amt, BigDecimal bfamt, BigDecimal total, BigDecimal ramt, String prevOperator) throws Exception {
+	private ReportStatementDto handleOperator(ReportStatementDto resultDto, BigDecimal cbal, BigDecimal obal, BigDecimal amt, BigDecimal bfamt, BigDecimal total, BigDecimal ramt,
+			String prevOperator) throws Exception {
 		if (prevOperator != null) {
 			if (prevOperator.equals("+")) {
 				if (cbal != null)

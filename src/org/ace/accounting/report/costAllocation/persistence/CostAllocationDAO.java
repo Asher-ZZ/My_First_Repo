@@ -70,17 +70,25 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 		cal.set(Calendar.DAY_OF_MONTH, 1);
 		Date reportDate = cal.getTime();
 
+		String mm = BusinessUtil.getBudgetInfo(reportDate, 3);
+
 		String budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
 
 		String queryMonth = "";
-		String localMonth = BusinessUtil.getMonthStatus(m);
+		// String localMonth = BusinessUtil.getMonthStatus(m);
+
+		String localMonth = "M" + mm;
+
 		if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-			queryMonth = BusinessUtil.getMonthSRCStatus(m);
+			// queryMonth = BusinessUtil.getMonthSRCStatus(m);
+			queryMonth = "MSRC" + mm;
 		} else {
 			if (!currencyConverted) {
-				queryMonth = BusinessUtil.getMonthStatus(m);
+				// queryMonth = BusinessUtil.getMonthStatus(m);
+				queryMonth = "M" + mm;
 			} else {
-				queryMonth = BusinessUtil.getMonthSRCStatus(m);
+				// queryMonth = BusinessUtil.getMonthSRCStatus(m);
+				queryMonth = "MSRC" + mm;
 			}
 
 		}
@@ -94,28 +102,55 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 		}
 		dept = dept.substring(0, dept.length() - 1);
 		strDept = strDept.substring(0, strDept.length() - 1);
-
+		StringBuffer queryString = null;
 		try {
 			logger.debug("findCostAllocationReport()method has been started");
-			StringBuffer queryString = new StringBuffer("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID),");
-			queryString.append("(SELECT ACNAME FROM COA WHERE ID=ACODEID)AS ACNAME,");
-			queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
-			queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACCODE FROM COA WHERE ID=ACODEID)");
-			queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
-			queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
-			queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
-			queryString.append("(SELECT CUR FROM CUR where ID=CURRENCYID),");
-			queryString.append("(SELECT BRANCHCODE FROM BRANCH WHERE ID=BRANCHID)AS BRANCH,RATE, TOTAL, " + strDept + " FROM ");
-			queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
-			queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
-			queryString.append("cc.GROUPID AS ALCODEHEADID,");
-			queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID , ");
-			queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0 THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
-			queryString.append(" ELSE Round((SUM(v." + queryMonth + " )/SUM(v." + localMonth + " )),4) END as Rate  ");
-			queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
-			queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
-			queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.CURRENCYID,v.BRANCHID )  ");
-			queryString.append("P PIVOT  (SUM(BALANCE) FOR DCODE IN (" + dept + ")) AS PVT   where PVT.BUDGET=?1 ");
+
+			if (!currencyType.equals(CurrencyType.HOMECURRENCY)) {
+				queryString = new StringBuffer("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID) AS ACCODE,");
+				queryString.append("(SELECT ACNAME FROM COA WHERE ID=ACODEID)AS ACNAME,");
+				queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACCODE FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
+				queryString.append("(SELECT CUR FROM CUR where ID=CURRENCYID),");
+				queryString.append("(SELECT BRANCHCODE FROM BRANCH WHERE ID=BRANCHID)AS BRANCH,RATE, TOTAL, " + strDept + " FROM ");
+				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
+				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
+				queryString.append("cc.GROUPID AS ALCODEHEADID,");
+				queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID , ");
+				queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0 THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
+				queryString.append(" ELSE Round((SUM(v." + queryMonth + " )/SUM(v." + localMonth + " )),4) END as Rate  ");
+				queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
+				queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
+				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.CURRENCYID,v.BRANCHID )  ");
+				queryString.append("P PIVOT  (SUM(BALANCE) FOR DCODE IN (" + dept + ")) AS PVT   where PVT.BUDGET=?1 ");
+			} else {
+				queryString = new StringBuffer("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID) AS ACCODE,");
+				queryString.append("(SELECT ACNAME FROM COA WHERE ID=ACODEID)AS ACNAME,");
+				queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACCODE FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
+				queryString.append("(SELECT CUR FROM CUR where CUR='MMK'),");
+				queryString.append("(SELECT BRANCHCODE FROM BRANCH WHERE ID=BRANCHID)AS BRANCH,1 as RATE, TOTAL, " + strDept + " FROM ");
+				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
+				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
+				queryString.append("cc.GROUPID AS ALCODEHEADID,");
+				queryString.append("a.BUDGET , v.BRANCHID  ");
+				// queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID ,
+				// ");
+				// queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0
+				// THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
+				// queryString.append(" ELSE Round((SUM(v." + queryMonth + "
+				// )/SUM(v." + localMonth + " )),4) END as Rate ");
+				queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
+				queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
+				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.BRANCHID )  ");
+				queryString.append("P PIVOT  (SUM(BALANCE) FOR DCODE IN (" + dept + ")) AS PVT   where PVT.BUDGET=?1 ");
+			}
 
 			int index = 1;
 			if (branch != null) {
@@ -126,7 +161,7 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 				index++;
 				queryString.append(" AND PVT.CURRENCYID=?" + String.valueOf(index));
 			}
-
+			queryString.append(" order by ACCODE ");
 			Query q = em.createNativeQuery(queryString.toString());
 			q.setParameter("1", budgetYear);
 			index = 1;
@@ -189,16 +224,32 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 		cal.set(Calendar.DAY_OF_MONTH, 1);
 		Date reportDate = cal.getTime();
 		String budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
-
+		String mm = BusinessUtil.getBudgetInfo(reportDate, 3);
+		/*
+		 * String queryMonth = ""; String localMonth =
+		 * BusinessUtil.getMonthStatus(m); if
+		 * (currencyType.equals(CurrencyType.HOMECURRENCY)) { queryMonth =
+		 * BusinessUtil.getMonthSRCStatus(m); } else { if (!currencyConverted) {
+		 * queryMonth = BusinessUtil.getMonthStatus(m); } else { queryMonth =
+		 * BusinessUtil.getMonthSRCStatus(m); }
+		 * 
+		 * }
+		 */
 		String queryMonth = "";
-		String localMonth = BusinessUtil.getMonthStatus(m);
+		// String localMonth = BusinessUtil.getMonthStatus(m);
+
+		String localMonth = "M" + mm;
+
 		if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-			queryMonth = BusinessUtil.getMonthSRCStatus(m);
+			// queryMonth = BusinessUtil.getMonthSRCStatus(m);
+			queryMonth = "MSRC" + mm;
 		} else {
 			if (!currencyConverted) {
-				queryMonth = BusinessUtil.getMonthStatus(m);
+				// queryMonth = BusinessUtil.getMonthStatus(m);
+				queryMonth = "M" + mm;
 			} else {
-				queryMonth = BusinessUtil.getMonthSRCStatus(m);
+				// queryMonth = BusinessUtil.getMonthSRCStatus(m);
+				queryMonth = "MSRC" + mm;
 			}
 
 		}
@@ -236,21 +287,40 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 
 			// ACode,Balance,ACType,cur,Rate
 			StringBuffer queryString = new StringBuffer();
-			queryString.append("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID) AS ACCODE,BALANCE,");
-			queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
-			queryString.append("(SELECT CUR FROM CUR where ID=CURRENCYID)AS CURRENCY,");
-			queryString.append(" RATE FROM ");
-			queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
-			queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
-			queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID , ");
-			queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0 THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
-			queryString.append(" ELSE Round((SUM(v." + queryMonth + " )/SUM(v." + localMonth + " )),4) END as Rate  ");
-			queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
-			queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
-			queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,v.CURRENCYID,v.BRANCHID )  ");
-			queryString.append("P where P.BUDGET=?1 ");
-			queryString.append("AND P.BALANCE > 0");
-
+			if (!currencyType.equals(CurrencyType.HOMECURRENCY)) {
+				queryString.append("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID) AS ACCODE,BALANCE,");
+				queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
+				queryString.append("(SELECT CUR FROM CUR where ID=CURRENCYID)AS CURRENCY,");
+				queryString.append(" RATE FROM ");
+				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
+				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
+				queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID , ");
+				queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0 THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
+				queryString.append(" ELSE Round((SUM(v." + queryMonth + " )/SUM(v." + localMonth + " )),4) END as Rate  ");
+				queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
+				queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
+				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,v.CURRENCYID,v.BRANCHID )  ");
+				queryString.append("P where P.BUDGET=?1 ");
+				queryString.append("AND P.BALANCE <> 0");
+			} else {
+				queryString.append("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID) AS ACCODE,BALANCE,");
+				queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
+				queryString.append("(SELECT CUR FROM CUR where  CUR='MMK')AS CURRENCY,");
+				queryString.append(" RATE FROM ");
+				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
+				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
+				queryString.append("a.BUDGET  , v.BRANCHID , ");
+				// queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0
+				// THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
+				// queryString.append(" ELSE Round((SUM(v." + queryMonth + "
+				// )/SUM(v." + localMonth + " )),4) END as Rate ");
+				queryString.append("1 as Rate ");
+				queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
+				queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
+				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,v.BRANCHID )  ");
+				queryString.append("P where P.BUDGET=?1 ");
+				queryString.append("AND P.BALANCE <> 0");
+			}
 			int index = 1;
 			if (branch != null) {
 				index++;
@@ -309,16 +379,29 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 		cal.set(Calendar.DAY_OF_MONTH, 1);
 		Date reportDate = cal.getTime();
 		String budgetYear = BusinessUtil.getBudgetInfo(reportDate, 2);
-
+		String mm = BusinessUtil.getBudgetInfo(reportDate, 3);
 		String queryMonth = "";
-		String localMonth = BusinessUtil.getMonthStatus(m);
+		/*
+		 * String localMonth = BusinessUtil.getMonthStatus(m); if
+		 * (currencyType.equals(CurrencyType.HOMECURRENCY)) { queryMonth =
+		 * BusinessUtil.getMonthSRCStatus(m); } else { if (!currencyConverted) {
+		 * queryMonth = BusinessUtil.getMonthStatus(m); } else { queryMonth =
+		 * BusinessUtil.getMonthSRCStatus(m); }
+		 * 
+		 * }
+		 */
+		String localMonth = "M" + mm;
+
 		if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
-			queryMonth = BusinessUtil.getMonthSRCStatus(m);
+			// queryMonth = BusinessUtil.getMonthSRCStatus(m);
+			queryMonth = "MSRC" + mm;
 		} else {
 			if (!currencyConverted) {
-				queryMonth = BusinessUtil.getMonthStatus(m);
+				// queryMonth = BusinessUtil.getMonthStatus(m);
+				queryMonth = "M" + mm;
 			} else {
-				queryMonth = BusinessUtil.getMonthSRCStatus(m);
+				// queryMonth = BusinessUtil.getMonthSRCStatus(m);
+				queryMonth = "MSRC" + mm;
 			}
 
 		}
@@ -339,27 +422,53 @@ public class CostAllocationDAO extends BasicDAO implements ICostAllocationDAO {
 		try {
 			logger.debug("findAllocateProcessByDept()method has been started");
 			StringBuffer queryString = new StringBuffer();
-			queryString.append("Select HACODE,Cur, Rate," + groupDept + " FROM(");
-			queryString.append("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID)AS ACCODE,");
-			queryString.append("(SELECT ACNAME FROM COA WHERE ID=ACODEID)AS ACNAME,");
-			queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
-			queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACCODE FROM COA WHERE ID=ACODEID)");
-			queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
-			queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
-			queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
-			queryString.append("(SELECT CUR FROM CUR where ID=CURRENCYID) AS Cur,");
-			queryString.append("RATE, TOTAL, " + strDept + " FROM ");
-			queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
-			queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
-			queryString.append("cc.GROUPID AS ALCODEHEADID,");
-			queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID , ");
-			queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0 THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
-			queryString.append(" ELSE Round((SUM(v." + queryMonth + " )/SUM(v." + localMonth + " )),4) END as Rate  ");
-			queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
-			queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
-			queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.CURRENCYID,v.BRANCHID )  ");
-			queryString.append("P PIVOT  (SUM(BALANCE) FOR DCODE IN (" + dept + ")) AS PVT   where PVT.BUDGET=?1 ");
+			if (!currencyType.equals(CurrencyType.HOMECURRENCY)) {
+				queryString.append("Select HACODE,Cur, Rate," + groupDept + " FROM(");
+				queryString.append("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID)AS ACCODE,");
+				queryString.append("(SELECT ACNAME FROM COA WHERE ID=ACODEID)AS ACNAME,");
+				queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACCODE FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
+				queryString.append("(SELECT CUR FROM CUR where ID=CURRENCYID) AS Cur,");
+				queryString.append("RATE, TOTAL, " + strDept + " FROM ");
+				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
+				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
+				queryString.append("cc.GROUPID AS ALCODEHEADID,");
+				queryString.append("a.BUDGET , v.CURRENCYID , v.BRANCHID , ");
+				queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0 THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
+				queryString.append(" ELSE Round((SUM(v." + queryMonth + " )/SUM(v." + localMonth + " )),4) END as Rate  ");
+				queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
+				queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
+				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.CURRENCYID,v.BRANCHID )  ");
+				queryString.append("P PIVOT  (SUM(BALANCE) FOR DCODE IN (" + dept + ")) AS PVT   where PVT.BUDGET=?1 ");
+			} else {
+				queryString.append("Select HACODE,Cur, Rate," + groupDept + " FROM(");
+				queryString.append("SELECT (SELECT ACCODE FROM COA WHERE ID = ACODEID)AS ACCODE,");
+				queryString.append("(SELECT ACNAME FROM COA WHERE ID=ACODEID)AS ACNAME,");
+				queryString.append("(SELECT ACTYPE FROM COA WHERE ID=ACODEID)AS ACTYPE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACCODE FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACCODE FROM COA WHERE ID=ALCODEHEADID) END ) AS HACODE,");
+				queryString.append("(CASE WHEN ALCODEHEADID IS NULL THEN (SELECT ACNAME FROM COA WHERE ID=ACODEID)");
+				queryString.append("ELSE (SELECT ACNAME FROM COA WHERE ID=ALCODEHEADID) END ) AS HACNAME,");
+				queryString.append("(SELECT CUR FROM CUR where cur = 'MMK') AS Cur,");
+				queryString.append("RATE, TOTAL, " + strDept + " FROM ");
+				queryString.append("(SELECT (SUM(v." + queryMonth + ")* a.AMTPERCENT)/a.BASEDON AS BALANCE,");
+				queryString.append("d.DCODE,a.COAID as ACODEID,SUM(v." + queryMonth + " ) AS TOTAL ,");
+				queryString.append("cc.GROUPID AS ALCODEHEADID,");
+				queryString.append("a.BUDGET , v.BRANCHID , ");
+				queryString.append("1 as Rate ");
 
+				// queryString.append("CASE WHEN SUM(v." + localMonth + ")= 0
+				// THEN Round((SUM(v. " + queryMonth + " )/1),2) ");
+				// queryString.append(" ELSE Round((SUM(v." + queryMonth + "
+				// )/SUM(v." + localMonth + " )),4) END as Rate ");
+				queryString.append("FROM VW_CCOA v JOIN ALLOCATE_CODE a   ON v.COAID=a.COAID AND v.BUDGET=a.BUDGET ");
+				queryString.append("JOIN COA cc   ON cc.ID=a.COAID   JOIN DEPTCODE d ON d.ID=a.DEPARTMENTID ");
+				queryString.append("GROUP BY v.COAID,a.COAID,a.AMTPERCENT,a.BASEDON,d.DCODE,a.BUDGET,cc.GROUPID,cc.HEADID,v.BRANCHID )  ");
+				queryString.append("P PIVOT  (SUM(BALANCE) FOR DCODE IN (" + dept + ")) AS PVT   where PVT.BUDGET=?1 ");
+			}
 			int index = 1;
 			if (branch != null) {
 				index++;

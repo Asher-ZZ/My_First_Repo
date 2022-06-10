@@ -21,6 +21,7 @@ import org.ace.accounting.system.chartaccount.persistence.interfaces.ICcoaDAO;
 import org.ace.accounting.system.chartaccount.persistence.interfaces.ICoaDAO;
 import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
 import org.ace.accounting.system.currency.Currency;
+import org.ace.accounting.system.department.Department;
 import org.ace.java.component.SystemException;
 import org.ace.java.component.persistence.exception.DAOException;
 import org.ace.java.component.service.BaseService;
@@ -268,5 +269,28 @@ public class CcoaService extends BaseService implements ICcoaService {
 
 		return list;
 	}
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void updateCCOAByAllBranch(CurrencyChartOfAccount ccoa) {
+		try {
+			Department departmentId = null;
+			if (ccoa.getDepartment() != null)
+				departmentId = ccoa.getDepartment();
+			ccoaDAO.updateByBranch(ccoa.getAcName(),ccoa.getCoa().getAcCode(), ccoa.getBranch().getBranchCode(),departmentId);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Failed to update a ", e);
+		}
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<CurrencyChartOfAccount> findCCOAforBranchClosing(String branchId)throws SystemException{
+		try {
+			return ccoaDAO.findCCOAforBranchClosing(branchId);
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Fail to find CCOA");
+		}
+	}
+	
 
 }

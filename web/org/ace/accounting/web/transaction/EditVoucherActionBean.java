@@ -1,6 +1,7 @@
 package org.ace.accounting.web.transaction;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -13,9 +14,11 @@ import javax.faces.context.FacesContext;
 
 import org.ace.accounting.common.VoucherType;
 import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.dto.EditVoucherDto;
 import org.ace.accounting.process.interfaces.IUserProcessService;
+import org.ace.accounting.role.Role;
 import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.chartaccount.CurrencyChartOfAccount;
 import org.ace.accounting.system.coasetup.service.interfaces.ICOASetupService;
@@ -26,7 +29,9 @@ import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
 import org.ace.accounting.system.trantype.TranCode;
 import org.ace.accounting.system.trantype.TranType;
 import org.ace.accounting.system.trantype.service.interfaces.ITranTypeService;
+import org.ace.accounting.user.User;
 import org.ace.java.component.SystemException;
+import org.ace.java.component.service.PasswordCodecHandler;
 import org.ace.java.web.common.BaseBean;
 import org.primefaces.PrimeFaces;
 import org.primefaces.component.datatable.DataTable;
@@ -74,7 +79,13 @@ public class EditVoucherActionBean extends BaseBean {
 	public void setCoaSetupService(ICOASetupService coaSetupService) {
 		this.coaSetupService = coaSetupService;
 	}
-	
+
+	@ManagedProperty(value = "#{PasswordCodecHandler}")
+	private PasswordCodecHandler codecHandler;
+
+	public void setCodecHandler(PasswordCodecHandler codecHandler) {
+		this.codecHandler = codecHandler;
+	}
 
 	public final String formID = "voucherEditForm";
 	private VoucherType voucherType;
@@ -101,11 +112,16 @@ public class EditVoucherActionBean extends BaseBean {
 	private Date todayDate;
 	private Date minDate;
 	private boolean admin;
+	private BigDecimal rate;
 
-	
+	private String editPassword;
+	private boolean isEdit;
+	private Date beforeBudgetSDate;
+	private boolean isAllDelete;
+
 	@PostConstruct
 	public void init() {
-		
+
 		// cashAccountList = coaSetupService.findAllCashAccount();
 		createNewEditVoucher();
 		voucherType = VoucherType.CASH;
@@ -113,8 +129,11 @@ public class EditVoucherActionBean extends BaseBean {
 		todayDate = new Date();
 		admin = userProcessService.getLoginUser().isAdmin();
 		minDate = BusinessUtil.getBackDate();
+		beforeBudgetSDate = BusinessUtil.getBudgetStartDate();
+		isEdit = false;
+		deleteAll = false;
+		isAllDelete = false;
 	}
-	
 
 	public void rebindData() {
 		currencyList = currencyService.findAllCurrency();
@@ -126,6 +145,7 @@ public class EditVoucherActionBean extends BaseBean {
 		selectVoucherNo = false;
 		currency = null;
 		voucherNo = null;
+		rate = BigDecimal.ZERO;
 		branch = new Branch();
 		currencyList = new ArrayList<Currency>();
 		// voucherNoList = new ArrayList<String>();
@@ -150,6 +170,7 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public void addNewVoucher() {
 		TranType tranType = new TranType();
+		BigDecimal homeAmt = BigDecimal.ZERO;
 		branch = userProcessService.getLoginUser().getBranch();
 		if (validateEditedVoucher()) {
 			createNew = false;
@@ -167,20 +188,27 @@ public class EditVoucherActionBean extends BaseBean {
 
 				}
 			}
+			homeAmt = editVoucherDto.getLocalAmount().multiply(rate).setScale(2, RoundingMode.HALF_UP);
 			editVoucherDto.setTranType(tranType);
 			editVoucherDto.seteNo(voucherNo);
 			editVoucherDto.setCurrency(currency);
+			editVoucherDto.setHomeAmount(homeAmt);
 			editVoucherDto.setReverse(false);
 			editVoucherDto.setBranch(branch);
+			editVoucherDto.setRate(rate);
 			voucherList.add(editVoucherDto);
 			createNew = false;
 			editedData = false;
 			editVoucherDto = new EditVoucherDto();
+
 		}
 	}
 
 	public void updateVoucher() {
 		TranType tranType = null;
+		BigDecimal homeAmt = BigDecimal.ZERO;
+		editVoucherDto.setSettlementDate(settlementDate);
+
 		if (validateEditedVoucher()) {
 			createNew = false;
 			if (voucherType.equals(VoucherType.JOURNAL)) {
@@ -196,8 +224,13 @@ public class EditVoucherActionBean extends BaseBean {
 					tranType = tranTypeService.findByTransCode(TranCode.CSCREDIT);
 				}
 			}
+			homeAmt = editVoucherDto.getLocalAmount().multiply(rate).setScale(2, RoundingMode.HALF_UP);
 			editVoucherDto.setTranType(tranType);
 			editVoucherDto.setCurrency(currency);
+			// editVoucherDto.setRate(editVoucherDto.getRate());
+			editVoucherDto.setHomeAmount(homeAmt);
+			editVoucherDto.setRate(rate);
+
 			cancelNewVoucher();
 		}
 
@@ -212,17 +245,48 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public void saveVoucher() {
 		try {
-			if (validateVoucher()) {
+			if (!isEdit) {
+				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, this.getSettlementDate());
+				if (pwdControl) {
+					PrimeFaces.current().executeScript("PF('passwordDialog').show();");
+					isEdit = false;
+				} else {
+					isEdit = true;
+				}
 
-				voucherList.forEach(voucher -> {
-					voucher.setSettlementDate(settlementDate);
-					voucher.setRate(oldVoucherList.get(0).getRate());
-				});
-				tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
-				addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
-				createNewEditVoucher();
-				rebindData();
+				if (isEdit) {
+					if (validateVoucher()) {
+						voucherList.forEach(voucher -> {
+							voucher.setSettlementDate(settlementDate);
+							voucher.setRate(voucherList.get(0).getRate());
+						});
+
+						tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
+						addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+						voucherType = VoucherType.CASH;
+						createNewEditVoucher();
+						rebindData();
+					}
+				}
+
+			} else {
+				if (validateVoucher()) {
+					voucherList.forEach(voucher -> {
+						voucher.setSettlementDate(settlementDate);
+						voucher.setRate(voucherList.get(0).getRate());
+					});
+
+					tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
+					addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+					voucherType = VoucherType.CASH;
+					createNewEditVoucher();
+					rebindData();
+				}
+
 			}
+
+			isEdit = false;
 		} catch (SystemException e) {
 			handleSysException(e);
 		}
@@ -267,18 +331,47 @@ public class EditVoucherActionBean extends BaseBean {
 	public void deleteCurrentVoucher() {
 		voucherList.remove(editVoucherDto);
 		cancelNewVoucher();
+		rebindData();
 	}
 
 	public void deleteAllVoucher() {
 		try {
-			tlfService.reverseVoucher(oldVoucherList, true, voucherType);
-			addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
-			createNewEditVoucher();
-			rebindData();
+			if (deleteAll) {
+				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, this.getSettlementDate());
+				if (pwdControl) {
+					PrimeFaces.current().executeScript("PF('passwordDialog').show();");
+					isEdit = false;
+					isAllDelete = true;
+				} else {
+					isEdit = true;
+				}
+
+				if (isEdit) {
+					tlfService.reverseVoucher(oldVoucherList, true, voucherType);
+					addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
+					voucherType = VoucherType.CASH;
+					createNewEditVoucher();
+					rebindData();
+				}
+			} else {
+				tlfService.reverseVoucher(oldVoucherList, true, voucherType);
+				addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
+				voucherType = VoucherType.CASH;
+				createNewEditVoucher();
+				rebindData();
+			}
+			// isEdit = false;
+			// isAllDelete = true;
 		} catch (SystemException e) {
 			handleSysException(e);
 		}
 
+	}
+
+	public void removeTranType() {
+		voucherType = VoucherType.CASH;
+		createNewEditVoucher();
 	}
 
 	public boolean validateVoucher() {
@@ -300,6 +393,8 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public boolean validateEditedVoucher() {
 		boolean valid = true;
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 		if (editVoucherDto.getCcoa() == null) {
 			addErrorMessage(formID + ":accountCode", MessageId.REQUIRED, "Account Code");
 			valid = false;
@@ -313,7 +408,23 @@ public class EditVoucherActionBean extends BaseBean {
 			addErrorMessage(formID + ":narration", MessageId.REQUIRED, "Narration");
 			valid = false;
 		}
+
+		if (this.getSettlementDate().before(budgetStartDate) || this.getSettlementDate().after(budgetEndDate)) {
+			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
+			valid = false;
+		}
+
+		/*
+		 * if (this.getSettlementDate().after(minDate)) { addInfoMessage(null,
+		 * MessageId.VALID_VOUCHER_DATE,
+		 * DateUtils.formatDateToString(budgetStartDate),
+		 * DateUtils.formatDateToString(budgetEndDate)); valid = false;
+		 * 
+		 * }
+		 */
+
 		return valid;
+
 	}
 
 	public boolean isDebitAmountEqualCreditAmount() {
@@ -323,7 +434,7 @@ public class EditVoucherActionBean extends BaseBean {
 			if (dto.getTranType().getTranCode().equals(TranCode.CSCREDIT) || dto.getTranType().getTranCode().equals(TranCode.TRCREDIT)) {
 				creditAmount = creditAmount.add(dto.getLocalAmount());
 			} else {
-				debitAmount =debitAmount.add(dto.getLocalAmount());
+				debitAmount = debitAmount.add(dto.getLocalAmount());
 			}
 		}
 		return debitAmount.compareTo(creditAmount) == 0;
@@ -339,6 +450,8 @@ public class EditVoucherActionBean extends BaseBean {
 
 			this.currency = oldVoucherList.get(0).getCurrency();
 			this.settlementDate = oldVoucherList.get(0).getSettlementDate();
+			this.rate = oldVoucherList.get(0).getRate();
+
 			if (voucherType.equals(VoucherType.CASH)) {
 				cashAccount = tlfService.findCashAccountByVoucherNo(this.voucherNo);
 			}
@@ -356,6 +469,91 @@ public class EditVoucherActionBean extends BaseBean {
 			voucherNo = null;
 			selectVoucherNo = false;
 		}
+	}
+
+	public boolean validate() {
+		boolean valid = true;
+
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if (!isValidVoucherDate()) {
+			valid = false;
+			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
+		}
+		return valid;
+	}
+
+	public void authenticatePage() {
+		if (isEditUser()) {
+			if (authenticate(this.editPassword)) {
+				PrimeFaces.current().executeScript("PF('passwordDialog').hide();");
+				if (!isEdit) {
+					if (isAllDelete) {
+						tlfService.reverseVoucher(oldVoucherList, true, voucherType);
+						addInfoMessage(null, MessageId.DELETE_SUCCESS, "All The Voucher");
+						voucherType = VoucherType.CASH;
+						createNewEditVoucher();
+						rebindData();
+						isAllDelete = false;
+					} else {
+						if (validateVoucher()) {
+							voucherList.forEach(voucher -> {
+								voucher.setSettlementDate(settlementDate);
+								voucher.setRate(voucherList.get(0).getRate());
+							});
+
+							tlfService.updateVoucher(oldVoucherList, voucherList, voucherType);
+							addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+							voucherType = VoucherType.CASH;
+							createNewEditVoucher();
+							rebindData();
+						}
+					}
+				}
+			} else {
+				addErrorMessage("passwordForm:password", MessageId.WRONG_PASSWORD);
+			}
+
+		} else {
+			addErrorMessage("passwordForm:password", MessageId.INVALID_USER);
+		}
+
+	}
+
+	public boolean isEditUser() {
+		User user = userProcessService.getLoginUser();
+
+		if (null != user && user.getBranch().getBranchCode().equals("001")) {
+			for (Role userRole : user.getRoles()) {
+				if (userRole.getName().equalsIgnoreCase("admin")) {
+					return true;
+				}
+			}
+		} else {
+			return false;
+		}
+
+		return false;
+
+	}
+
+	public String returnDashBoard() {
+		return "home.xhtml?faces-redirect=true";
+	}
+
+	private boolean authenticate(String password) {
+		String decodedPassword = BusinessUtil.getVoucherEditPassword();
+		String encodedPassword = codecHandler.encode(password);
+		return decodedPassword.equals(encodedPassword);
+
+	}
+
+	public boolean isValidVoucherDate() {
+		boolean validate = false;
+		if ((editVoucherDto.getSettlementDate().after(minDate))) {
+			validate = true;
+		}
+		return validate;
 	}
 
 	public boolean isEditedData() {
@@ -506,6 +704,38 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public boolean isAdmin() {
 		return admin;
+	}
+
+	public BigDecimal getRate() {
+		return rate;
+	}
+
+	public void setRate(BigDecimal rate) {
+		this.rate = rate;
+	}
+
+	public boolean isEdit() {
+		return isEdit;
+	}
+
+	public String getEditPassword() {
+		return editPassword;
+	}
+
+	public void setEditPassword(String editPassword) {
+		this.editPassword = editPassword;
+	}
+
+	public Date getBeforeBudgetSDate() {
+		return beforeBudgetSDate;
+	}
+
+	public boolean isAllDelete() {
+		return isAllDelete;
+	}
+
+	public void setAllDelete(boolean isAllDelete) {
+		this.isAllDelete = isAllDelete;
 	}
 
 }

@@ -17,65 +17,69 @@
 		<p:menubar autoDisplay="false" rendered="#{empty sessionScope.LoginUser ? false : true}" >
 			<p:menuitem action="home" ajax="false" immediate="true" value="Home" />
 			<p:submenu label="Setup Entry" rendered="#{LoginBean.hasPermission('Setup Entry')}">
-			<p:menuitem action="coaCodeEntry" ajax="false"  value="COA Code Entry" />
-			<p:menuitem action="branchCOACodeEntry" ajax="false" value="Branch COA Code Entry" />
-			<p:menuitem action="currencyCodeEntry" ajax="false" value="Currency Code Entry" />
-			<p:menuitem action="departmentCodeEntry" ajax="false"  value="Department Code Entry" />
-			<p:submenu label="Currency Rate Entry" >
-			<p:menuitem action="dailyRate" ajax="false" value="Daily Rate" />
-			<p:menuitem action="monthlyRate" ajax="false"  value="Monthly Rate" />
+			<p:menuitem action="coaCodeEntry" ajax="false"  value="COA Code Entry" rendered="#{LoginBean.hasSubmenuPermission('COA Code Entry')}" />
+			<p:menuitem action="branchCOACodeEntry" ajax="false" value="Branch COA Code Entry" rendered="#{LoginBean.hasSubmenuPermission('Branch COA Code Entry')}" />
+			<p:menuitem action="currencyCodeEntry" ajax="false" value="Currency Code Entry"  rendered="#{LoginBean.hasSubmenuPermission('Currency Code Entry')}" />
+			<p:menuitem action="departmentCodeEntry" ajax="false"  value="Department Code Entry" rendered="#{LoginBean.hasSubmenuPermission('Department Code Entry')}" />
+			<p:submenu label="Currency Rate Entry" rendered="#{LoginBean.hasPermission('Setup Entry')}" >
+			<p:menuitem action="dailyRate" ajax="false" value="Daily Rate" rendered="#{LoginBean.hasSubmenuPermission('Daily Rate')}" />
+			<p:menuitem action="monthlyRate" ajax="false"  value="Monthly Rate" rendered="#{LoginBean.hasSubmenuPermission('Monthly Rate')}"  />
 			</p:submenu>
 			
 			<p:menuitem action="openingBalanceEntry" ajax="false" value="Opening Balance Entry" rendered="#{LoginBean.hasPermission('Setup Entry')}"/>
 			
-			<p:submenu label="Budget Entry">
-			<p:menuitem action="yearlyBudgetEntry" ajax="false" value="Yearly Budget Entry" rendered="#{LoginBean.hasPermission('Setup Entry')}"/>
-			<p:menuitem action="monthlyBudgetEntry" ajax="false" value="Monthly Budget Entry" />
-			<p:menuitem action="monthlyBudgetEntry(homeCurrency)" ajax="false" value="Monthly Budget Entry(Home Currency)" />
+			<p:submenu label="Budget Entry" rendered="#{LoginBean.hasPermission('Setup Entry')}">
+			<p:menuitem action="yearlyBudgetEntry" ajax="false" value="Yearly Budget Entry" rendered="#{LoginBean.hasSubmenuPermission('Yearly Budget Entry')}"/>
+			<p:menuitem action="monthlyBudgetEntry" ajax="false" value="Monthly Budget Entry" rendered="#{LoginBean.hasSubmenuPermission('Monthly Budget Entry')}" />
+			<p:menuitem action="monthlyBudgetEntry(homeCurrency)" ajax="false" value="Monthly Budget Entry(Home Currency)" rendered="#{LoginBean.hasSubmenuPermission('Monthly Budget Entry(Home Currency)')}" />
 			</p:submenu>
 			
-			<p:menuitem action="reportFormatEntry" ajax="false" value="Report Format Entry" rendered="#{LoginBean.hasPermission('Setup Entry')}"/>
-			<p:menuitem action="allocateCodeEntry" ajax="false"  value="Allocate Code Entry" rendered="#{LoginBean.hasPermission('Setup Entry')}"/>
+			<p:menuitem action="reportFormatEntry" ajax="false" value="Report Format Entry" rendered="#{LoginBean.hasSubmenuPermission('Report Format Entry')}"/>
+			<p:menuitem action="allocateCodeEntry" ajax="false"  value="Allocate Code Entry" rendered="#{LoginBean.hasSubmenuPermission('Allocate Code Entry')}"/>
 			<p:menuitem action="exchangeConfig" ajax="false"  value="Gain And Loss Configuration" rendered="#{LoginBean.hasPermission('Setup Entry')}"/>
 			<p:submenu label="System Setup" rendered="#{LoginBean.hasPermission('Setup Entry')}">
-			<p:menuitem action="branchEntry" ajax="false"  value="Branch Entry" />
-			<p:menuitem action="userEntry" ajax="false" value="User Entry" />
-			<p:menuitem action="roleEntry" ajax="false"  value="Role Entry" />
+			<p:menuitem action="branchEntry" ajax="false"  value="Branch Entry" rendered="#{LoginBean.hasSubmenuPermission('Branch Entry')}"/>
+			<p:menuitem action="userEntry" ajax="false" value="User Entry" rendered="#{LoginBean.hasSubmenuPermission('User Entry')}" />
+			<p:menuitem action="roleEntry" ajax="false"  value="Role Entry" rendered="#{LoginBean.hasSubmenuPermission('Role Entry')}" />
+			<p:menuitem action="passwordEntry" ajax="false"  value="Password Entry" />
 			</p:submenu>
 			</p:submenu>
 			
 			<p:submenu label="Transaction Entry" rendered="#{LoginBean.hasPermission('Transaction Entry')}">
-			<p:menuitem action="creditVoucher" ajax="false" value="Credit Voucher" />
-			<p:menuitem action="debitVoucher" ajax="false" value="Debit Voucher" />
-			<p:menuitem action="journalVoucher" ajax="false" value="Journal Voucher" />
-			<p:menuitem action="voucherEdit" ajax="false" value="Voucher Edit" />
+			<p:menuitem action="creditVoucher" ajax="false" value="Credit Voucher" rendered="#{LoginBean.hasSubmenuPermission('Credit Voucher')}" />
+			<p:menuitem action="debitVoucher" ajax="false" value="Debit Voucher" rendered="#{LoginBean.hasSubmenuPermission('Debit Voucher')}" />
+			<p:menuitem action="journalVoucher" ajax="false" value="Journal Voucher" rendered="#{LoginBean.hasSubmenuPermission('Journal Voucher')}" />
+			<p:menuitem action="voucherEdit" ajax="false" value="Voucher Edit" rendered="#{LoginBean.hasSubmenuPermission('Voucher Edit')}"  />
 			</p:submenu>
 			<p:submenu label="Enquiry" rendered="#{LoginBean.hasPermission('Enquiry')}">
-			<p:menuitem action="enquiryOnLedger" ajax="false" value="Enquiry On Ledger" />
+			<p:menuitem action="enquiryOnLedger" ajax="false" value="Enquiry On Ledger" rendered="#{LoginBean.hasSubmenuPermission('Enquiry On Ledger')}" />
 			</p:submenu>
 			<p:submenu label="Listing" rendered="#{LoginBean.hasPermission('Listing')}">
-			<p:menuitem action="vocherListing" ajax="false"  value="Voucher Listing" />
-			<p:menuitem action="accountLedgerListing" ajax="false" value="Account Ledger Listing" />
-			<p:menuitem action="generalLedgerListing" ajax="false" value="General Ledger Listing" />
-			<p:menuitem action="generalLedgerSummaryListing" ajax="false" value="General Ledger Summary &amp; Details Listing" />
-			<p:menuitem action="cashBookListing" ajax="false" value="Cash Book Listing" />
-			<p:menuitem action="coaListing" ajax="false" value="COA Listing" />
-			<p:menuitem action="voucherPrinting" ajax="false"  value="Voucher Printing" />
+			<p:menuitem action="vocherListing" ajax="false"  value="Voucher Listing" rendered="#{LoginBean.hasSubmenuPermission('Voucher Listing')}" />
+			<p:menuitem action="accountLedgerListing" ajax="false" value="Account Ledger Listing" rendered="#{LoginBean.hasSubmenuPermission('Account Ledger Listing')}" />
+			<p:menuitem action="generalLedgerListing" ajax="false" value="General Ledger Listing" rendered="#{LoginBean.hasSubmenuPermission('General Ledger Listing')}" />
+			<p:menuitem action="generalLedgerSummaryListing" ajax="false" value="General Ledger Summary &amp; Details Listing" rendered="#{LoginBean.hasSubmenuPermission('General Ledger Summary &amp; Details Listing')}" />
+			<p:menuitem action="cashBookListing" ajax="false" value="Cash Book Listing" rendered="#{LoginBean.hasSubmenuPermission('Cash Book Listing')}" />
+			<p:menuitem action="coaListing" ajax="false" value="COA Listing" rendered="#{LoginBean.hasSubmenuPermission('COA Listing')}" />
+			<p:menuitem action="voucherPrinting" ajax="false"  value="Voucher Printing" rendered="#{LoginBean.hasSubmenuPermission('Voucher Printing')}" />
+			<p:menuitem action="generalJournalListing" ajax="false"  value="General Journal" rendered="#{LoginBean.hasSubmenuPermission('General Journal')}" />
 			</p:submenu>
 			<p:submenu label="Posting" rendered="#{LoginBean.hasPermission('Posting')}">
-			<p:menuitem action="dailyPosting" ajax="false"  value="Daily Posting" />
-			<p:menuitem action="yearlyPosting" ajax="false" value="Yearly Posting" />
+			<p:menuitem action="dailyPosting" ajax="false"  value="Daily Posting" rendered="#{LoginBean.hasSubmenuPermission('Daily Posting')}" />
+			<p:menuitem action="dataCloning" ajax="false" value="Data Cloning" rendered="#{LoginBean.hasSubmenuPermission('Data Cloning')}" />
+			<p:menuitem action="ibsClosing" ajax="false"  value="IBS Closing" rendered="#{LoginBean.hasSubmenuPermission('IBS Closing')}" />
+			<p:menuitem action="yearlyPosting" ajax="false" value="Yearly Posting" rendered="#{LoginBean.hasSubmenuPermission('Yearly Posting')}" />
 			</p:submenu>
 			<p:submenu label="Reports" rendered="#{LoginBean.hasPermission('Reports')}">
-			<p:menuitem action="dayBook" ajax="false" value="Day Book" />
-			<p:menuitem action="bankCash" ajax="false" value="Bank Cash" />
-			<p:menuitem action="cleanCash" ajax="false" value="Clean Cash" />
-			<p:menuitem action="trialBalance" ajax="false" value="Trial Balance" />
-			<p:menuitem action="incomeAndExpenditure" ajax="false"  value="Income and Expenditure" />
-			<p:menuitem action="balanceSheet" ajax="false" value="Multi Spreadsheet Report" />
-			<p:menuitem action="reportStatement" ajax="false" value="Report Statement" />
-			<p:menuitem action="costAllocation" ajax="false" value="Cost Allocation" />
-			<p:menuitem action="rateDifference" ajax="false" value="Rate Difference" />
+			<p:menuitem action="dayBook" ajax="false" value="Day Book" rendered="#{LoginBean.hasSubmenuPermission('Day Book')}"  />
+			<p:menuitem action="bankCash" ajax="false" value="Bank Cash" rendered="#{LoginBean.hasSubmenuPermission('Bank Cash')}" />
+			<p:menuitem action="cleanCash" ajax="false" value="Clean Cash" rendered="#{LoginBean.hasSubmenuPermission('Clean Cash')}" />
+			<p:menuitem action="trialBalance" ajax="false" value="Trial Balance" rendered="#{LoginBean.hasSubmenuPermission('Trial Balance')}" />
+			<p:menuitem action="incomeAndExpenditure" ajax="false"  value="Income and Expenditure" rendered="#{LoginBean.hasSubmenuPermission('Income and Expenditure')}" />
+			<p:menuitem action="balanceSheet" ajax="false" value="Multi Spreadsheet Report" rendered="#{LoginBean.hasSubmenuPermission('Multi Spreadsheet Report')}" />
+			<p:menuitem action="reportStatement" ajax="false" value="Report Statement" rendered="#{LoginBean.hasSubmenuPermission('Report Statement')}" />
+			<p:menuitem action="costAllocation" ajax="false" value="Cost Allocation" rendered="#{LoginBean.hasSubmenuPermission('Cost Allocation')}" />
+			<p:menuitem action="rateDifference" ajax="false" value="Rate Difference" rendered="#{LoginBean.hasSubmenuPermission('Rate Difference')}" />
 			</p:submenu>
 		</p:menubar>
 	</h:form>

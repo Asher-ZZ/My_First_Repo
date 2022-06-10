@@ -46,12 +46,20 @@ public interface ITLFService {
 
 	public String addNewTlfByDto(List<JVdto> dtoList);
 
+	String getVoucherNoForVocherTypes(TranCode tranCode, Date settlementDate);
+
+	String getVoucherNoForVocherTypes(TranCode tranCode);
+
 	List<GainAndLossDTO> findGainAndLosttList(GainAndLossDTO dto);
 
 	List<BalanceSheetDTO> generateBalanceSheetByGroup() throws SystemException;
 
-	List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency) throws SystemException;
+	List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws SystemException;
+
+	List<BalanceSheetDTO> generateBalanceSheetByClone(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws SystemException;
 
 	List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws SystemException;
+
+	List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws SystemException;
 
 }

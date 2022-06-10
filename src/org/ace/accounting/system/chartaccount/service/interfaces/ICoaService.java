@@ -50,4 +50,6 @@ public interface ICoaService {
 	public List<LiabilitiesACDto> findLiabilitiesACDtos();
 
 	List<GenLedgerSummaryDTO> findGenLedgerSummaryCOAList(GenLedgerCriteria criteria) throws SystemException;
+	
+	List<ChartOfAccount> findForIbsCode(String ibsCode) throws SystemException;
 }

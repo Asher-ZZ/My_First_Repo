@@ -1,9 +1,11 @@
 package org.ace.accounting.dto;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-public class VLdto {
+public class VLdto implements Serializable {
+	private static final long serialVersionUID = 1L;
 	private Date settlementDate;
 	private String voucherNo;
 	private String acCode;
@@ -13,6 +15,7 @@ public class VLdto {
 	private BigDecimal exchangeRate;
 	private BigDecimal debit;
 	private BigDecimal credit;
+	private int srNo;
 
 	public VLdto(Date settlementDate, String voucherNo, String acCode, String acName, String narration, String curCode, BigDecimal exchangeRate, BigDecimal debit,
 			BigDecimal credit) {
@@ -23,6 +26,12 @@ public class VLdto {
 		this.narration = narration;
 		this.curCode = curCode;
 		this.exchangeRate = exchangeRate;
+		this.debit = debit;
+		this.credit = credit;
+	}
+
+	public VLdto(BigDecimal debit, BigDecimal credit) {
+		super();
 		this.debit = debit;
 		this.credit = credit;
 	}
@@ -98,4 +107,13 @@ public class VLdto {
 	public String getNarration() {
 		return narration;
 	}
+
+	public int getSrNo() {
+		return srNo;
+	}
+
+	public void setSrNo(int srNo) {
+		this.srNo = srNo;
+	}
+
 }

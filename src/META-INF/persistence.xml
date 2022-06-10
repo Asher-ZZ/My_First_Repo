@@ -11,6 +11,8 @@
     <class>org.ace.accounting.system.coasetup.COASetup</class>
 	<class>org.ace.accounting.system.chartaccount.CurrencyChartOfAccount</class>
 	<class>org.ace.accounting.system.chartaccount.CcoaHistory</class>
+	<class>org.ace.accounting.system.chartaccount.CcoaClone</class>
+	<class>org.ace.accounting.system.tlfhist.TLFCLONE</class>
 	<class>org.ace.accounting.system.branch.Branch</class>
 	<class>org.ace.accounting.system.currency.Currency</class>
 	<class>org.ace.accounting.system.rateinfo.RateInfo</class>
@@ -22,7 +24,8 @@
 	<class>org.ace.accounting.system.formatfile.FormatFile</class>
 	<class>org.ace.java.component.idgen.IDGen</class>
 	<class>org.ace.accounting.system.systempost.SystemPost</class>
-	<class>org.ace.accounting.system.setup.Setup</class>	
+	<class>org.ace.accounting.system.setup.Setup</class>
+	<class>org.ace.accounting.system.setup.SetupHistory</class>		
 	<class> org.ace.accounting.system.tlf.VwCashbook</class>
 	<class>org.ace.accounting.system.view.vwccoa.VwCcoa</class>
 	<class>org.ace.accounting.system.view.vwtlf.VwTLF</class>
@@ -43,10 +46,11 @@
 	<class>org.ace.accounting.report.incomeandexpenditure.IncomeAndExpenditure</class>  -->
     <shared-cache-mode>NONE</shared-cache-mode>  
     <properties> 
-    	<property name="javax.persistence.jdbc.url" value="jdbc:sqlserver://localhost;databaseName=FNIGP-ACC;selectMethod=cursor" />
+   		<property name="javax.persistence.jdbc.url" value="jdbc:sqlserver://localhost;databaseName=FNIGP-ACC;selectMethod=cursor" />
+    	<!-- <property name="javax.persistence.jdbc.url" value="jdbc:sqlserver://localhost;databaseName=FNIGP-ACC-202220;selectMethod=cursor" /> -->
 		<property name="javax.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver"/>  
 		<property name="javax.persistence.jdbc.user" value="sa"/>  
-		<property name="javax.persistence.jdbc.password" value="sasasasa"/> 
+		<property name="javax.persistence.jdbc.password" value="12345"/> 
 		
 		<!-- <property name="javax.persistence.jdbc.url" value="jdbc:sqlserver://localhost;databaseName=FNIGP-2019-2020;selectMethod=cursor" />
 		<property name="javax.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver"/>  

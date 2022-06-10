@@ -24,4 +24,8 @@ public interface IYearlyPostingDAO {
 	public void updateCcoaAllZeroAndBudgetYear(String budgetYear) throws DAOException;
 
 	public void increaseBudgetYear() throws DAOException;
+
+	public void moveSetupToHistory() throws DAOException;
+
+	public void increaseSetupBudgetYear() throws DAOException;
 }

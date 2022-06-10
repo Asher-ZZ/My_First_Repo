@@ -14,37 +14,37 @@ public class AccountLedgerDto implements Serializable {
 	 */
 	private static final long serialVersionUID = 1L;
 
-//	private ChartOfAccount coa;
-	
+	// private ChartOfAccount coa;
+
 	private String coaId;
 	private AccountType acType;
-	
-	
+
 	private String currencyId;
 	private String branchId;
 	private TranCode tranCode;
-	
+
 	private BigDecimal debit;
 	private BigDecimal credit;
 	private BigDecimal homeDebit;
 	private BigDecimal homeCredit;
-//	private Currency currency;
-//	private Branch branch;
+	// private Currency currency;
+	// private Branch branch;
 	private String narration;
 	private BigDecimal dblBalance;
 	private Date settlementDate;
 	private int srNo;
-//	private TranType tranType;
+	private String eNo;
+	// private TranType tranType;
 
 	public AccountLedgerDto() {
 		super();
 	}
 
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit, String narration, BigDecimal dblBalance, Date settlementDate, int srNo) {
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit, String narration, BigDecimal dblBalance, Date settlementDate, int srNo) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
-		
+
 		this.debit = debit;
 		this.credit = credit;
 		this.narration = narration;
@@ -55,10 +55,10 @@ public class AccountLedgerDto implements Serializable {
 
 	// customized to get debit, credit, homeDebit, homeCredit according to
 	// TransType's TranCode
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration, String currencyId,
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration, String currencyId,
 			String branchId, TranCode tranCode) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
 		this.currencyId = currencyId;
 		this.branchId = branchId;
@@ -77,15 +77,15 @@ public class AccountLedgerDto implements Serializable {
 			this.homeDebit = BigDecimal.ZERO;
 
 		}
+		
 	}
 
 	// customized to get debit, credit, homeDebit, homeCredit according to
 	// TransType's TranCode
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration, Date settlementDate,
-			String currencyId,
-			String branchId, TranCode tranCode) {
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration,
+			Date settlementDate, String currencyId, String branchId, TranCode tranCode, String eNo) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
 		this.debit = debit;
 		this.credit = credit;
@@ -104,11 +104,13 @@ public class AccountLedgerDto implements Serializable {
 			this.debit = BigDecimal.ZERO;
 			this.homeDebit = BigDecimal.ZERO;
 		}
+		this.eNo = eNo;
 	}
 
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration, Date settlementDate) {
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration,
+			Date settlementDate, String eNo) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
 		this.debit = debit;
 		this.credit = credit;
@@ -116,21 +118,24 @@ public class AccountLedgerDto implements Serializable {
 		this.homeCredit = homeCredit;
 		this.narration = narration;
 		this.settlementDate = settlementDate;
+		this.eNo = eNo;
+
 	}
 
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit, String narration, Date settlementDate) {
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit, String narration, Date settlementDate, String eNo) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
 		this.debit = debit;
 		this.credit = credit;
 		this.narration = narration;
 		this.settlementDate = settlementDate;
+		this.eNo = eNo;
 	}
 
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit) {
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
 		this.debit = debit;
 		this.credit = credit;
@@ -138,18 +143,18 @@ public class AccountLedgerDto implements Serializable {
 		this.homeCredit = homeCredit;
 	}
 
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit) {
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
 		this.debit = debit;
 		this.credit = credit;
 
 	}
 
-	public AccountLedgerDto(String coaId,AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration) {
+	public AccountLedgerDto(String coaId, AccountType acType, BigDecimal debit, BigDecimal credit, BigDecimal homeDebit, BigDecimal homeCredit, String narration) {
 		super();
-		this.coaId= coaId;
+		this.coaId = coaId;
 		this.acType = acType;
 		this.debit = debit;
 		this.credit = credit;
@@ -157,7 +162,6 @@ public class AccountLedgerDto implements Serializable {
 		this.homeCredit = homeCredit;
 		this.narration = narration;
 	}
-
 
 	public BigDecimal getDebit() {
 		return debit;
@@ -190,9 +194,6 @@ public class AccountLedgerDto implements Serializable {
 	public void setHomeCredit(BigDecimal homeCredit) {
 		this.homeCredit = homeCredit;
 	}
-
-
-
 
 	public String getNarration() {
 		return narration;
@@ -234,7 +235,6 @@ public class AccountLedgerDto implements Serializable {
 		this.coaId = coaId;
 	}
 
-
 	public AccountType getAcType() {
 		return acType;
 	}
@@ -267,8 +267,12 @@ public class AccountLedgerDto implements Serializable {
 		this.tranCode = tranCode;
 	}
 
+	public String geteNo() {
+		return eNo;
+	}
 
-
-	
+	public void seteNo(String eNo) {
+		this.eNo = eNo;
+	}
 
 }

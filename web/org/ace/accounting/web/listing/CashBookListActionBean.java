@@ -138,13 +138,13 @@ public class CashBookListActionBean extends BaseBean {
 		try {
 			if (validate()) {
 				dtoList = listingReportService.findCashbookListingReport(criteria);
-				if(!dtoList.isEmpty()) {
+				if (!dtoList.isEmpty()) {
 					generatePdf();
 					PrimeFaces.current().executeScript("PF('pdfDialog').show();");
-				}else {
+				} else {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				}
-				
+
 				/*
 				 * RequestContext.getCurrentInstance().execute(
 				 * "PF('pdfDialog').show();");
@@ -179,13 +179,24 @@ public class CashBookListActionBean extends BaseBean {
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
 			Branch branch = criteria.getBranch();
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
-			String currencyCode = criteria.getCurrencyType().equals(CurrencyType.HOMECURRENCY) ? "MMK" : criteria.getCurrency().getCurrencyCode();
+			String currencyString = "";
+			if (criteria.getCurrency() == null) {
+				currencyString = "All Currencies";
+			} else {
+				currencyString = criteria.getCurrency().getCurrencyCode();
+				if (criteria.isHomeCurrencyConverted()) {
+					currencyString = currencyString + " By Home Amount";
+				}
+			}
+			// String currencyCode =
+			// criteria.getCurrencyType().equals(CurrencyType.HOMECURRENCY) ?
+			// "MMK" : criteria.getCurrency().getCurrencyCode();
 			List<CashBookDetail> details = null;
 			for (CashBookDTO cashBook : dtoList) {
 				Map<String, Object> paramMap = new HashMap<String, Object>();
 				details = cashBook.getDetails();
 				paramMap.put("branchName", branch == null ? "All Branches" : branch.getName());
-				paramMap.put("currencyName", currencyCode);
+				paramMap.put("currencyName", currencyString);
 				paramMap.put("reportDate", new Date());
 				paramMap.put("fromDate", criteria.getFromDate());
 				paramMap.put("toDate", criteria.getToDate());
@@ -296,13 +307,24 @@ public class CashBookListActionBean extends BaseBean {
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
 			Branch branch = criteria.getBranch();
 			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
-			String currencyCode = criteria.getCurrencyType().equals(CurrencyType.HOMECURRENCY) ? "MMK" : criteria.getCurrency().getCurrencyCode();
+			String currencyString = "";
+			if (criteria.getCurrency() == null) {
+				currencyString = "All Currencies";
+			} else {
+				currencyString = criteria.getCurrency().getCurrencyCode();
+				if (criteria.isHomeCurrencyConverted()) {
+					currencyString = currencyString + " By Home Amount";
+				}
+			}
+			// String currencyCode =
+			// criteria.getCurrencyType().equals(CurrencyType.HOMECURRENCY) ?
+			// "MMK" : criteria.getCurrency().getCurrencyCode();
 			List<CashBookDetail> details = null;
 			for (CashBookDTO cashBook : dtoList) {
 				Map<String, Object> paramMap = new HashMap<String, Object>();
 				details = cashBook.getDetails();
 				paramMap.put("branchName", branch == null ? "All Branches" : branch.getName());
-				paramMap.put("currencyName", currencyCode);
+				paramMap.put("currencyName", currencyString);
 				paramMap.put("reportDate", new Date());
 				paramMap.put("fromDate", criteria.getFromDate());
 				paramMap.put("toDate", criteria.getToDate());

@@ -36,6 +36,11 @@ public class TableName {
 	public static final String CCOA_HISTORY = "PREV_CCOA";
 
 	/**
+	 * Previous Currency Chart Of Account History Table Name
+	 */
+	public static final String CCOA_CLONE = "CLONE_CCOA";
+
+	/**
 	 * Currency Table Name
 	 */
 	public static final String CUR = "CUR";
@@ -81,6 +86,11 @@ public class TableName {
 	public static final String TLFHIST = "TLF_HIST";
 
 	/**
+	 * TLF History Table Name
+	 */
+	public static final String TLFCLONE = "TLF_CLONE";
+
+	/**
 	 * System Post Table Name
 	 */
 	public static final String SYSTEMPOST = "SYSPOST";
@@ -89,6 +99,11 @@ public class TableName {
 	 * Setup Table Name
 	 */
 	public static final String SETUP = "SETUP";
+
+	/**
+	 * Setup History Table Name
+	 */
+	public static final String SETUP_HISTORY = "PREV_SETUP";
 
 	/**
 	 * Clean Cash View Table Name
@@ -109,7 +124,14 @@ public class TableName {
 	 * View table entity for tlf and tlfhist union all
 	 */
 	public static final String VW_TLF = "VW_TLF";
-	
+
+	/**
+	 * View table entity for tlf and tlfhist union all
+	 */
+	public static final String VW_TLFCLONE = "VW_TLFCLONE";
+
 	/* Gain and Loss */
 	public static final String EXCHANGECONFIG = "EXCHANGECONFIG";
+
+	public static final String CUSTOM_ID_GEN = "CUSTOM_ID_GEN";
 }

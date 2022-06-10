@@ -91,11 +91,11 @@ public class VoucherPrintingActionBean extends BaseBean {
 	public void init() {
 		chkVoucherNo = false;
 		ftdto = new VPFTdto();
-		ftdto.setStartDate(startDate);
-
+		ftdto.setStartDate(new Date());
 		tidto = new VPFTdto();
-		tidto.setEndDate(endDate);
-
+		ftdto.setEndDate(new Date());
+		startDate = new Date();
+		endDate = new Date();
 		User user = userProcessService.getLoginUser();
 		if (user != null) {
 			if (user.isAdmin()) {
@@ -151,9 +151,11 @@ public class VoucherPrintingActionBean extends BaseBean {
 	public void chkClick() {
 		if (startDate != null && endDate != null) {
 			filterVoucherNoList = new ArrayList<>();
+			filterVoucherNoList.clear();
 			voucherNoList.clear();
-			voucherNoList = listingReportService.findFromVoucherNo(startDate, endDate, branch);
+			voucherNoList = listingReportService.findFromVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), branch);
 			filterVoucherNoList.addAll(voucherNoList);
+			chkVoucherNo = true;
 		} else {
 			chkVoucherNo = false;
 			addErrorMessage(null, MessageId.SE_REQUIRED);
@@ -161,17 +163,21 @@ public class VoucherPrintingActionBean extends BaseBean {
 
 	}
 
+	public void checkData() {
+		voucherNoList = listingReportService.findFromVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), branch);
+	}
+
 	public void searchResults() {
 		if (validate()) {
 			if (!chkVoucherNo) {
-				dtoList = listingReportService.findVoucherPrinting(startDate, endDate);
+				dtoList = listingReportService.findVoucherPrinting(ftdto.getStartDate(), ftdto.getEndDate());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
 					generateReport(dtoList);
 				}
 			} else {
-				dtoList = listingReportService.findVoucherPrintingByVoucherNo(startDate, endDate, ftdto.getVoucherNo(), tidto.getVoucherNo());
+				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
@@ -187,8 +193,8 @@ public class VoucherPrintingActionBean extends BaseBean {
 		try {
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherPrintingReport.jrxml");
 			Map parameters = new HashMap();
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
-			String runDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
+			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("runDate", runDate);
 			parameters.put("logoPath", image);
 			parameters.put("branch", userProcessService.getLoginUser().getBranch().getName());
@@ -223,14 +229,14 @@ public class VoucherPrintingActionBean extends BaseBean {
 		StreamedContent result = null;
 		if (validate()) {
 			if (!chkVoucherNo) {
-				dtoList = listingReportService.findVoucherPrinting(startDate, endDate);
+				dtoList = listingReportService.findVoucherPrinting(ftdto.getStartDate(), ftdto.getEndDate());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
 					result = getDownloadValue(dtoList);
 				}
 			} else {
-				dtoList = listingReportService.findVoucherPrintingByVoucherNo(startDate, endDate, ftdto.getVoucherNo(), tidto.getVoucherNo());
+				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo());
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
@@ -246,10 +252,10 @@ public class VoucherPrintingActionBean extends BaseBean {
 	private StreamedContent getDownloadValue(List<VPdto> dtoList) {
 		try {
 			List<JasperPrint> prints = new ArrayList<JasperPrint>();
-			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherPrintingReport.jrxml");
+			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherPrintingExcelReport.jrxml");
 			Map parameters = new HashMap();
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
-			String runDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
+			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("runDate", runDate);
 			parameters.put("logoPath", image);
 			parameters.put("branch", userProcessService.getLoginUser().getBranch().getName());
@@ -283,19 +289,16 @@ public class VoucherPrintingActionBean extends BaseBean {
 			exporter.setExporterInput(SimpleExporterInput.getInstance(prints));
 			exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(destFile));
 			SimpleXlsReportConfiguration configuration = new SimpleXlsReportConfiguration();
-			/*
-			 * configuration.setDetectCellType(true);
-			 * configuration.setIgnoreCellBorder(false);
-			 * configuration.setAutoFitPageHeight(true);
-			 * configuration.setCollapseRowSpan(false);
-			 * configuration.setFontSizeFixEnabled(true);
-			 * configuration.setColumnWidthRatio(2F);
-			 * configuration.setRemoveEmptySpaceBetweenRows(false);
-			 * configuration.setDetectCellType(true);
-			 */
-			configuration.setColumnWidthRatio(2F);
-			configuration.setPrintPageWidth(100);
+
 			configuration.setDetectCellType(true);
+			configuration.setIgnoreCellBorder(false);
+			configuration.setAutoFitPageHeight(true);
+			configuration.setFontSizeFixEnabled(true);
+			configuration.setColumnWidthRatio(0.8F);
+			configuration.setRemoveEmptySpaceBetweenRows(true);
+			configuration.setCollapseRowSpan(true);
+			configuration.setPrintPageTopMargin(50);
+			configuration.setPrintPageLeftMargin(40);
 
 			exporter.setConfiguration(configuration);
 			exporter.exportReport();

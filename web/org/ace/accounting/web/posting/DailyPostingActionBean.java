@@ -98,7 +98,7 @@ public class DailyPostingActionBean extends BaseBean {
 			branch = user.getBranch();
 			isBranchDisabled = true;
 		}
-	
+
 	}
 
 	public void createNewPosting() {
@@ -107,9 +107,8 @@ public class DailyPostingActionBean extends BaseBean {
 		sysPost = new SystemPost();
 		lastYear = new Date();
 		nextYear = new Date();
-		
-	}
 
+	}
 
 	public void confirmPosting() {
 		if (validate()) {
@@ -128,11 +127,11 @@ public class DailyPostingActionBean extends BaseBean {
 		lastYear = sysPost.getPostingDate();
 		nextYear = DateUtils.plusYears(lastYear, 1);
 		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
-		Date budgetStartDate=BusinessUtil.getBudgetStartDate();
-		if(!isValidPostingDate()) {
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if (!isValidPostingDate()) {
 			valid = false;
-			addInfoMessage(null, MessageId.VALID_POSTING,budgetStartDate,budgetEndDate);
-		}else if (isPostingExcedded()) {
+			addInfoMessage(null, MessageId.VALID_POSTING, budgetStartDate, budgetEndDate);
+		} else if (isPostingExcedded()) {
 			valid = false;
 			addInfoMessage(null, MessageId.POSTING_EXCEDDED_ERROR, nextYear);
 		} else if (!isPostingDone()) {
@@ -141,13 +140,13 @@ public class DailyPostingActionBean extends BaseBean {
 		}
 		return valid;
 	}
-	
-	public boolean isValidPostingDate(){
-		boolean validate=false;
+
+	public boolean isValidPostingDate() {
+		boolean validate = false;
 		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
-		Date budgetStartDate=BusinessUtil.getBudgetStartDate();
-		if((postingDate.after(budgetStartDate) || postingDate.equals(budgetStartDate)) && (postingDate.before(budgetEndDate) || postingDate.equals(budgetEndDate))){
-			validate=true;
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if ((postingDate.after(budgetStartDate) || postingDate.equals(budgetStartDate)) && (postingDate.before(budgetEndDate) || postingDate.equals(budgetEndDate))) {
+			validate = true;
 		}
 		return validate;
 	}
@@ -168,15 +167,16 @@ public class DailyPostingActionBean extends BaseBean {
 
 	public boolean isPostingDone() {
 		boolean valid = false;
-		if(postingDate.equals(lastYear)){
+		if (postingDate.equals(lastYear)) {
 			valid = true;
-		 }else if (postingDate.before(lastYear) || postingDate.after(lastYear)) {
-			 valid = true;
-		} else if(postingDate.after(nextYear)) {
+		} else if (postingDate.before(lastYear) || postingDate.after(lastYear)) {
+			valid = true;
+		} else if (postingDate.after(nextYear)) {
 			valid = true;
 		}
 		return valid;
 	}
+
 	public Branch getBranch() {
 		return branch;
 	}
@@ -204,5 +204,5 @@ public class DailyPostingActionBean extends BaseBean {
 	public boolean isBranchDisabled() {
 		return isBranchDisabled;
 	}
-	
+
 }

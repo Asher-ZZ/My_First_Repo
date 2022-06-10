@@ -25,4 +25,6 @@ public interface ILedgerListingReportDAO {
 
 	List<GLDBDto> findGeneralLedgerList(LedgerDto ledgerDto, ChartOfAccount coa, Date startDate, Date endDate) throws DAOException;
 
+	List<GLDBDto> findGeneralLedgerListByClone(LedgerDto ledgerDto, ChartOfAccount coa, Date startDate, Date endDate) throws DAOException;
+
 }

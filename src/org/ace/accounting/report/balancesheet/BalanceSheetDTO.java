@@ -8,6 +8,8 @@ public class BalanceSheetDTO {
 	private String acCode;
 	private String acCodeType;
 	private String acName;
+	private boolean isShowHide;
+	private boolean status;
 
 	private BigDecimal m1;
 	private BigDecimal m2;
@@ -176,6 +178,22 @@ public class BalanceSheetDTO {
 
 	public void setM12(BigDecimal m12) {
 		this.m12 = m12;
+	}
+
+	public boolean isShowHide() {
+		return isShowHide;
+	}
+
+	public void setShowHide(boolean isShowHide) {
+		this.isShowHide = isShowHide;
+	}
+
+	public boolean isStatus() {
+		return status;
+	}
+
+	public void setStatus(boolean status) {
+		this.status = status;
 	}
 
 }

@@ -17,4 +17,8 @@ public interface ILedgerListingReportService {
 	public List<AccountLedgerDto> findAccLedgerListing(LedgerDto ledgerDto, List<ChartOfAccount> coaList) throws SystemException;
 
 	public List<GenLedgerDto> findGenLedgerListing(LedgerDto ledgerDto, ChartOfAccount coa) throws SystemException;
+
+	public List<GenLedgerDto> findGenLedgerListingByClone(LedgerDto ledgerDto, ChartOfAccount coa) throws SystemException;
+
+	public List<AccountLedgerDto> findAccLedgerListingByClone(LedgerDto ledgerDto, List<ChartOfAccount> coaList) throws SystemException;
 }

@@ -47,4 +47,30 @@ public class UserDAO extends BasicDAO implements IUserDAO {
 		return result;
 	}
 
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void changePassword(String usercode, String newPassword) throws DAOException {
+		try {
+			Query q = em.createNamedQuery("User.changePassword");
+			q.setParameter("usercode", usercode);
+			q.setParameter("newPassword", newPassword);
+			q.executeUpdate();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to change Password (Username = " + usercode + ")", pe);
+		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void resetPassword(String usercode, String defaultPassword) throws DAOException {
+		try {
+			Query q = em.createNamedQuery("User.resetPassword");
+			q.setParameter("usercode", usercode);
+			q.setParameter("defaultPassowrd", defaultPassword);
+			q.executeUpdate();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to reset Password (Username = " + usercode + ")", pe);
+		}
+	}
+
 }

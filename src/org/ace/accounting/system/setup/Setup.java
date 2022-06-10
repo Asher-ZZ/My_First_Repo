@@ -16,7 +16,6 @@ import javax.persistence.Version;
 
 import org.ace.accounting.common.BasicEntity;
 import org.ace.accounting.common.TableName;
-
 import org.ace.java.component.idgen.service.IDInterceptor;
 
 @Entity
@@ -24,6 +23,8 @@ import org.ace.java.component.idgen.service.IDInterceptor;
 @TableGenerator(name = "SETUP_GEN", table = "ID_GEN", pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL", pkColumnValue = "SETUP_GEN", allocationSize = 10)
 @NamedQueries(value = { @NamedQuery(name = "Setup.findAll", query = "SELECT s FROM Setup s ORDER BY s.variable"),
 		@NamedQuery(name = "Setup.findSetupValueByVariable", query = "SELECT s.value FROM Setup s WHERE s.variable=:variable"),
+		@NamedQuery(name = "Setup.findSetupBudgetByVariable", query = "SELECT s.budget FROM Setup s WHERE s.variable=:variable"),
+		@NamedQuery(name = "Setup.updateSetupBudget", query = "Update Setup s Set s.budget=:budget"),
 		@NamedQuery(name = "Setup.updateSetupValueByVariable", query = "Update Setup s Set s.value=:value WHERE s.variable=:variable") })
 @EntityListeners(IDInterceptor.class)
 public class Setup implements Serializable {
@@ -36,6 +37,8 @@ public class Setup implements Serializable {
 	private String variable;
 
 	private String value;
+
+	private String budget;
 
 	@Version
 	private int version;
@@ -83,11 +86,20 @@ public class Setup implements Serializable {
 		this.basicEntity = basicEntity;
 	}
 
+	public String getBudget() {
+		return budget;
+	}
+
+	public void setBudget(String budget) {
+		this.budget = budget;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((basicEntity == null) ? 0 : basicEntity.hashCode());
+		result = prime * result + ((budget == null) ? 0 : budget.hashCode());
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		result = prime * result + ((value == null) ? 0 : value.hashCode());
 		result = prime * result + ((variable == null) ? 0 : variable.hashCode());
@@ -108,6 +120,11 @@ public class Setup implements Serializable {
 			if (other.basicEntity != null)
 				return false;
 		} else if (!basicEntity.equals(other.basicEntity))
+			return false;
+		if (budget == null) {
+			if (other.budget != null)
+				return false;
+		} else if (!budget.equals(other.budget))
 			return false;
 		if (id == null) {
 			if (other.id != null)

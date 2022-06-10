@@ -20,4 +20,6 @@ public interface IUserService {
 	public void deleteUser(User user) throws SystemException;
 
 	public String getDecodedPassword(User user) throws SystemException;
+
+	public void changePassword(String username, String newPassword, String oldPassword);
 }

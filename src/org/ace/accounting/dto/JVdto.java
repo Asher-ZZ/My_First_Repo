@@ -32,6 +32,8 @@ public class JVdto {
 
 	private Date settlementDate;
 
+	// private String voucherNo;
+
 	public JVdto() {
 		homeAmount = BigDecimal.ZERO;
 	}

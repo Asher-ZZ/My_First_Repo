@@ -15,6 +15,7 @@ import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.chartaccount.ChartOfAccount;
 import org.ace.accounting.system.chartaccount.CurrencyChartOfAccount;
 import org.ace.accounting.system.currency.Currency;
+import org.ace.accounting.system.department.Department;
 import org.ace.java.component.persistence.exception.DAOException;
 
 public interface ICcoaDAO {
@@ -87,4 +88,10 @@ public interface ICcoaDAO {
 	public List<CurrencyChartOfAccount> findCCOAByBranchID(String branchID) throws DAOException;
 
 	public List<YearlyBudgetDto> findAllYearlyBudget(YearlyBudgetDto dto) throws DAOException;
+	
+	void updateByBranch(String acName, String acCode, String branchCode,Department departmentId) throws DAOException;
+	
+	List<CurrencyChartOfAccount> findCCOAforBranchClosing(String branchId) throws DAOException;
+	
+	List<CurrencyChartOfAccount> findCCOAByCOAIDAndBranchId(String coaId, String branchId) throws DAOException;
 }

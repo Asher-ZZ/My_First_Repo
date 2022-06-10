@@ -43,4 +43,9 @@ public interface IReportStatementDAO {
 	public List<ReportStatementDto> previewProcedure(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch, Date reportDate,
 			String formatType) throws DAOException, Exception;
 
+	public List<ReportStatementDto> prevPreviewProcedure(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch, Date reportDate,
+			String budgetYear, String formatType) throws DAOException, Exception;
+
+	public List<ReportStatementDto> previewProcedureForCloneData(boolean isObal, ReportType reportType, CurrencyType currencyType, Currency currency, Branch branch,
+			Date reportDate, String budgetYear, String formatType) throws DAOException, Exception;
 }

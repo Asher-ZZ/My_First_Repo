@@ -57,7 +57,7 @@ public class MessageId {
 	public static final String REPORT_ERROR = "REPORT_ERROR";
 
 	public static final String NO_RESULT = "NO_RESULT";
-	
+
 	/*
 	 * Report Format Entry
 	 */
@@ -137,7 +137,11 @@ public class MessageId {
 	public static final String POSTING_EXCEDDED_ERROR = "POSTING_EXCEDDED_ERROR";
 	public static final String POSTING_DONE_ERROR = "POSTING_DONE_ERROR";
 	public static final String POSTING_SUCCESS = "POSTING_SUCCESS";
-	public static final String VALID_POSTING="VALID_POSTING";
+	public static final String CLONING_SUCCESS = "CLONING_SUCCESS";
+	public static final String VALID_POSTING = "VALID_POSTING";
+	public static final String VALID_CLONING = "VALID_CLONING";
+	public static final String VALID_VOUCHER_DATE = "VALID_VOUCHER_DATE";
+	public static final String VOUCHER_DATE_EXCEDDED_ERROR = "VOUCHER_DATE_EXCEDDED_ERROR";
 
 	/**
 	 * Yearly Posting
@@ -164,4 +168,23 @@ public class MessageId {
 	public static final String CUR_REQUIRED = "CUR_REQUIRED";
 	public static final String MONTH_EXCEEDED = "MONTH_EXCEEDED";
 	public static final String NO_SUITABLE_ACCOUNT = "NO_SUITABLE_ACCOUNT";
+
+	/**
+	 * COST_ALLOCATION
+	 */
+	public static final String COST_ALLOCATION = "COST_ALLOCATION";
+
+	/**
+	 * Voucher Edit Password
+	 */
+	public static final String INVALID_USER = "INVALID_USER";
+	public static final String WRONG_PASSWORD = "WRONG_PASSWORD";
+
+	/* Change Password */
+	public static final String OLD_PASSWORD_DOES_NOT_MATCH = "OLD_PASSWORD_DOES_NOT_MATCH";
+	public static final String DOES_NOT_MATCH_CONFIRM_PASSWORD = "DOES_NOT_MATCH_CONFIRM_PASSWORD";
+	public static final String SUCCESS_CHANGE_PASSWORD = "SUCCESS_CHANGE_PASSWORD";
+	public final static String DUPLICATE_ORDER = "DUPLICATE_ORDER";
+	public final static String LANGUAGE_ALREADY_EXISTS = "LANGUAGE_ALREADY_EXISTS";
+
 }

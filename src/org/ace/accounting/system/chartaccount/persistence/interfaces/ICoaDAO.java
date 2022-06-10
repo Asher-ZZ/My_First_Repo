@@ -43,5 +43,7 @@ public interface ICoaDAO {
 	public List<LiabilitiesACDto> findLiabilitiesACDtos() throws DAOException;
 
 	List<GenLedgerSummaryDTO> findGenLedgerSummaryCOAList(Date startDate, Date endDate, String openingBalanceColumn, String amountColumn) throws DAOException;
+	
+	List<ChartOfAccount> findForIbsCode(String ibsCode) throws DAOException;
 
 }

@@ -167,9 +167,9 @@ public class VoucherListingActionBean extends BaseBean {
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
 			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getDescription());
 
-			String newDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+			String newDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("NEWDATE", newDate);
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("ICON_RSOURCES"));
 			parameters.put("LOGO", image);
 			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("voucherListingReport.jrxml");
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
@@ -225,7 +225,7 @@ public class VoucherListingActionBean extends BaseBean {
 			parameters.put("BRANCH", branch == null ? "All Branches" : branch.getName());
 			parameters.put("CURRENCY", currency == null ? "All Currencies" : currency.getDescription());
 
-			String newDate = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+			String newDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("NEWDATE", newDate);
 			parameters.put("LOGO", image);
 

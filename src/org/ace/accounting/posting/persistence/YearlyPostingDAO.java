@@ -28,6 +28,7 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void moveTlfToHistory(Date postingDate) throws DAOException {
 		try {
+			postingDate = DateUtils.resetEndDate(postingDate);
 			insertTLFHISTByPostingDate(postingDate);
 			deleteTLFByPostingDate(postingDate);
 		} catch (PersistenceException pe) {
@@ -39,10 +40,10 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	public void insertTLFHISTByPostingDate(Date postingDate) throws DAOException {
 		StringBuffer sf = new StringBuffer("INSERT INTO TLF_HIST(ID, CUSTOMERID, ccoaid, HOMEAMOUNT, LOCALAMOUNT, CURRENCYID, ");
 		sf.append(" CHEQUENO, BANKID, PURCHASEORDERID, LOANID, NARRATION, TRANTYPEID, DEPARTMENTID, ORGNTLFID, BRANCHID, RATE,");
-		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, ");
+		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, PAYABLETRAN, ");
 		sf.append(" VERSION,CREATEDDATE,CREATEDUSERID,UPDATEDDATE,UPDATEDUSERID)  (SELECT ID, CUSTOMERID, CCOAID, HOMEAMOUNT, LOCALAMOUNT,");
 		sf.append(" CURRENCYID, CHEQUENO, BANKID, PURCHASEORDERID, LOANID, NARRATION, TRANTYPEID, DEPARTMENTID, ORGNTLFID, BRANCHID, RATE,");
-		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, ");
+		sf.append(" SETTLEMENTDATE, REVERSE, REFERENCENO, REFERENCETYPE, ENO, PAID, TLFNO, CLEARING, ISRENEWAL, PAYABLETRAN, ");
 		sf.append(" VERSION,CREATEDDATE,CREATEDUSERID,UPDATEDDATE,UPDATEDUSERID FROM TLF t WHERE t.SETTLEMENTDATE <= ?1 )");
 		try {
 			Query q = em.createNativeQuery(sf.toString());
@@ -105,8 +106,11 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateCcoaBal() throws DAOException {
-		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= c.monthlyRate.m12 , c.msrcRate.msrc1=c.msrcRate.msrc12, "
-				+ " c.cBal= c.monthlyRate.m12, c.oBal = c.monthlyRate.m12, c.hOBal = c.monthlyRate.m12");
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
+		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= c.monthlyRate.m" + month + ", c.msrcRate.msrc1=c.msrcRate.msrc" + month
+				+ ", c.cBal= c.monthlyRate.m" + month + ", c.oBal = c.monthlyRate.m" + month + ", c.hOBal = c.msrcRate.msrc" + month);
 		try {
 			Query q = em.createQuery(sf.toString());
 			q.executeUpdate();
@@ -173,4 +177,47 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 		}
 	}
 
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void increaseSetupBudgetYear() throws DAOException {
+		try {
+			Date budgetStartDate = DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
+			Date budgetEndDate = DateUtils.formatStringToDate(setupDAO.findSetupValueByVariable(BusinessUtil.BUDGETEDATE));
+			String budget = BusinessUtil.getBudgetInfo(DateUtils.plusYears(budgetStartDate, 1), 2);
+			budgetStartDate = DateUtils.plusDays(budgetEndDate, 1);
+			budgetEndDate = DateUtils.plusYears(budgetEndDate, 1);
+			String budsmth = String.valueOf(DateUtils.getMonthFromDate(DateUtils.plusMonths(budgetStartDate, 1)));
+
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BUDGETSDATE, DateUtils.formatDateToString(budgetStartDate));
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BUDGETEDATE, DateUtils.formatDateToString(budgetEndDate));
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BACKDATE, DateUtils.formatDateToString(budgetStartDate));
+			setupDAO.updateSetupValueByVariable(BusinessUtil.BUDSMTH, budsmth);
+			setupDAO.updateSetupBudget(budget);
+
+		} catch (PersistenceException pe) {
+			throw translate("Failed to increaseSetupBudgetYear by Yearly Posting", pe);
+		}
+	}
+
+	/* move data from setup table to prev_setup */
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void moveSetupToHistory() throws DAOException {
+		try {
+			insertSetUpHIST();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to move Setup To History", pe);
+		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void insertSetUpHIST() throws DAOException {
+		StringBuffer sf = new StringBuffer("INSERT INTO PREV_SETUP(VARIABLE, VALUE, BUDGET, VERSION)  (SELECT  VARIABLE, VALUE, BUDGET, VERSION ");
+		sf.append(" FROM SETUP )");
+		try {
+			Query q = em.createNativeQuery(sf.toString());
+			q.executeUpdate();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to insertSetupHistory by Yearly Posting", pe);
+		}
+	}
 }

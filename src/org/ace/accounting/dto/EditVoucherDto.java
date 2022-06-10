@@ -2,6 +2,7 @@ package org.ace.accounting.dto;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 
 import org.ace.accounting.system.branch.Branch;
@@ -77,8 +78,8 @@ public class EditVoucherDto implements Serializable {
 			BigDecimal rate, Branch branch, boolean reverse, Date settlementDate, String chequeNo) {
 		super();
 		this.ccoa = ccoa;
-		this.homeAmount = homeAmount;
-		this.localAmount = localAmount;
+		this.homeAmount = homeAmount.setScale(2, RoundingMode.HALF_UP);
+		this.localAmount = localAmount.setScale(2, RoundingMode.HALF_UP);
 		this.currency = currency;
 		this.chequeNo = chequeNo;
 		this.narration = narration;

@@ -191,7 +191,7 @@
 							</staticText>
 						</jr:tableFooter>
 						<jr:detailCell style="table_TD" height="30" rowSpan="1">
-							<textField textAdjust="StretchHeight">
+							<textField>
 								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="167" height="30" uuid="799a33c0-bc36-4fec-af35-38bb22a8af44"/>
 								<textElement verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="8"/>
