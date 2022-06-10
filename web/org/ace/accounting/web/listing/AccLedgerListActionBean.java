@@ -407,6 +407,7 @@ public class AccLedgerListActionBean extends BaseBean {
 			ledgerDto.setBeforeBudgetEnd(true);
 		} else {
 			ledgerDto.setBeforeDisabled(true);
+			ledgerDto.setBeforeBudgetEnd(false);
 		}
 		// monthSet = bindMonth();
 		// yearList = getActiveYears();

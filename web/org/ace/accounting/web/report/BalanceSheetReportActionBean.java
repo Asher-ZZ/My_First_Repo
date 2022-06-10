@@ -2537,6 +2537,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			isBeforeBudgetEnd = true;
 		} else {
 			isBeforeDisabled = true;
+			isBeforeBudgetEnd = false;
 		}
 		// monthSet = bindMonth();
 		// yearList = getActiveYears();
