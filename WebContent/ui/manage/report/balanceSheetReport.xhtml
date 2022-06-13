@@ -13,13 +13,12 @@
 				<p:selectOneRadio id="reportType" value="#{BalanceSheetReportActionBean.criteria.reportType}" styleClass="input-label">
 					<f:selectItem itemLabel="Balance Sheet" itemValue="B" />
 					<f:selectItem itemLabel="Profit And Loss" itemValue="P" />
-					<p:ajax event="change" update="@form" />
 				</p:selectOneRadio>
 				<h:outputText value="Format Type" styleClass="input-label" />
 				<p:selectOneRadio id="formatType" value="#{BalanceSheetReportActionBean.criteria.month}" styleClass="input-label">
 					<f:selectItem itemLabel="Date" itemValue="false" />
 					<f:selectItem itemLabel="Monthly" itemValue="true" />
-					<p:ajax event="change" update="@form" />
+					<p:ajax event="change" listener="#{BalanceSheetReportActionBean.changeFormatType}" update="balanceSheet  budgetEnd"></p:ajax>
 				</p:selectOneRadio>
 				<h:outputText value="" />
 				<p:message display="text" for="budgetYear" />
