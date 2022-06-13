@@ -2520,6 +2520,25 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		changeBudgetYear();
 	}
 
+	public void changeFormatType(AjaxBehaviorEvent event) {
+		if (!criteria.isMonth()) {
+			criteria.setStartDate(new Date());
+			criteria.setEndDate(new Date());
+			isBeforeDisabled = true;
+			isBeforeBudgetEnd = false;
+			// changeBudgetYear();
+
+		} else {
+
+			String currentBudget = BusinessUtil.getCurrentBudget();
+			criteria.setBudgetYear(currentBudget);
+			isBeforeDisabled = true;
+			isBeforeBudgetEnd = false;
+
+		}
+
+	}
+
 	public void changeBudgetYear() {
 		String currentBudget;
 		currentBudget = BusinessUtil.getCurrentBudget();
@@ -2537,6 +2556,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 			isBeforeBudgetEnd = true;
 		} else {
 			isBeforeDisabled = true;
+			isBeforeBudgetEnd = false;
 		}
 		// monthSet = bindMonth();
 		// yearList = getActiveYears();
