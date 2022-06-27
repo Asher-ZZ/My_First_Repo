@@ -88,10 +88,14 @@ public interface ICcoaDAO {
 	public List<CurrencyChartOfAccount> findCCOAByBranchID(String branchID) throws DAOException;
 
 	public List<YearlyBudgetDto> findAllYearlyBudget(YearlyBudgetDto dto) throws DAOException;
-	
-	void updateByBranch(String acName, String acCode, String branchCode,Department departmentId) throws DAOException;
-	
+
+	void updateByBranch(String acName, String acCode, String branchCode, Department departmentId) throws DAOException;
+
 	List<CurrencyChartOfAccount> findCCOAforBranchClosing(String branchId) throws DAOException;
-	
+
 	List<CurrencyChartOfAccount> findCCOAByCOAIDAndBranchId(String coaId, String branchId) throws DAOException;
+
+	public List<CurrencyChartOfAccount> findCCOAforHOClosing(String branchId) throws DAOException;
+
+	public List<CurrencyChartOfAccount> findCCOAByCOAIDAndBranchIdForHOClosing(String coaId, String branchId) throws DAOException;
 }

@@ -683,4 +683,46 @@ public class CcoaDAO extends BasicDAO implements ICcoaDAO {
 		}
 	}
 
+	// Accumulated surplus or deficit closing for HO
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<CurrencyChartOfAccount> findCCOAforHOClosing(String branchId) throws DAOException {
+		try {
+			// branchId = "BANCH00000000000000129032013";
+			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+			Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+			int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
+			StringBuffer bf = new StringBuffer();
+			bf.append("SELECT c FROM CurrencyChartOfAccount c WHERE c.branch.id =:branchId AND c.msrcRate.msrc" + month
+					+ "<> 0 AND c.coa.acType IN(org.ace.accounting.system.chartaccount.AccountType.I,org.ace.accounting.system.chartaccount.AccountType.E) AND c.coa.acCodeType = org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL ");
+
+			TypedQuery<CurrencyChartOfAccount> query = em.createQuery(bf.toString(), CurrencyChartOfAccount.class);
+			query.setParameter("branchId", branchId);
+			List<CurrencyChartOfAccount> resultList = query.getResultList();
+			return resultList;
+		} catch (NoResultException ne) {
+			return new ArrayList<>();
+		} catch (PersistenceException e) {
+			throw translate("Fail to find CCOA ", e);
+		}
+
+	}
+
+	// Accumulated surplus or deficit
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public List<CurrencyChartOfAccount> findCCOAByCOAIDAndBranchIdForHOClosing(String coaId, String branchId) throws DAOException {
+		try {
+			TypedQuery<CurrencyChartOfAccount> q = em.createQuery("SELECT c FROM CurrencyChartOfAccount c where c.coa.id =:coaId and c.branch.id=:branchId",
+					CurrencyChartOfAccount.class);
+			q.setParameter("coaId", coaId);
+			q.setParameter("branchId", branchId);
+			return q.getResultList();
+		} catch (NoResultException pe) {
+			return new ArrayList<>();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to find CurrencyChartOfAccount with coaId " + coaId, pe);
+		}
+	}
+
 }

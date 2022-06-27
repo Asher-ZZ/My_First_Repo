@@ -73,8 +73,8 @@
 						<h:outputText value="#{label['MANAGE_ACCLEDGERLISTING_STARTDATE_LABEL']}" styleClass="input-label" />
 						<p:calendar id="startDate" value="#{AccLedgerListActionBean.ledgerDto.startDate}" required="true" showOn="button" pattern="#{ApplicationSetting.dateFormat}"
 							timeZone="#{ApplicationSetting.timeZone}" mask="true" maxdate="#{AccLedgerListActionBean.todayDate}">
-							<p:ajax event="dateSelect" listener="#{AccLedgerListActionBean.dateSelect}" update="accLedgerListingForm budgetEnd"></p:ajax>
-							<p:ajax event="change" listener="#{AccLedgerListActionBean.dateChange}" update="accLedgerListingForm budgetEnd"></p:ajax>
+							<p:ajax event="dateSelect" listener="#{AccLedgerListActionBean.dateSelect}" update="budgetEnd"></p:ajax>
+							<p:ajax event="change" listener="#{AccLedgerListActionBean.dateChange}" update="budgetEnd"></p:ajax>
 							</p:calendar>
 						<h:outputText value="" />
 						<p:message display="text" for="endDate" />
