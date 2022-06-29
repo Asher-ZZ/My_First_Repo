@@ -13,13 +13,13 @@ public interface IYearlyPostingDAO {
 
 	public void deleteTLFByPostingDate(Date postingDate) throws DAOException;
 
-	public void moveCcoaToHistory(String budgetYear, YPDto tAc, YPDto plAc) throws DAOException;
+	public void moveCcoaToHistory(String budgetYear, YPDto plAc) throws DAOException;
 
 	public void insertCcoaHistory() throws DAOException;
 
 	public void updateCcoaBal() throws DAOException;
 
-	public void updateCcoaBalByTacAndPlAcAndACTYPE(YPDto tAc, YPDto plAc) throws DAOException;
+	public void updateCcoaBalByTacAndPlAcAndACTYPE(YPDto plAc) throws DAOException;
 
 	public void updateCcoaAllZeroAndBudgetYear(String budgetYear) throws DAOException;
 

@@ -4,14 +4,16 @@ public class YPDto {
 	private String id;
 	private String acCode;
 	private String acName;
+	private String groupId;
 
 	public YPDto() {
 	}
-	
-	public YPDto(String id, String acCode, String acName) {
+
+	public YPDto(String id, String acCode, String acName, String groupId) {
 		this.id = id;
 		this.acCode = acCode;
 		this.acName = acName;
+		this.groupId = groupId;
 	}
 
 	public String getId() {
@@ -36,6 +38,14 @@ public class YPDto {
 
 	public void setAcName(String acName) {
 		this.acName = acName;
+	}
+
+	public String getGroupId() {
+		return groupId;
+	}
+
+	public void setGroupId(String groupId) {
+		this.groupId = groupId;
 	}
 
 }

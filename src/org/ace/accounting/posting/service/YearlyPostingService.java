@@ -84,7 +84,7 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 	private ITLFService tLFService;
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public void handleYearlyPosting(Date postingDate, YPDto tAc, YPDto plAc) {
+	public void handleYearlyPosting(Date postingDate, YPDto plAc) {
 		try {
 			String budgetYear = BusinessUtil.getBudgetInfo(DateUtils.plusYears(postingDate, 1), 2);
 			SystemPost sysPost = systemPostService.findbyPostingName(SystemConstants.YEARPOST);
@@ -93,7 +93,7 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 			systemPostDataService.update(sysPost);
 
 			yearlyPostingDAO.moveTlfToHistory(postingDate);
-			yearlyPostingDAO.moveCcoaToHistory(budgetYear, tAc, plAc);
+			yearlyPostingDAO.moveCcoaToHistory(budgetYear, plAc);
 			yearlyPostingDAO.moveSetupToHistory();
 			// yearlyPostingDAO.increaseBudgetYear();
 
@@ -243,10 +243,20 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 		String dVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT);
 
 		for (CurrencyChartOfAccount ccoa : ccoaList) {
+
 			String voucherNo = ccoa.getCoa().getAcType().equals(AccountType.I) ? cVoucherNo : dVoucherNo;
 			TranType tranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType : DTranType;
 			TranType iTranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType : CTranType;
 
+			/*
+			 * String voucherNo =
+			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? dVoucherNo :
+			 * cVoucherNo; TranType tranType =
+			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType :
+			 * CTranType; TranType iTranType =
+			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType :
+			 * DTranType;
+			 */
 			localAmount = changeMonth(month, ccoa);
 			homeAmount = localAmount;
 			currency = ccoa.getCurrency();

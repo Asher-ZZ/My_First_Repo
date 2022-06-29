@@ -230,9 +230,13 @@ public class CoaDAO extends BasicDAO implements ICoaDAO {
 	public List<YPDto> findDtosForYearlyPosting() throws DAOException {
 		List<YPDto> result = new ArrayList<>();
 		try {
-			StringBuffer sf = new StringBuffer("SELECT NEW org.ace.accounting.dto.YPDto(coa.id, coa.acCode, coa.acName) " + " FROM ChartOfAccount coa "
+			StringBuffer sf = new StringBuffer("SELECT NEW org.ace.accounting.dto.YPDto(coa.id, coa.acCode, coa.acName, coa.groupId) " + " FROM ChartOfAccount coa "
 					+ " WHERE coa.acType = org.ace.accounting.system.chartaccount.AccountType.L "
-					+ " AND coa.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.GROUP " + " ORDER BY coa.acCode");
+					/*
+					 * +
+					 * " AND coa.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.GROUP"
+					 */
+					+ " AND coa.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL " + " ORDER BY coa.acCode");
 			Query q = em.createQuery(sf.toString());
 			result = q.getResultList();
 			em.flush();
@@ -374,12 +378,14 @@ public class CoaDAO extends BasicDAO implements ICoaDAO {
 		CoaDAO coa = new CoaDAO();
 		EntityManagerFactory emf = Persistence.createEntityManagerFactory("JPA");
 		EntityManager em = emf.createEntityManager();
-//		List<GenLedgerSummaryDTO> resultList = coa.findGenLedgerSummaryCOAList(monthStartDate, endDate, openingBalanceColumn, amountColumn, em);
+		// List<GenLedgerSummaryDTO> resultList =
+		// coa.findGenLedgerSummaryCOAList(monthStartDate, endDate,
+		// openingBalanceColumn, amountColumn, em);
 		em.close();
 		emf.close();
 
 	}
-	
+
 	@Override
 	@SuppressWarnings("unchecked")
 	@Transactional(propagation = Propagation.REQUIRED)

@@ -7,7 +7,7 @@ import org.ace.accounting.system.branch.Branch;
 import org.ace.java.component.SystemException;
 
 public interface IYearlyPostingService {
-	public void handleYearlyPosting(Date postingDate, YPDto tDto, YPDto plDto);
+	public void handleYearlyPosting(Date postingDate, YPDto plDto);
 
 	void createHOClosingForManulProcess(Branch closingBranch, Branch ibsBranch, YPDto plAc) throws SystemException;
 }

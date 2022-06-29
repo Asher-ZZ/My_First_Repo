@@ -69,11 +69,11 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public void moveCcoaToHistory(String budgetYear, YPDto tAc, YPDto plAc) throws DAOException {
+	public void moveCcoaToHistory(String budgetYear, YPDto plAc) throws DAOException {
 		try {
 			insertCcoaHistory();
 			updateCcoaBal();
-			updateCcoaBalByTacAndPlAcAndACTYPE(tAc, plAc);
+			updateCcoaBalByTacAndPlAcAndACTYPE(plAc);
 			updateCcoaAllZeroAndBudgetYear(budgetYear);
 		} catch (PersistenceException pe) {
 			throw translate("Failed to moveCcoaToHistory by Yearly Posting", pe);
@@ -121,13 +121,13 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public void updateCcoaBalByTacAndPlAcAndACTYPE(YPDto tAc, YPDto plAc) throws DAOException {
+	public void updateCcoaBalByTacAndPlAcAndACTYPE(YPDto plAc) throws DAOException {
 		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= 0, c.msrcRate.msrc1=0 ,c.cBal=0, c.oBal=0,");
 		sf.append(" c.hOBal=0 WHERE (c.coa.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL AND c.coa.groupId!=null AND ");
-		sf.append("c.coa.groupId IN :groupIDList ) OR (c.coa.acType in :acTypeList)");
+		sf.append("c.coa.id IN :groupIDList ) OR (c.coa.acType in :acTypeList)");
 		try {
 			Query q = em.createQuery(sf.toString());
-			q.setParameter("groupIDList", Arrays.asList(tAc.getId(), plAc.getId()));
+			q.setParameter("groupIDList", Arrays.asList(plAc.getGroupId()));
 			q.setParameter("acTypeList", Arrays.asList(AccountType.E, AccountType.I));
 			q.executeUpdate();
 			em.flush();
