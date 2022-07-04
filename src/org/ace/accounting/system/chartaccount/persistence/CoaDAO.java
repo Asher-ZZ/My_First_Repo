@@ -230,7 +230,7 @@ public class CoaDAO extends BasicDAO implements ICoaDAO {
 	public List<YPDto> findDtosForYearlyPosting() throws DAOException {
 		List<YPDto> result = new ArrayList<>();
 		try {
-			StringBuffer sf = new StringBuffer("SELECT NEW org.ace.accounting.dto.YPDto(coa.id, coa.acCode, coa.acName, coa.groupId) " + " FROM ChartOfAccount coa "
+			StringBuffer sf = new StringBuffer("SELECT NEW org.ace.accounting.dto.YPDto(coa.id, coa.acCode, coa.acName, coa.groupId, coa.headId) " + " FROM ChartOfAccount coa "
 					+ " WHERE coa.acType = org.ace.accounting.system.chartaccount.AccountType.L "
 					/*
 					 * +

@@ -4,10 +4,10 @@ import java.util.Date;
 
 import org.ace.accounting.dto.YPDto;
 import org.ace.accounting.system.branch.Branch;
-import org.ace.java.component.SystemException;
 
 public interface IYearlyPostingService {
-	public void handleYearlyPosting(Date postingDate, YPDto plDto);
+	public void handleYearlyPosting(Date postingDate, YPDto plDto, Branch branch);
 
-	void createHOClosingForManulProcess(Branch closingBranch, Branch ibsBranch, YPDto plAc) throws SystemException;
+	// void createHOClosingForManulProcess(String branchID, Branch ibsBranch,
+	// YPDto plAc) throws SystemException;
 }

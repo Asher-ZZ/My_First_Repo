@@ -1,7 +1,10 @@
 package org.ace.accounting.posting.persistence;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 import javax.annotation.Resource;
 import javax.persistence.PersistenceException;
@@ -11,8 +14,20 @@ import org.ace.accounting.common.utils.BusinessUtil;
 import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.dto.YPDto;
 import org.ace.accounting.posting.persistence.interfaces.IYearlyPostingDAO;
+import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.chartaccount.AccountType;
+import org.ace.accounting.system.chartaccount.CurrencyChartOfAccount;
+import org.ace.accounting.system.chartaccount.persistence.interfaces.ICcoaDAO;
+import org.ace.accounting.system.currency.Currency;
+import org.ace.accounting.system.rateinfo.RateInfo;
+import org.ace.accounting.system.rateinfo.persistence.interfaces.IRateInfoDAO;
 import org.ace.accounting.system.setup.persistence.interfaces.ISetupDAO;
+import org.ace.accounting.system.tlf.TLF;
+import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
+import org.ace.accounting.system.trantype.TranCode;
+import org.ace.accounting.system.trantype.TranType;
+import org.ace.accounting.system.trantype.persistence.interfaces.ITranTypeDAO;
+import org.ace.java.component.SystemException;
 import org.ace.java.component.persistence.BasicDAO;
 import org.ace.java.component.persistence.exception.DAOException;
 import org.springframework.stereotype.Repository;
@@ -24,6 +39,18 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 
 	@Resource(name = "SetupDAO")
 	private ISetupDAO setupDAO;
+
+	@Resource(name = "TLFService")
+	private ITLFService tLFService;
+
+	@Resource(name = "CcoaDAO")
+	private ICcoaDAO ccoaDAO;
+
+	@Resource(name = "RateInfoDAO")
+	private IRateInfoDAO rateInfoDAO;
+
+	@Resource(name = "TranTypeDAO")
+	private ITranTypeDAO tranTypeDAO;
 
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void moveTlfToHistory(Date postingDate) throws DAOException {
@@ -69,10 +96,11 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public void moveCcoaToHistory(String budgetYear, YPDto plAc) throws DAOException {
+	public void moveCcoaToHistory(String budgetYear, YPDto plAc, Branch branch) throws DAOException {
 		try {
 			insertCcoaHistory();
 			updateCcoaBal();
+			updateCcoaBalForYearlyPosting(plAc, branch);
 			updateCcoaBalByTacAndPlAcAndACTYPE(plAc);
 			updateCcoaAllZeroAndBudgetYear(budgetYear);
 		} catch (PersistenceException pe) {
@@ -120,13 +148,84 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 		}
 	}
 
+	public BigDecimal findByPLC(YPDto plAc, Branch branch) {
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
+		BigDecimal result = null;
+		StringBuffer bf = new StringBuffer(
+				"SELECT c.msrcRate.msrc" + month + " FROM CurrencyChartOfAccount c WHERE c.branch.id =:branchId AND c.currency.id =:currencyId AND c.coa.id IN :plcId");
+		try {
+			Query q = em.createQuery(bf.toString());
+			q.setParameter("plcId", Arrays.asList(plAc.getId()));
+			q.setParameter("branchId", branch.getId());
+			q.setParameter("currencyId", "ISSYS0210001000000000129032013");
+			result = (BigDecimal) q.getSingleResult();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to updateCcoaBal by Yearly Posting", pe);
+		}
+		return result;
+	}
+
 	@Transactional(propagation = Propagation.REQUIRED)
-	public void updateCcoaBalByTacAndPlAcAndACTYPE(YPDto plAc) throws DAOException {
-		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= 0, c.msrcRate.msrc1=0 ,c.cBal=0, c.oBal=0,");
-		sf.append(" c.hOBal=0 WHERE (c.coa.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL AND c.coa.groupId!=null OR ");
-		sf.append("c.coa.id IN :groupIDList ) OR (c.coa.acType in :acTypeList)");
+	public void updateCcoaBalForYearlyPosting(YPDto plAc, Branch branch) throws DAOException {
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
+		BigDecimal result = findByPLC(plAc, branch);
+		double result2;
+
+		/*
+		 * StringBuffer sf = new StringBuffer("SELECT c.msrcRate.msrc" + month +
+		 * " FROM CurrencyChartOfAccount c"); sf.
+		 * append(" WHERE c.coa.id IN :headId AND c.branchId :branchId AND c.currencyId :currencyId "
+		 * );
+		 */
+
+		/*
+		 * StringBuffer bf = new StringBuffer("SELECT c.msrcRate.msrc" + month +
+		 * " - " + result +
+		 * " FROM CurrencyChartOfAccount c WHERE c.coa.id IN :headId AND c.branch.id =:branchId AND c.currency.id =:currencyId "
+		 * );
+		 */
+
+		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= c.monthlyRate.m1" + " - " + result + ", c.msrcRate.msrc1= c.msrcRate.msrc1"
+				+ " - " + result + ", c.cBal= c.cBal" + " - " + result + ", c.oBal = c.oBal" + " - " + result + ", c.hOBal = c.hOBal" + " - " + result
+				+ " WHERE c.coa.id IN :headId AND c.branch.id =:branchId AND c.currency.id =:currencyId ");
+
 		try {
 			Query q = em.createQuery(sf.toString());
+			q.setParameter("headId", Arrays.asList(plAc.getHeadId()));
+			q.setParameter("branchId", branch.getId());
+			q.setParameter("currencyId", "ISSYS0210001000000000129032013");
+			q.executeUpdate();
+			em.flush();
+		} catch (PersistenceException pe) {
+			throw translate("Failed to updateCcoaBal by Yearly Posting", pe);
+		}
+
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void updateCcoaBalByTacAndPlAcAndACTYPE(YPDto plAc) throws DAOException {
+
+		/*
+		 * StringBuffer sf = new
+		 * StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= 0, c.msrcRate.msrc1=0 ,c.cBal=0, c.oBal=0,"
+		 * ); sf.
+		 * append(" c.hOBal=0 WHERE (c.coa.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL AND c.coa.groupId!=null AND "
+		 * ); sf.
+		 * append("c.coa.id IN :groupIDList ) OR (c.coa.acType in :acTypeList)"
+		 * );
+		 */
+
+		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= 0, c.msrcRate.msrc1=0 ,c.cBal=0, c.oBal=0,");
+		sf.append(" c.hOBal=0 WHERE (c.coa.id IN :detail OR ");
+		sf.append("c.coa.id IN :groupIDList OR c.coa.acType in :acTypeList)");
+		try {
+			Query q = em.createQuery(sf.toString());
+			q.setParameter("detail", Arrays.asList(plAc.getId()));
 			q.setParameter("groupIDList", Arrays.asList(plAc.getGroupId()));
 			q.setParameter("acTypeList", Arrays.asList(AccountType.E, AccountType.I));
 			q.executeUpdate();
@@ -220,4 +319,227 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 			throw translate("Failed to insertSetupHistory by Yearly Posting", pe);
 		}
 	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void createHOClosingForManulProcess(String branchID, Branch ibsBranch, YPDto plAc) throws SystemException {
+		try {
+
+			List<CurrencyChartOfAccount> ccoaList = new ArrayList<>();
+			List<TLF> tlfList = new ArrayList<>();
+
+			ccoaList = ccoaDAO.findCCOAforHOClosing(branchID);
+
+			List<CurrencyChartOfAccount> iCcoaList = ccoaDAO.findCCOAByCOAIDAndBranchIdForHOClosing(plAc.getId(), ibsBranch.getId());
+			// create tlf for closing branch and HO branch and add to new list
+			if (!ccoaList.isEmpty()) {
+				tlfList = createTLFListForHOClosing(ccoaList, iCcoaList, ibsBranch);
+				tLFService.addVoucher(tlfList);
+			}
+
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Fail to create IbsClosing");
+		}
+
+		// inter to db
+	}
+
+	private List<TLF> createTLFListForClosing(List<CurrencyChartOfAccount> ccoaList, List<CurrencyChartOfAccount> interbranchCCOAList, Branch closingBranch) {
+		List<TLF> tlfList = new ArrayList<>();
+
+		BigDecimal homeAmount;
+		BigDecimal localAmount;
+		String narration;
+		TranType DTranType;
+		TranType CTranType;
+		Currency currency;
+		BigDecimal homeExchangeRate;
+		Branch branch;
+		List<RateInfo> rateList;
+		boolean reverse;
+		boolean paid;
+		String referenceType;
+		Date settlementDate;
+
+		rateList = rateInfoDAO.findAll();
+		DTranType = tranTypeDAO.findByTransCode(TranCode.TRDEBIT);
+		CTranType = tranTypeDAO.findByTransCode(TranCode.TRCREDIT);
+		homeExchangeRate = BigDecimal.ONE;
+		narration = "T/R to HO for Final closing";
+		branch = closingBranch;
+		reverse = false;
+		paid = true;
+		referenceType = "IBS_CLOSING";
+		settlementDate = new Date();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
+
+		String cVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRCREDIT);
+		String dVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT);
+
+		for (CurrencyChartOfAccount ccoa : ccoaList) {
+			String voucherNo = ccoa.getCoa().getAcType().equals(AccountType.I) ? cVoucherNo : dVoucherNo;
+			TranType tranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType : DTranType;
+			TranType iTranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType : CTranType;
+
+			/*
+			 * if (ccoa.getCurrency().getIsHomeCur()) { homeAmount =
+			 * ccoa.getMonthlyRate().getM12(); } else { homeExchangeRate =
+			 * rateList.stream().filter(rateInfo ->
+			 * rateInfo.getCurrency().equals(ccoa.getCurrency()))
+			 * .filter(rateInfo ->
+			 * rateInfo.getRateType().equals(RateType.TT)).findAny().get().
+			 * getExchangeRate(); homeAmount =
+			 * ccoa.getMonthlyRate().getM12().multiply(homeExchangeRate); }
+			 * 
+			 * localAmount = ccoa.getMonthlyRate().getM12();
+			 */
+			/*
+			 * localAmount = ccoa.getMsrcRate().getMsrc12(); homeAmount =
+			 * ccoa.getMsrcRate().getMsrc12();
+			 */
+			localAmount = changeMonth(month, ccoa);
+			homeAmount = localAmount;
+			currency = ccoa.getCurrency();
+
+			TLF tlf = new TLF(ccoa, voucherNo, homeAmount, localAmount, narration, iTranType, currency, homeExchangeRate, branch, reverse, paid, referenceType, settlementDate);
+			CurrencyChartOfAccount iCCOA = null;
+
+			for (CurrencyChartOfAccount c : interbranchCCOAList) {
+				if (c.getCurrency().equals(currency)) {
+					iCCOA = c;
+					break;
+				}
+			}
+
+			TLF iTlf = new TLF(iCCOA, voucherNo, homeAmount, localAmount, narration, tranType, currency, homeExchangeRate, branch, reverse, paid, referenceType, settlementDate);
+
+			tlfList.add(tlf);
+			tlfList.add(iTlf);
+
+		}
+
+		return tlfList;
+	}
+
+	private List<TLF> createTLFListForHOClosing(List<CurrencyChartOfAccount> ccoaList, List<CurrencyChartOfAccount> interbranchCCOAList, Branch closingBranch) {
+		List<TLF> tlfList = new ArrayList<>();
+
+		BigDecimal homeAmount;
+		BigDecimal localAmount;
+		String narration;
+		TranType DTranType;
+		TranType CTranType;
+		Currency currency;
+		BigDecimal homeExchangeRate;
+		Branch branch;
+		List<RateInfo> rateList;
+		boolean reverse;
+		boolean paid;
+		String referenceType;
+		Date settlementDate;
+
+		rateList = rateInfoDAO.findAll();
+		DTranType = tranTypeDAO.findByTransCode(TranCode.TRDEBIT);
+		CTranType = tranTypeDAO.findByTransCode(TranCode.TRCREDIT);
+		homeExchangeRate = BigDecimal.ONE;
+		narration = "HO for Final closing";
+		branch = closingBranch;
+		reverse = false;
+		paid = true;
+		referenceType = "HO_CLOSING";
+		settlementDate = new Date();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		int month = (DateUtils.monthsBetween(budgetStartDate, budgetEndDate, false, false)) + 1;
+
+		String cVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRCREDIT);
+		String dVoucherNo = tLFService.getVoucherNoForVocherTypes(TranCode.TRDEBIT);
+
+		for (CurrencyChartOfAccount ccoa : ccoaList) {
+
+			String voucherNo = ccoa.getCoa().getAcType().equals(AccountType.I) ? cVoucherNo : dVoucherNo;
+			TranType tranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType : DTranType;
+			TranType iTranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType : CTranType;
+
+			/*
+			 * String voucherNo =
+			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? dVoucherNo :
+			 * cVoucherNo; TranType tranType =
+			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType :
+			 * CTranType; TranType iTranType =
+			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType :
+			 * DTranType;
+			 */
+			localAmount = changeMonth(month, ccoa);
+			homeAmount = localAmount;
+			currency = ccoa.getCurrency();
+
+			TLF tlf = new TLF(ccoa, voucherNo, homeAmount, localAmount, narration, iTranType, currency, homeExchangeRate, branch, reverse, paid, referenceType, settlementDate);
+			CurrencyChartOfAccount iCCOA = null;
+
+			for (CurrencyChartOfAccount c : interbranchCCOAList) {
+				if (c.getCurrency().equals(currency)) {
+					iCCOA = c;
+					break;
+				}
+			}
+
+			TLF iTlf = new TLF(iCCOA, voucherNo, homeAmount, localAmount, narration, tranType, currency, homeExchangeRate, branch, reverse, paid, referenceType, settlementDate);
+
+			tlfList.add(tlf);
+			tlfList.add(iTlf);
+
+		}
+
+		return tlfList;
+	}
+
+	public BigDecimal changeMonth(int month, CurrencyChartOfAccount ccoa) {
+		BigDecimal amt = null;
+		switch (month) {
+			case 1:
+				amt = ccoa.getMsrcRate().getMsrc1();
+				break;
+			case 2:
+				amt = ccoa.getMsrcRate().getMsrc2();
+				break;
+			case 3:
+				amt = ccoa.getMsrcRate().getMsrc3();
+				break;
+			case 4:
+				amt = ccoa.getMsrcRate().getMsrc4();
+				break;
+			case 5:
+				amt = ccoa.getMsrcRate().getMsrc5();
+				break;
+			case 6:
+				amt = ccoa.getMsrcRate().getMsrc6();
+				break;
+			case 7:
+				amt = ccoa.getMsrcRate().getMsrc7();
+				break;
+			case 8:
+				amt = ccoa.getMsrcRate().getMsrc8();
+				break;
+			case 9:
+				amt = ccoa.getMsrcRate().getMsrc9();
+				break;
+			case 10:
+				amt = ccoa.getMsrcRate().getMsrc10();
+				break;
+			case 11:
+				amt = ccoa.getMsrcRate().getMsrc11();
+				break;
+			case 12:
+				amt = ccoa.getMsrcRate().getMsrc12();
+				break;
+			default:
+				break;
+
+		}
+		return amt;
+	}
+
 }

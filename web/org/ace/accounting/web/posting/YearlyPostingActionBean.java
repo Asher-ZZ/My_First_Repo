@@ -92,9 +92,10 @@ public class YearlyPostingActionBean extends BaseBean {
 			User user = userProcessService.getLoginUser();
 
 			// Accumulated surplus or deficit code closing for HO
-			yearlyPostingService.createHOClosingForManulProcess(user.getBranch(), branch, plDto);
+			// yearlyPostingService.createHOClosingForManulProcess(user.getBranch(),
+			// branch, plDto);
 
-			yearlyPostingService.handleYearlyPosting(postingDate, plDto);
+			yearlyPostingService.handleYearlyPosting(postingDate, plDto, branch);
 
 			progressCount.stopThread();
 
