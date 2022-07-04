@@ -15,6 +15,7 @@ import org.ace.accounting.common.validation.MessageId;
 import org.ace.accounting.dto.YPDto;
 import org.ace.accounting.posting.service.interfaces.IYearlyPostingService;
 import org.ace.accounting.process.interfaces.IUserProcessService;
+import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.setup.service.ISetupService;
 import org.ace.accounting.system.systempost.service.interfaces.ISystemPostService;
 import org.ace.accounting.user.User;
@@ -68,10 +69,13 @@ public class YearlyPostingActionBean extends BaseBean {
 
 	private boolean postingAccess = false;
 
+	private Branch branch;
+
 	@PostConstruct
 	private void init() {
 		postingDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETEDATE));
 		User user = userProcessService.getLoginUser();
+		branch = user.getBranch();
 		if (user.isAdmin()) {
 			postingAccess = true;
 		} else {
@@ -86,7 +90,7 @@ public class YearlyPostingActionBean extends BaseBean {
 			Thread progressThread = new Thread(progressCount);
 			progressThread.start();
 
-			yearlyPostingService.handleYearlyPosting(postingDate, tDto, plDto);
+			yearlyPostingService.handleYearlyPosting(postingDate, plDto, branch);
 
 			progressCount.stopThread();
 
@@ -237,4 +241,13 @@ public class YearlyPostingActionBean extends BaseBean {
 		// TODO remove later
 		return posting;
 	}
+
+	public Branch getBranch() {
+		return branch;
+	}
+
+	public void setBranch(Branch branch) {
+		this.branch = branch;
+	}
+
 }

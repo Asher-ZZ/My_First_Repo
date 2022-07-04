@@ -19,7 +19,7 @@
 				<p:selectOneRadio id="formatType" value="#{BalanceSheetReportActionBean.criteria.month}" styleClass="input-label">
 					<f:selectItem itemLabel="Date" itemValue="false" />
 					<f:selectItem itemLabel="Monthly" itemValue="true" />
-					<!-- <p:ajax event="change" update="@form" /> -->
+				<!-- 	<p:ajax event="change" update="@form" /> -->
 					<p:ajax event="change" listener="#{BalanceSheetReportActionBean.changeFormatType}" update="balanceSheet  budgetEnd"></p:ajax>
 				</p:selectOneRadio>
 				<h:outputText value="" />

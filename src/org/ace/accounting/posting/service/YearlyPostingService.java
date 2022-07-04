@@ -10,6 +10,7 @@ import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.dto.YPDto;
 import org.ace.accounting.posting.persistence.interfaces.IYearlyPostingDAO;
 import org.ace.accounting.posting.service.interfaces.IYearlyPostingService;
+import org.ace.accounting.system.branch.Branch;
 import org.ace.accounting.system.chartaccount.CcoaHistory;
 import org.ace.accounting.system.chartaccount.CurrencyChartOfAccount;
 import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
@@ -60,16 +61,19 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 	private IYearlyPostingDAO yearlyPostingDAO;
 
 	@Transactional(propagation = Propagation.REQUIRED)
-	public void handleYearlyPosting(Date postingDate, YPDto tAc, YPDto plAc) {
+	public void handleYearlyPosting(Date postingDate, YPDto plAc, Branch branch) {
 		try {
 			String budgetYear = BusinessUtil.getBudgetInfo(DateUtils.plusYears(postingDate, 1), 2);
 			SystemPost sysPost = systemPostService.findbyPostingName(SystemConstants.YEARPOST);
+
+			yearlyPostingDAO.createHOClosingForManulProcess(branch.getId(), branch, plAc);
+
 			sysPost.setPostingDate(BusinessUtil.getBudgetEndDate());
 
 			systemPostDataService.update(sysPost);
 
 			yearlyPostingDAO.moveTlfToHistory(postingDate);
-			yearlyPostingDAO.moveCcoaToHistory(budgetYear, tAc, plAc);
+			yearlyPostingDAO.moveCcoaToHistory(budgetYear, plAc, branch);
 			yearlyPostingDAO.moveSetupToHistory();
 			// yearlyPostingDAO.increaseBudgetYear();
 
