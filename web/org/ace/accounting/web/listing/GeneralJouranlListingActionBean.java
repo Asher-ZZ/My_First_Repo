@@ -311,14 +311,27 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 
 	public StreamedContent getDownload() {
 		if (validate()) {
-			List<VLdto> dtoList = listingReportService.findGenJournalListingReport(type, startDate, endDate, branch, currency, homeCurrencyConverted, tType);
-			if (dtoList.size() == 0) {
-				addErrorMessage(null, MessageId.NO_RESULT);
-				return null;
-			} else {
-				return getDownloadValue(dtoList);
+			if (!chkVoucherNo) {
+				dtoList = listingReportService.findGenJournalListingReport(type, ftdto.getStartDate(), ftdto.getEndDate(), branch, currency, homeCurrencyConverted, tType);
+				if (dtoList.size() == 0) {
+					addErrorMessage(null, MessageId.NO_RESULT);
+					return null;
+				} else {
+					return getDownloadValue(dtoList);
 
+				}
+			} else {
+				dtoList = listingReportService.findGenJournalListingReportByVoucherNo(type, ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo(),
+						branch, currency, homeCurrencyConverted, tType);
+				if (dtoList.size() == 0) {
+					addErrorMessage(null, MessageId.NO_RESULT);
+					return null;
+				} else {
+					return getDownloadValue(dtoList);
+
+				}
 			}
+
 		}
 		return null;
 	}
