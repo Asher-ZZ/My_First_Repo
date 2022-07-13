@@ -163,7 +163,7 @@ public class AccLedgerListActionBean extends BaseBean {
 		ledgerDto.setEndDate(new Date());
 		root = new DefaultTreeNode("Root", null);
 		selectedNodes = null;
-		ledgerDto.setBeforeDisabled(true);
+		// ledgerDto.setBeforeDisabled(true);
 	}
 
 	public void rebindData() {
@@ -402,13 +402,13 @@ public class AccLedgerListActionBean extends BaseBean {
 		else
 			budgetYear = setup_HistoryDAO.findbudgetyear(reportDate);
 
-		if (!budgetYear.equals(currentBudget)) {
-			ledgerDto.setBeforeDisabled(false);
-			ledgerDto.setBeforeBudgetEnd(true);
-		} else {
-			ledgerDto.setBeforeDisabled(true);
-			ledgerDto.setBeforeBudgetEnd(false);
-		}
+		/*
+		 * if (!budgetYear.equals(currentBudget)) {
+		 * ledgerDto.setBeforeDisabled(false);
+		 * ledgerDto.setBeforeBudgetEnd(true); } else {
+		 * ledgerDto.setBeforeDisabled(true);
+		 * ledgerDto.setBeforeBudgetEnd(false); }
+		 */
 		// monthSet = bindMonth();
 		// yearList = getActiveYears();
 
