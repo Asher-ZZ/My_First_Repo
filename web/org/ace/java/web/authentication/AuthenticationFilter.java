@@ -36,23 +36,26 @@ public class AuthenticationFilter implements Filter {
 			HttpSession ses = reqt.getSession(false);
 			String reqURI = reqt.getRequestURI();
 
-			if (reqURI.indexOf("/index.xhtml") >= 0 || reqURI.indexOf("/public/") >= 0 || reqURI.contains("javax.faces.resource")) {
+			if (reqURI.indexOf("/index.xhtml") >= 0 || reqURI.indexOf("/public/") >= 0 || reqURI.contains("javax.faces.resource") || reqURI.contains("resources")) {
 				chain.doFilter(request, response);
 			} else if ((ses != null && ses.getAttribute(ParamId.LOGIN_USER) != null)) {
-				boolean authenticate = false;
+				boolean authenticate = true;
 				String[] values = reqURI.split("accounting");
 				User user = (User) ses.getAttribute(ParamId.LOGIN_USER);
 				if (user == null) {
 					resp.sendRedirect(reqt.getContextPath() + "/index.xhtml");
 				}
-				for (Role role : user.getRoles()) {
-					for (WebPage page : role.getWebpages()) {
-						if (page.getUrl().equalsIgnoreCase(values[1]) || values[1].startsWith("/dialog")) {
-							authenticate = true;
-							break;
+				if (values.length > 1) {
+					for (Role role : user.getRoles()) {
+						for (WebPage page : role.getWebpages()) {
+							if (page.getUrl().equalsIgnoreCase(values[1]) || values[1].startsWith("/dialog")) {
+								authenticate = true;
+								break;
+							}
 						}
 					}
 				}
+
 				if (authenticate) {
 					chain.doFilter(request, response);
 				} else {
