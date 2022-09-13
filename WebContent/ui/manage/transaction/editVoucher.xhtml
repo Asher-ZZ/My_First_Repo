@@ -150,7 +150,10 @@
 					</h:outputText>
 				</p:column>
 				<p:column headerText="#{label['MANAGE_EDITVOUCHER_HAMOUNT_LABEL']}">
-					<h:outputText value="#{voucher.homeAmount}" />
+					<h:outputText value="#{voucher.homeAmount}">
+					<f:convertNumber pattern="#{ApplicationSetting.currencyFormat}" />
+					</h:outputText>
+					
 				</p:column>
 				<p:column headerText="#{label['MANAGE_EDITVOUCHER_NARRATION_LABEL']}">
 					<h:outputText value="#{voucher.narration}" />
