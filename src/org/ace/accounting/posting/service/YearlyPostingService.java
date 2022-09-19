@@ -81,10 +81,7 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 			String budgetYear = BusinessUtil.getBudgetInfo(DateUtils.plusYears(postingDate, 1), 2);
 			SystemPost sysPost = systemPostService.findbyPostingName(SystemConstants.YEARPOST);
 
-			yearlyPostingDAO.createHOClosingForManulProcess(branch.getId(), branch, plAc);
-
 			sysPost.setPostingDate(BusinessUtil.getBudgetEndDate());
-
 			systemPostDataService.update(sysPost);
 
 			yearlyPostingDAO.moveTlfToHistory(postingDate);
@@ -97,6 +94,17 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 
 		} catch (DAOException de) {
 			throw new SystemException(de.getErrorCode(), "Failed to handle yearly posting.", de);
+		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void handleYearlyClosing(YPDto plAc, Branch branch) {
+		try {
+
+			yearlyPostingDAO.createHOClosingForManulProcess(branch.getId(), branch, plAc);
+
+		} catch (DAOException de) {
+			throw new SystemException(de.getErrorCode(), "Failed to handle yearly Closing.", de);
 		}
 	}
 

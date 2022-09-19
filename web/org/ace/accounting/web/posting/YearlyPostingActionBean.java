@@ -71,10 +71,16 @@ public class YearlyPostingActionBean extends BaseBean {
 
 	private Branch branch;
 
+	private boolean isYearlyClosing;
+
+	private boolean isPLAcDisabled;
+
 	@PostConstruct
 	private void init() {
 		postingDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETEDATE));
 		User user = userProcessService.getLoginUser();
+		isYearlyClosing = true;
+		isPLAcDisabled = false;
 		branch = user.getBranch();
 		if (user.isAdmin()) {
 			postingAccess = true;
@@ -84,38 +90,44 @@ public class YearlyPostingActionBean extends BaseBean {
 	}
 
 	public void post() {
-		try {
-			posting = true;
-			MyThread progressCount = new MyThread();
-			Thread progressThread = new Thread(progressCount);
-			progressThread.start();
-			User user = userProcessService.getLoginUser();
 
-			// Accumulated surplus or deficit code closing for HO
-			// yearlyPostingService.createHOClosingForManulProcess(user.getBranch(),
-			// branch, plDto);
+		if (isYearlyClosing) {
+			yearlyPostingService.handleYearlyClosing(plDto, branch);
+			addInfoMessage(null, MessageId.HO_POSTING_SUCCEEDED);
+		} else {
+			try {
+				posting = true;
+				MyThread progressCount = new MyThread();
+				Thread progressThread = new Thread(progressCount);
+				progressThread.start();
+				User user = userProcessService.getLoginUser();
 
-			yearlyPostingService.handleYearlyPosting(postingDate, plDto, branch);
+				// Accumulated surplus or deficit code closing for HO
+				// yearlyPostingService.createHOClosingForManulProcess(user.getBranch(),
+				// branch, plDto);
 
-			progressCount.stopThread();
+				yearlyPostingService.handleYearlyPosting(postingDate, plDto, branch);
 
-			progress = 100;
-			Runnable methodEndInOneSec = new Runnable() {
-				public void run() {
-					for (int i = 1; i <= 1; i++) {
-						try {
-							Thread.sleep(1000);
-						} catch (InterruptedException e) {
-							e.printStackTrace();
+				progressCount.stopThread();
+
+				progress = 100;
+				Runnable methodEndInOneSec = new Runnable() {
+					public void run() {
+						for (int i = 1; i <= 1; i++) {
+							try {
+								Thread.sleep(1000);
+							} catch (InterruptedException e) {
+								e.printStackTrace();
+							}
 						}
 					}
-				}
-			};
-			new Thread(methodEndInOneSec).run();
-		} catch (SystemException e) {
-			progress = 0;
-			posting = false;
-			handleSysException(e);
+				};
+				new Thread(methodEndInOneSec).run();
+			} catch (SystemException e) {
+				progress = 0;
+				posting = false;
+				handleSysException(e);
+			}
 		}
 		posting = false;
 	}
@@ -253,6 +265,22 @@ public class YearlyPostingActionBean extends BaseBean {
 
 	public void setBranch(Branch branch) {
 		this.branch = branch;
+	}
+
+	public boolean isYearlyClosing() {
+		return isYearlyClosing;
+	}
+
+	public void setYearlyClosing(boolean isYearlyClosing) {
+		this.isYearlyClosing = isYearlyClosing;
+	}
+
+	public boolean isPLAcDisabled() {
+		return isYearlyClosing ? false : true;
+	}
+
+	public void setPLAcDisabled(boolean isPLAcDisabled) {
+		this.isPLAcDisabled = isPLAcDisabled;
 	}
 
 }
