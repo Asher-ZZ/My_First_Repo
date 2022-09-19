@@ -150,6 +150,7 @@ public class MessageId {
 	public static final String YP_BUDGETEDATE_ERROR = "YP_BUDGETEDATE_ERROR";
 	public static final String YP_POSTING_NOTREQUIRED = "YP_POSTING_NOTREQUIRED";
 	public static final String YP_POSTING_SUCCEEDED = "YP_POSTING_SUCCEEDED";
+	public static final String HO_POSTING_SUCCEEDED = "HO_POSTING_SUCCEEDED";
 
 	/**
 	 * BranchValidator

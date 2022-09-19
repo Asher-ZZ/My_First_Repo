@@ -34,6 +34,15 @@
 							</div>
 						</div>
 					</p:panelGrid> -->
+					
+					<p:message display="text" for="closingType" />
+					<h:outputText value="" />
+					<p:outputLabel for="closingType" value="Closing Type" styleClass="input-label mandatory" escape="false" />
+					<p:selectOneRadio id="closingType" value="#{YearlyPostingActionBean.yearlyClosing}" layout="grid" columns="2">
+						<f:selectItem itemLabel="HO Closing" itemValue="true"/>
+						<f:selectItem itemLabel="Final Closing" itemValue="false"/>
+						<p:ajax update="@form"/>
+					</p:selectOneRadio>
 	
 					<h:outputText value="" />
 					<p:message display="text" for="PLAcCode" />
@@ -42,12 +51,12 @@
 					<p:panelGrid styleClass="ui-panelgrid-blank" id="PLAcCodePanel">
 						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="PLAcCodePanel">
 							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
-								<p:commandButton styleClass="green-button" icon="fa fa-search" actionListener="#{YearlyPostingActionBean.selectDto}" id="selectPLAcCodeLink" process="@this">
+								<p:commandButton styleClass="green-button" icon="fa fa-search" disabled="#{YearlyPostingActionBean.PLAcDisabled}" actionListener="#{YearlyPostingActionBean.selectDto}" id="selectPLAcCodeLink" process="@this">
 							       <p:ajax event="dialogReturn" listener="#{YearlyPostingActionBean.returnPLdto}" update="yearlyPostingPanel"/>
 							    </p:commandButton>
-							  	<p:inputText id="PLAcCode" readonly="#{YearlyPostingActionBean.plDto == null ? facesContext.currentPhaseId.ordinal eq 6 : true}"
+							  	<p:inputText id="PLAcCode" readonly="#{YearlyPostingActionBean.plDto == null ? facesContext.currentPhaseId.ordinal eq 6 : true}" disabled="#{YearlyPostingActionBean.PLAcDisabled}"
 									value="#{YearlyPostingActionBean.plDto == null ? '' : YearlyPostingActionBean.plDto.acCode }" required="true" />
-							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{YearlyPostingActionBean.setPlDto(null)}" process="@this" update="yearlyPostingPanel"/>
+							    <p:commandButton styleClass="red-button" icon="fa fa-times" disabled="#{YearlyPostingActionBean.PLAcDisabled}" action="#{YearlyPostingActionBean.setPlDto(null)}" process="@this" update="yearlyPostingPanel"/>
 							</div>
 						</div>
 					</p:panelGrid>

@@ -8,6 +8,8 @@ import org.ace.accounting.system.branch.Branch;
 public interface IYearlyPostingService {
 	public void handleYearlyPosting(Date postingDate, YPDto plDto, Branch branch);
 
+	public void handleYearlyClosing(YPDto plDto, Branch branch);
+
 	// void createHOClosingForManulProcess(Branch closingBranch, Branch
 	// ibsBranch, YPDto plAc) throws SystemException;
 }

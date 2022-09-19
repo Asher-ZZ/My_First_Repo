@@ -85,4 +85,15 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 		}
 	}
 
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void handleYearlyClosing(YPDto plAc, Branch branch) {
+		try {
+
+			yearlyPostingDAO.createHOClosingForManulProcess(branch.getId(), branch, plAc);
+
+		} catch (DAOException de) {
+			throw new SystemException(de.getErrorCode(), "Failed to handle yearly Closing.", de);
+		}
+	}
+
 }
