@@ -170,30 +170,31 @@ public class JournalVoucherActionBean extends BaseBean {
 	}
 
 	public void saveDtos() {
-		// if (validateDtoList()) {
-		try {
-			if (!isEdit) {
-				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
-				minDate = BusinessUtil.getBackDate();
-				boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, dto.getSettlementDate());
-				if (pwdControl) {
-					PrimeFaces.current().executeScript("PF('passwordDialog').show();");
-					isEdit = false;
-				} else {
-					isEdit = true;
-				}
+		if (validateDtoList()) {
+			try {
+				if (!isEdit) {
+					Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+					minDate = BusinessUtil.getBackDate();
+					boolean pwdControl = BusinessUtil.getPwdControl(budgetStartDate, minDate, dto.getSettlementDate());
+					if (pwdControl) {
+						PrimeFaces.current().executeScript("PF('passwordDialog').show();");
+						isEdit = false;
+					} else {
+						isEdit = true;
+					}
 
-				if (isEdit) {
-					adjustedAmount();
-					String voucherNo = tlfService.addNewTlfByDto(dtoList);
-					addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
-					rebindData();
-					createNewDto();
+					if (isEdit) {
+						adjustedAmount();
+						String voucherNo = tlfService.addNewTlfByDto(dtoList);
+						addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
+						rebindData();
+						createNewDto();
+					}
 				}
+				isEdit = false;
+			} catch (SystemException ex) {
+				handleSysException(ex);
 			}
-			isEdit = false;
-		} catch (SystemException ex) {
-			handleSysException(ex);
 		}
 	}
 
