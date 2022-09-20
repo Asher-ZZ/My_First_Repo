@@ -66,10 +66,10 @@ public class YearlyPostingService extends BaseService implements IYearlyPostingS
 			String budgetYear = BusinessUtil.getBudgetInfo(DateUtils.plusYears(postingDate, 1), 2);
 			SystemPost sysPost = systemPostService.findbyPostingName(SystemConstants.YEARPOST);
 
-			yearlyPostingDAO.createHOClosingForManulProcess(branch.getId(), branch, plAc);
+			//// yearlyPostingDAO.createHOClosingForManulProcess(branch.getId(),
+			//// branch, plAc);
 
 			sysPost.setPostingDate(BusinessUtil.getBudgetEndDate());
-
 			systemPostDataService.update(sysPost);
 
 			yearlyPostingDAO.moveTlfToHistory(postingDate);
