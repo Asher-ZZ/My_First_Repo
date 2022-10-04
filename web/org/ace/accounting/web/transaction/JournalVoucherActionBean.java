@@ -170,7 +170,7 @@ public class JournalVoucherActionBean extends BaseBean {
 	}
 
 	public void saveDtos() {
-		// if (validateDtoList()) {
+		if (validateDtoList()) {
 		try {
 			if (!isEdit) {
 				Date budgetStartDate = BusinessUtil.getBudgetStartDate();
@@ -195,6 +195,7 @@ public class JournalVoucherActionBean extends BaseBean {
 		} catch (SystemException ex) {
 			handleSysException(ex);
 		}
+	  }
 	}
 
 	public void addNewDto() {

@@ -18,4 +18,6 @@ public interface IFormatFileService {
 	public void insert(FormatFile ff, List<FormatFile> ffList);
 
 	public void delete(ReportFormatDto dto);
+	
+	public void deleteRange(List<FormatFile> ffList);
 }

@@ -69,6 +69,8 @@ public class ReportFormatActionBean extends BaseBean {
 	private int ffListVar;
 	private int lineStart;
 	private int lineEnd;
+	
+	private List<FormatFile> oldffList;
 
 	@SuppressWarnings("unchecked")
 	@PostConstruct
@@ -145,15 +147,21 @@ public class ReportFormatActionBean extends BaseBean {
 
 	public void prepareUpdateDto(ReportFormatDto dto) {
 		createNew = false;
+		oldffList = new ArrayList<>();
 		tempFormatFile = new FormatFile(dto.getFormatType(), dto.getFormatName());
 		formatFile = new FormatFile(dto.getFormatType(), dto.getFormatName());
 		ffList = formatFileService.findByTypeAndName(dto.getFormatType(), dto.getFormatName());
+		oldffList.addAll(ffList);
+		
 	}
 
 	public void updateFormatFile() {
 		try {
 			if (validate()) {
-				formatFileService.updateFormatFile(formatFile, tempFormatFile, ffList);
+				// formatFileService.updateFormatFile(formatFile,
+				// tempFormatFile, ffList);
+				formatFileService.deleteRange(oldffList);
+				formatFileService.insert(formatFile, ffList);
 				addInfoMessage(null, MessageId.UPDATE_SUCCESS, formatFile.getFormatType());
 				rebindData();
 				ffList = new ArrayList<FormatFile>();
@@ -165,6 +173,7 @@ public class ReportFormatActionBean extends BaseBean {
 			handleSysException(e);
 		}
 	}
+
 
 	private boolean validate() {
 		for (FormatFile ff : ffList) {

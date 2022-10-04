@@ -96,5 +96,18 @@ public class FormatFileService extends BaseService implements IFormatFileService
 			throw new SystemException(e.getErrorCode(), "Failed to delete FormatFile)", e);
 		}
 	}
+	
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void deleteRange(List<FormatFile> ffList) {
+		try {
+			for (FormatFile ff : ffList) {
+				dataRepService.delete(ff);
+			}
+
+		} catch (DAOException e) {
+			throw new SystemException(e.getErrorCode(), "Failed to delete FormatFile)", e);
+		}
+	}
+
 
 }
