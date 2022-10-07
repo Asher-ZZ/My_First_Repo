@@ -19,6 +19,78 @@
 				<p:column headerText="#{label['MANAGE_MONTHLYCURRENCY_DES_LABEL']}" style="width:220px">
 					<h:outputText value="#{cur.description}" style="width:200px" />
 				</p:column>
+				<p:column headerText="#{label['COMMON_MONTH_4']}" style="width:120px">
+					<p:cellEditor>
+						<f:facet name="output">
+							<h:outputText id="outM4" value="#{cur.m4}">
+								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
+							</h:outputText>
+						</f:facet>
+						<f:facet name="input">
+							<p:inputText id="inpM4" value="#{cur.m4}" onkeypress="isDecimalKey(event,this)" />
+						</f:facet>
+					</p:cellEditor>
+				</p:column>
+				<p:column headerText="#{label['COMMON_MONTH_5']}" style="width:120px">
+					<p:cellEditor>
+						<f:facet name="output">
+							<h:outputText id="outM5" value="#{cur.m5}">
+								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
+							</h:outputText>
+						</f:facet>
+						<f:facet name="input">
+							<p:inputText id="inpM5" value="#{cur.m5}" onkeypress="isDecimalKey(event,this)" />
+						</f:facet>
+					</p:cellEditor>
+				</p:column>
+				<p:column headerText="#{label['COMMON_MONTH_6']}" style="width:120px">
+					<p:cellEditor>
+						<f:facet name="output">
+							<h:outputText id="outM6" value="#{cur.m6}">
+								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
+							</h:outputText>
+						</f:facet>
+						<f:facet name="input">
+							<p:inputText id="inpM6" value="#{cur.m6}" onkeypress="isDecimalKey(event,this)" />
+						</f:facet>
+					</p:cellEditor>
+				</p:column>
+				<p:column headerText="#{label['COMMON_MONTH_7']}" style="width:120px">
+					<p:cellEditor>
+						<f:facet name="output">
+							<h:outputText id="outM7" value="#{cur.m7}">
+								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
+							</h:outputText>
+						</f:facet>
+						<f:facet name="input">
+							<p:inputText id="inpM7" value="#{cur.m7}" onkeypress="isDecimalKey(event,this)" />
+						</f:facet>
+					</p:cellEditor>
+				</p:column>
+				<p:column headerText="#{label['COMMON_MONTH_8']}" style="width:120px">
+					<p:cellEditor>
+						<f:facet name="output">
+							<h:outputText id="outM8" value="#{cur.m8}">
+								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
+							</h:outputText>
+						</f:facet>
+						<f:facet name="input">
+							<p:inputText id="inpM8" value="#{cur.m8}" onkeypress="isDecimalKey(event,this)" />
+						</f:facet>
+					</p:cellEditor>
+				</p:column>
+				<p:column headerText="#{label['COMMON_MONTH_9']}" style="width:120px">
+					<p:cellEditor>
+						<f:facet name="output">
+							<h:outputText id="outM9" value="#{cur.m9}">
+								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
+							</h:outputText>
+						</f:facet>
+						<f:facet name="input">
+							<p:inputText id="inpM9" value="#{cur.m9}" onkeypress="isDecimalKey(event,this)" />
+						</f:facet>
+					</p:cellEditor>
+				</p:column>
 				<p:column headerText="#{label['COMMON_MONTH_10']}" style="width:120px">
 					<p:cellEditor>
 						<f:facet name="output">
@@ -92,78 +164,7 @@
 						</f:facet>
 					</p:cellEditor>
 				</p:column>
-				<p:column headerText="#{label['COMMON_MONTH_4']}" style="width:120px">
-					<p:cellEditor>
-						<f:facet name="output">
-							<h:outputText id="outM4" value="#{cur.m4}">
-								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
-							</h:outputText>
-						</f:facet>
-						<f:facet name="input">
-							<p:inputText id="inpM4" value="#{cur.m4}" onkeypress="isDecimalKey(event,this)" />
-						</f:facet>
-					</p:cellEditor>
-				</p:column>
-				<p:column headerText="#{label['COMMON_MONTH_5']}" style="width:120px">
-					<p:cellEditor>
-						<f:facet name="output">
-							<h:outputText id="outM5" value="#{cur.m5}">
-								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
-							</h:outputText>
-						</f:facet>
-						<f:facet name="input">
-							<p:inputText id="inpM5" value="#{cur.m5}" onkeypress="isDecimalKey(event,this)" />
-						</f:facet>
-					</p:cellEditor>
-				</p:column>
-				<p:column headerText="#{label['COMMON_MONTH_6']}" style="width:120px">
-					<p:cellEditor>
-						<f:facet name="output">
-							<h:outputText id="outM6" value="#{cur.m6}">
-								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
-							</h:outputText>
-						</f:facet>
-						<f:facet name="input">
-							<p:inputText id="inpM6" value="#{cur.m6}" onkeypress="isDecimalKey(event,this)" />
-						</f:facet>
-					</p:cellEditor>
-				</p:column>
-				<p:column headerText="#{label['COMMON_MONTH_7']}" style="width:120px">
-					<p:cellEditor>
-						<f:facet name="output">
-							<h:outputText id="outM7" value="#{cur.m7}">
-								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
-							</h:outputText>
-						</f:facet>
-						<f:facet name="input">
-							<p:inputText id="inpM7" value="#{cur.m7}" onkeypress="isDecimalKey(event,this)" />
-						</f:facet>
-					</p:cellEditor>
-				</p:column>
-				<p:column headerText="#{label['COMMON_MONTH_8']}" style="width:120px">
-					<p:cellEditor>
-						<f:facet name="output">
-							<h:outputText id="outM8" value="#{cur.m8}">
-								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
-							</h:outputText>
-						</f:facet>
-						<f:facet name="input">
-							<p:inputText id="inpM8" value="#{cur.m8}" onkeypress="isDecimalKey(event,this)" />
-						</f:facet>
-					</p:cellEditor>
-				</p:column>
-				<p:column headerText="#{label['COMMON_MONTH_9']}" style="width:120px">
-					<p:cellEditor>
-						<f:facet name="output">
-							<h:outputText id="outM9" value="#{cur.m9}">
-								<f:convertNumber pattern="#{ApplicationSetting.currencyFormat2}"></f:convertNumber>
-							</h:outputText>
-						</f:facet>
-						<f:facet name="input">
-							<p:inputText id="inpM9" value="#{cur.m9}" onkeypress="isDecimalKey(event,this)" />
-						</f:facet>
-					</p:cellEditor>
-				</p:column>
+				
 				
 				<f:facet name="footer">
 					<p:commandButton id="btnSave" value="#{label['COMMON_SAVE_BTN']}" action="#{RateMonthlyCurActionBean.saveMonthlyCurrencyRate}"
