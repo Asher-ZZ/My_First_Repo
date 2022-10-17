@@ -525,10 +525,17 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 	@Transactional(propagation = Propagation.REQUIRED)
 	public List<VPFTdto> findFromVoucherNoForGenJournal(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType) {
 		List<VPFTdto> result = null;
+		String tableName = "TLF";
+		Date budgetStartDate = DateUtils.formatStringToDate(setupService.findSetupValueByVariable(BusinessUtil.BUDGETSDATE));
+
 		try {
 			StringBuffer queryString = new StringBuffer();
-			queryString.append(
-					"SELECT DISTINCT new org.ace.accounting.dto.VPFTdto(t.eNo) FROM TLF t WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.paid=true ");
+			if (startDate.before(budgetStartDate)) {
+				tableName = "TLFHIST";
+			}
+
+			queryString.append("SELECT DISTINCT new org.ace.accounting.dto.VPFTdto(t.eNo) FROM " + tableName
+					+ " t WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.paid=true ");
 			if (branch != null) {
 				queryString.append(" AND t.branch=:branch ");
 			}
