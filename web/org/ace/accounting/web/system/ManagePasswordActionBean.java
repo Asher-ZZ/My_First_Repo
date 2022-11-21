@@ -57,7 +57,7 @@ public class ManagePasswordActionBean extends BaseBean {
 		String variable=codecHandler.encode(this.editpassword);
 		backDate = this.getBackDate();
 		setupService.insert(variable,backDate);
-		addInfoMessage(null, MessageId.INSERT_SUCCESS, "Password");
+		addInfoMessage(null, MessageId.UPDATE_SUCCESS, "Setup Data");
 	}
 
 	public String getEditpassword() {
