@@ -1,7 +1,11 @@
 package org.ace.accounting.system.setup.service;
 
+import java.util.Date;
+
 import javax.annotation.Resource;
 
+import org.ace.accounting.common.utils.BusinessUtil;
+import org.ace.accounting.common.utils.DateUtils;
 import org.ace.accounting.system.setup.persistence.interfaces.ISetupDAO;
 import org.ace.java.component.SystemException;
 import org.ace.java.component.persistence.exception.DAOException;
@@ -35,4 +39,16 @@ public class SetupService extends BaseService implements ISetupService {
 			throw new SystemException(de.getErrorCode(), "Failed to handle yearly posting.", de);
 		}
 	}
+
+
+@Transactional(propagation = Propagation.REQUIRED)
+public void insert(String editPassword, Date backDate) throws DAOException {
+	try {
+		setupDAO.updateSetupValueByVariable(BusinessUtil.BACKDATE, DateUtils.formatDateToString(backDate));
+		setupDAO.updateSetupValueByVariable(BusinessUtil.EDIT_PASSWORD,editPassword);
+	} catch (DAOException de) {
+		throw new SystemException(de.getErrorCode(), "Failed to handle yearly posting.", de);
+	}
+}
+
 }
