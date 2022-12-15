@@ -503,18 +503,38 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" ACCODE \"ACCODE\",");
 			query.append(" ACCODETYPE \"ACCODETYPE\",");
 			query.append(" RTRIM(ACNAME) \"ACNAME\",");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,");
+			/*
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,"
+			 * ); query.
+			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,"
+			 * ); query.
+			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,");
+			 * query.
+			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,");
+			 * query.
+			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,");
+			 * query.
+			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,");
+			 * query.
+			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
+			 */
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,");
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,");
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,");
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,");
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,");
 			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,");
 
 			query.append(" CASE WHEN ACCODETYPE = 'DETAIL' THEN GROUPID WHEN ACCODETYPE = 'GROUP'");
 			query.append(" THEN HEADID ELSE NULL END AS PARENTID,");
@@ -597,8 +617,10 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" )B");
 			query.append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS");
 			query.append(" )A");
-			query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
-			query.append(" [FEBRUARY],[MARCH]))PIV");
+			//query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
+			//query.append(" [FEBRUARY],[MARCH]))PIV");
+			query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],");
+			query.append(" [AUGUST],[SEPTEMBER]))PIV");
 			query.append(" GROUP BY ID,ACCODE,ACNAME,ACCODETYPE,ACTYPE,HEADID,GROUPID");
 			query.append(" ORDER BY ACCODE");
 
