@@ -38,7 +38,7 @@ public interface IListingReportService {
 
 	public List<VPFTdto> findFromVoucherNoForGenJournal(VoucherListingType type, Date startDate, Date endDate, Branch branch, Currency currency, TransactionType tType);
 
-	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromId, String toId);
+	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromId, String toId, Branch branchid);
 
 	public List<VPdto> findVoucherPrinting(Date startDate, Date endDate);
 

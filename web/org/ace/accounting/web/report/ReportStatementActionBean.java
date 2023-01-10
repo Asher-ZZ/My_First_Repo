@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,6 +49,7 @@ import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
 import org.ace.accounting.system.formatfile.ColType;
 import org.ace.accounting.system.formatfile.service.interfaces.IFormatFileService;
 import org.ace.accounting.system.setup.service.ISetupService;
+import org.ace.java.component.ErrorCode;
 import org.ace.java.component.SystemException;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
@@ -171,6 +173,7 @@ public class ReportStatementActionBean extends BaseBean {
 	private String budgetYear;
 	private boolean isInterval;
 	private boolean isBeforeDisabled;
+	private ReportStatementDto reportStatementDto;
 
 	private final String reportName = "ReportStatement";
 	// private final String pdfDirPath = "/pdf-report/" + reportName + "/" +
@@ -278,23 +281,24 @@ public class ReportStatementActionBean extends BaseBean {
 				Date reportDate = cal.getTime();
 				isInterval = DateUtils.isIntervalBugetYear(reportDate);
 				if (isBeforeBudgetEnd) {
-					reportStatementDtoList = reportStatementService.previewProcedureForCloneData(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+					reportStatementDtoList = reportStatementService.previewProcedureForCloneData(isIncludeObal,
+							reportType, currencyType, currency, branch, reportDate, budgetYear,
 							reportFormatDto.getFormatType());
 				} else {
 					if (isInterval) {
 
-						reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
-								reportFormatDto.getFormatType());
+						reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType,
+								currencyType, currency, branch, reportDate, reportFormatDto.getFormatType());
 					} else {
-						reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+						reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType,
+								currencyType, currency, branch, reportDate, budgetYear,
 								reportFormatDto.getFormatType());
 					}
 				}
 				/*
-				 * if (reportType.equals(ReportType.BS)) {
-				 * reportStatementDtoList =
-				 * reportStatementService.liabilitiesAcodeCheck(plAcode,
-				 * taxAcode, reportStatementDtoList); }
+				 * if (reportType.equals(ReportType.BS)) { reportStatementDtoList =
+				 * reportStatementService.liabilitiesAcodeCheck(plAcode, taxAcode,
+				 * reportStatementDtoList); }
 				 */
 				generateReport(reportStatementDtoList);
 				PrimeFaces.current().executeScript("PF('reportStatementPdfDialog').show();");
@@ -316,9 +320,9 @@ public class ReportStatementActionBean extends BaseBean {
 		// even though there are duplicate acode in same formattype
 		// try following query
 		/*
-		 * select * from ( SELECT FORMATSTATUS,FORMATTYPE,ACODE,COUNT(ACODE) as
-		 * c FROM FORMATFILE where ACODE!='' GROUP By FORMATTYPE,ACODE
-		 * ,FORMATSTATUS )x where c>1 order by FORMATTYPE
+		 * select * from ( SELECT FORMATSTATUS,FORMATTYPE,ACODE,COUNT(ACODE) as c FROM
+		 * FORMATFILE where ACODE!='' GROUP By FORMATTYPE,ACODE ,FORMATSTATUS )x where
+		 * c>1 order by FORMATTYPE
 		 */
 		// and only match the ACODE ( RACODE not included)
 		for (ReportStatementDto dto : reportStatementDtoList) {
@@ -355,7 +359,8 @@ public class ReportStatementActionBean extends BaseBean {
 		return false;
 	}
 
-	private List<LeftAndRightDto> populateLeftAndRight(List<ReportStatementDto> leftList, List<ReportStatementDto> rightList) {
+	private List<LeftAndRightDto> populateLeftAndRight(List<ReportStatementDto> leftList,
+			List<ReportStatementDto> rightList) {
 		List<LeftAndRightDto> leftRightList = new ArrayList<>();
 		int listSize = leftList.size() >= rightList.size() ? leftList.size() : rightList.size();
 		for (int i = 0; i < listSize; i++) {
@@ -409,12 +414,15 @@ public class ReportStatementActionBean extends BaseBean {
 			InputStream inputStream;
 			if (formatStyle.equals(FormatStyle.VF)) {
 				if (isIncludeObal) {
-					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportWithObal.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader()
+							.getResourceAsStream("reportStatementReportWithObal.jrxml");
 				} else {
-					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReport.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader()
+							.getResourceAsStream("reportStatementReport.jrxml");
 				}
 			} else {
-				inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportHorizontal.jrxml");
+				inputStream = Thread.currentThread().getContextClassLoader()
+						.getResourceAsStream("reportStatementReportHorizontal.jrxml");
 			}
 
 			// System.out.println((reportStatementDtoList2.get(reportStatementDtoList2.size()-1).getrAcCode()!=null
@@ -428,7 +436,8 @@ public class ReportStatementActionBean extends BaseBean {
 			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
 				currencyString = currencyString + " By Home Amount";
 			}
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext()
+					.getRealPath(propertiesManager.getProperties("LOGO"));
 			parameters.put("FORMAT_NAME", reportFormatDto.getFormatName());
 			parameters.put("BRANCH", branchString);
 			parameters.put("CURRENCY", currencyString);
@@ -480,13 +489,15 @@ public class ReportStatementActionBean extends BaseBean {
 				}
 			} else {
 				/* For Left Record */
-				List<ReportStatementDto> leftList = reportStatementDtoList2.stream().filter(report -> null != report.getColType())
+				List<ReportStatementDto> leftList = reportStatementDtoList2.stream()
+						.filter(report -> null != report.getColType())
 						.filter(report -> report.getColType().equals(ColType.L))
 						// .filter(report -> report.getcBal().doubleValue() !=
 						// 0.00)
 						.collect(Collectors.toList());
 				/* For Right Record */
-				List<ReportStatementDto> rightList = reportStatementDtoList2.stream().filter(report -> null != report.getColType())
+				List<ReportStatementDto> rightList = reportStatementDtoList2.stream()
+						.filter(report -> null != report.getColType())
 						.filter(report -> report.getColType().equals(ColType.R))
 						// .filter(report -> report.getcBal().doubleValue() !=
 						// 0.00)
@@ -539,13 +550,14 @@ public class ReportStatementActionBean extends BaseBean {
 				Date reportDate = cal.getTime();
 				isInterval = DateUtils.isIntervalBugetYear(reportDate);
 				if (isBeforeBudgetEnd) {
-					reportStatementDtoList = reportStatementService.previewProcedureForCloneData(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+					reportStatementDtoList = reportStatementService.previewProcedureForCloneData(isIncludeObal,
+							reportType, currencyType, currency, branch, reportDate, budgetYear,
 							reportFormatDto.getFormatType());
 				} else {
 					if (isInterval) {
 
-						reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate,
-								reportFormatDto.getFormatType());
+						reportStatementDtoList = reportStatementService.previewProcedure(isIncludeObal, reportType,
+								currencyType, currency, branch, reportDate, reportFormatDto.getFormatType());
 
 						// List<ReportStatementDto> totalList =
 						// reportStatementDtoList.stream().filter(report -> null
@@ -554,7 +566,8 @@ public class ReportStatementActionBean extends BaseBean {
 						// .filter(report ->
 						// report.getDesp().equals("Total")).collect(Collectors.toList());
 					} else {
-						reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType, currencyType, currency, branch, reportDate, budgetYear,
+						reportStatementDtoList = reportStatementService.prevPreviewProcedure(isIncludeObal, reportType,
+								currencyType, currency, branch, reportDate, budgetYear,
 								reportFormatDto.getFormatType());
 					}
 				}
@@ -562,7 +575,8 @@ public class ReportStatementActionBean extends BaseBean {
 				if (reportStatementDtoList.isEmpty()) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
-					result = getDownloadValue(reportStatementDtoList);
+					// result = getDownloadValue(reportStatementDtoList);
+					exportExcel(reportStatementDtoList);
 					rebindData();
 				}
 			} catch (SystemException se) {
@@ -581,12 +595,15 @@ public class ReportStatementActionBean extends BaseBean {
 			InputStream inputStream;
 			if (formatStyle.equals(FormatStyle.VF)) {
 				if (isIncludeObal) {
-					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportWithObal.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader()
+							.getResourceAsStream("reportStatementReportWithObal.jrxml");
 				} else {
-					inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReport.jrxml");
+					inputStream = Thread.currentThread().getContextClassLoader()
+							.getResourceAsStream("reportStatementReport.jrxml");
 				}
 			} else {
-				inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream("reportStatementReportHorizontal.jrxml");
+				inputStream = Thread.currentThread().getContextClassLoader()
+						.getResourceAsStream("reportStatementReportHorizontal.jrxml");
 			}
 			Map<String, Object> parameters = new HashMap<String, Object>();
 			String newDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
@@ -595,7 +612,8 @@ public class ReportStatementActionBean extends BaseBean {
 			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
 				currencyString = currencyString + " By Home Amount";
 			}
-			String image = FacesContext.getCurrentInstance().getExternalContext().getRealPath(propertiesManager.getProperties("LOGO"));
+			String image = FacesContext.getCurrentInstance().getExternalContext()
+					.getRealPath(propertiesManager.getProperties("LOGO"));
 			parameters.put("FORMAT_NAME", reportFormatDto.getFormatName());
 			parameters.put("BRANCH", branchString);
 			parameters.put("CURRENCY", currencyString);
@@ -650,12 +668,14 @@ public class ReportStatementActionBean extends BaseBean {
 				}
 			} else {
 				/* For Left Record */
-				List<ReportStatementDto> leftList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.L))
+				List<ReportStatementDto> leftList = dtoList.stream().filter(report -> null != report.getColType())
+						.filter(report -> report.getColType().equals(ColType.L))
 						// .filter(report -> report.getcBal().doubleValue() !=
 						// 0.00)
 						.collect(Collectors.toList());
 				/* For Right Record */
-				List<ReportStatementDto> rightList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.R))
+				List<ReportStatementDto> rightList = dtoList.stream().filter(report -> null != report.getColType())
+						.filter(report -> report.getColType().equals(ColType.R))
 						// .filter(report -> report.getcBal().doubleValue() !=
 						// 0.00)
 						.collect(Collectors.toList());
@@ -672,7 +692,8 @@ public class ReportStatementActionBean extends BaseBean {
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
 
-			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, new JRBeanCollectionDataSource(dtoList));
+			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters,
+					new JRBeanCollectionDataSource(dtoList));
 			prints.add(jasperPrint);
 
 			FileUtils.forceMkdir(new File(dirPath));
@@ -811,14 +832,134 @@ public class ReportStatementActionBean extends BaseBean {
 		}
 
 		/*
-		 * for (int i = startYear; i <= endYear; i++) { yearList.add(i); } // if
-		 * the current budget year is 2015/2016 , then endyear is 2015 //
-		 * following handle the 2016 if the year is already 2016 but budget //
-		 * year is still 2015/2016 Calendar cal = Calendar.getInstance();
-		 * cal.setTime(new Date()); if (endYear < cal.get(Calendar.YEAR))
-		 * yearList.add(endYear + 1);
+		 * for (int i = startYear; i <= endYear; i++) { yearList.add(i); } // if the
+		 * current budget year is 2015/2016 , then endyear is 2015 // following handle
+		 * the 2016 if the year is already 2016 but budget // year is still 2015/2016
+		 * Calendar cal = Calendar.getInstance(); cal.setTime(new Date()); if (endYear <
+		 * cal.get(Calendar.YEAR)) yearList.add(endYear + 1);
 		 */
 		return yearList;
+	}
+
+	public void exportExcel(List<ReportStatementDto> dtoList) {
+		ExternalContext ec = getFacesContext().getExternalContext();
+		ec.responseReset();
+		ec.setResponseContentType("application/vnd.ms-excel");
+		String dirPath = "/report-template/";
+		String fileName;
+		if (formatStyle.equals(FormatStyle.VF)) {
+			if (isIncludeObal) {
+				fileName = "ReportStatementWithOblReport.xlsx";
+			} else {
+				fileName = "ReportStatementVerticalReport.xlsx";
+			}
+		} else {
+			fileName = "ReportStatementHorizontalReport.xlsx";
+		}
+		ec.setResponseHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+		String newDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
+		String headingString = heading;
+		String branchString = branch == null ? branchString = "All Branches" : branch.getName();
+		String currencyString = currency == null ? "All Currencies" : currency.getCurrencyCode();
+		if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
+			currencyString = currencyString;
+		}
+		List<ReportStatementDto> leftdtoList = null;
+		List<ReportStatementDto> rightdtoList = null;
+		List<LeftAndRightDto> leftrightdtoList = null;
+		//
+		if (formatStyle.equals(FormatStyle.VF)) {
+			if (isIncludeObal) {
+
+				// dtoList = dtoList.stream().collect(Collectors.toList());
+				dtoList = dtoList.stream().filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+
+			} else {
+
+				// dtoList = dtoList.stream().collect(Collectors.toList());
+				/* For Left Record */
+				leftdtoList = dtoList.stream().filter(report -> null != report.getColType())
+						.filter(report -> report.getColType().equals(ColType.L))
+						.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+				/* For Right Record */
+				rightdtoList = dtoList.stream().filter(report -> null != report.getColType())
+						.filter(report -> report.getColType().equals(ColType.R))
+						.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+
+			}
+		} else {
+			/*
+			 * For Left Record // List<ReportStatementDto> leftdtoList =
+			 * dtoList.stream().filter(report -> null != report.getColType()).filter(report
+			 * -> report.getColType().equals(ColType.L)) .collect(Collectors.toList()); For
+			 * Right Record // List<ReportStatementDto> rightdtoList =
+			 * dtoList.stream().filter(report -> null != report.getColType()).filter(report
+			 * -> report.getColType().equals(ColType.R)) .collect(Collectors.toList()); For
+			 * Both Record List<ReportStatementDto> bothList =
+			 * dtoList.stream().filter(report -> null != report.getColType()).filter(report
+			 * -> report.getColType().equals(ColType.B)) .collect(Collectors.toList());
+			 */
+			
+			/* For Left Record */
+			// List<ReportStatementDto>
+			leftdtoList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.L))
+					.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+			/* For Right Record */
+			// List<ReportStatementDto>
+			rightdtoList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.R))
+					.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+			/* For Both Record */
+			List<ReportStatementDto> bothList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.B))
+					.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+
+
+			leftdtoList.addAll(bothList);
+			rightdtoList.addAll(bothList);
+			if (isIncludeObal) {
+				//dtoList = dtoList.stream().collect(Collectors.toList());
+				
+				dtoList = dtoList.stream().filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+			}
+			leftrightdtoList = populateLeftAndRight(leftdtoList, rightdtoList);
+
+		}
+		//
+
+		try {
+			OutputStream op = ec.getResponseOutputStream();
+			ReportStatementReportExcel reportStatementReportExcel = new ReportStatementReportExcel(formatStyle,
+					isIncludeObal);
+
+			if (fileName == "ReportStatementWithOblReport.xlsx") {
+				reportStatementReportExcel.generateObl(op, dtoList, reportStatementDto, branchString, currencyString,
+						headingString);
+			}
+			if (fileName == "ReportStatementVerticalReport.xlsx") {
+				reportStatementReportExcel.generate(op, dtoList, reportStatementDto, branchString, currencyString,
+						headingString);
+				// reportStatementReportExcel.generate(op, rightdtoList,
+				// reportStatementDto, branchString, currencyString,
+				// headingString);
+			}
+			/*
+			 * else if (fileName == "ReportStatementHorizontalReport.xlsx" && isIncludeObal)
+			 * { reportStatementReportExcel.generateHorizontal(op, dtoList,
+			 * reportStatementDto, branchString, currencyString, headingString); }
+			 */
+
+			else if (fileName == "ReportStatementHorizontalReport.xlsx") {
+				reportStatementReportExcel.generateHorizontalBoth(op, leftrightdtoList, reportStatementDto,
+						branchString, currencyString, headingString);
+			}
+
+			else {
+				reportStatementReportExcel.generateObl(op, dtoList, reportStatementDto, branchString, currencyString,
+						headingString);
+			}
+			getFacesContext().responseComplete();
+		} catch (IOException e) {
+			throw new SystemException(ErrorCode.SYSTEM_ERROR, "Failed to export ReportStatementVerticalReport.xlsx", e);
+		}
 	}
 
 	public boolean isReportTypeSelection() {

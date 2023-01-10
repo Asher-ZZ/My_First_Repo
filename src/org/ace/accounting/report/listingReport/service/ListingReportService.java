@@ -91,10 +91,10 @@ public class ListingReportService extends BaseService implements IListingReportS
 
 	}
 
-	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromEno, String toEno) {
+	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromEno, String toEno, Branch branch) {
 		List<VPdto> result = null;
 		try {
-			result = listingReportDAO.findVoucherPrintingByVoucherNo(startDate, endDate, fromEno, toEno);
+			result = listingReportDAO.findVoucherPrintingByVoucherNo(startDate, endDate, fromEno, toEno, branch);
 		} catch (DAOException e) {
 			throw new SystemException(e.getErrorCode(), "Failed to Find Voucher By VoucherNo", e);
 		}

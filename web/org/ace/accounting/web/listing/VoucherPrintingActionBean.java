@@ -26,6 +26,7 @@ import org.ace.accounting.dto.VoucherPrintingDTO;
 import org.ace.accounting.process.interfaces.IUserProcessService;
 import org.ace.accounting.report.listingReport.service.interfaces.IListingReportService;
 import org.ace.accounting.system.branch.Branch;
+import org.ace.accounting.system.branch.service.interfaces.IBranchService;
 import org.ace.accounting.user.User;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
@@ -69,6 +70,13 @@ public class VoucherPrintingActionBean extends BaseBean {
 
 	public void setListingReportService(IListingReportService listingReportService) {
 		this.listingReportService = listingReportService;
+	}
+	
+	@ManagedProperty(value = "#{BranchService}")
+	private IBranchService branchService;
+
+	public void setBranchService(IBranchService branchService) {
+		this.branchService = branchService;
 	}
 
 	private boolean chkVoucherNo;
@@ -177,7 +185,7 @@ public class VoucherPrintingActionBean extends BaseBean {
 					generateReport(dtoList);
 				}
 			} else {
-				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo());
+				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo(), branch);
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
@@ -236,7 +244,7 @@ public class VoucherPrintingActionBean extends BaseBean {
 					result = getDownloadValue(dtoList);
 				}
 			} else {
-				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo());
+				dtoList = listingReportService.findVoucherPrintingByVoucherNo(ftdto.getStartDate(), ftdto.getEndDate(), ftdto.getVoucherNo(), tidto.getVoucherNo(), branch);
 				if (dtoList.size() == 0) {
 					addErrorMessage(null, MessageId.NO_RESULT);
 				} else {
@@ -399,11 +407,16 @@ public class VoucherPrintingActionBean extends BaseBean {
 	 * this.voucherNoList = voucherNoList; }
 	 */
 	public List<VPFTdto> getFilterVoucherNoList() {
+		getBranches();
 		return filterVoucherNoList;
 	}
 
 	public void setFilterVoucherNoList(List<VPFTdto> filterVoucherNoList) {
 		this.filterVoucherNoList = filterVoucherNoList;
+	}
+	
+	public List<Branch> getBranches() {
+		return branchService.findAllBranch();
 	}
 
 }

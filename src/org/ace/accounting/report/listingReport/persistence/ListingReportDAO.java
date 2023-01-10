@@ -498,17 +498,22 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 		try {
 			StringBuffer queryString = new StringBuffer();
 			queryString.append(
-					"SELECT DISTINCT new org.ace.accounting.dto.VPFTdto(t.eNo) FROM TLF t WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false ORDER BY t.settlementDate,t.eNo");
-			if (branch != null) {
-				queryString.append(" AND t.branch=:branch ");
-			}
+					"SELECT DISTINCT new org.ace.accounting.dto.VPFTdto(t.eNo) FROM TLF t WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.paid=true ");
+			
+			  if (branch != null) 
+			  {  
+				  queryString.append(" AND t.branch.id=:branch ");
+			  }
+			  queryString.append(" ORDER BY t.eNo ");
+			  
+			 
 			Query q = em.createQuery(queryString.toString());
 			startDate = DateUtils.resetStartDate(startDate);
 			q.setParameter("startDate", startDate);
 			endDate = DateUtils.resetEndDate(endDate);
 			q.setParameter("endDate", endDate);
 			if (branch != null) {
-				q.setParameter("branch", branch);
+				q.setParameter("branch", branch.getId());
 			}
 			result = q.getResultList();
 			em.flush();
@@ -590,14 +595,18 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 
 	@SuppressWarnings("unchecked")
 	@Transactional(propagation = Propagation.REQUIRED)
-	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromEno, String toEno) {
+	public List<VPdto> findVoucherPrintingByVoucherNo(Date startDate, Date endDate, String fromEno, String toEno, Branch branch) {
 		List<VPdto> result = null;
 		try {
 			StringBuffer queryString = new StringBuffer();
 			queryString.append("SELECT NEW org.ace.accounting.dto.VPdto(t.settlementDate,t.eNo,t.ccoa.coa.acCode,t.ccoa.coa.acName,t.narration,t.currency.currencyCode,"
 					+ " CASE WHEN (t.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSDEBIT,org.ace.accounting.system.trantype.TranCode.TRDEBIT)) THEN t.localAmount ELSE 0 END ,"
 					+ " CASE WHEN (t.tranType.tranCode IN (org.ace.accounting.system.trantype.TranCode.CSCREDIT,org.ace.accounting.system.trantype.TranCode.TRCREDIT)) THEN t.localAmount ELSE 0 END) FROM TLF t"
-					+ " WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.eNo BETWEEN :fromEno AND :toEno ORDER BY t.settlementDate,t.eNo");
+					+ " WHERE t.settlementDate >= :startDate AND t.settlementDate <= :endDate AND t.reverse=false AND t.eNo BETWEEN :fromEno AND :toEno AND t.paid=true");
+			if (branch != null) {
+				queryString.append(" AND t.branch.id= :branchid ");
+			}
+			queryString.append(" ORDER BY t.eNo ");
 
 			Query q = em.createQuery(queryString.toString());
 			startDate = DateUtils.resetStartDate(startDate);
@@ -607,6 +616,9 @@ public class ListingReportDAO extends BasicDAO implements IListingReportDAO {
 			q.setParameter("endDate", endDate);
 			q.setParameter("fromEno", fromEno);
 			q.setParameter("toEno", toEno);
+			if (branch != null) {
+			q.setParameter("branchid", branch.getId());
+			}
 			result = q.getResultList();
 			em.flush();
 		} catch (PersistenceException pe) {

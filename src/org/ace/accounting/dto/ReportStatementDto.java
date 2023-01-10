@@ -189,6 +189,7 @@ public class ReportStatementDto {
 		this.racType = racType;
 	}
 
+	
 	@Override
 	public String toString() {
 		return lno + " , " + acType + " , " + racType + " , " + racType + " , " + rlno + " , " + acCode + " , " + rAcCode + " , " + dCode + " , " + desp + " , " + rDesp + " , "

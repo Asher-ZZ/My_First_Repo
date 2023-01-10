@@ -2,7 +2,9 @@ package org.ace.accounting.web.listing;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -39,6 +41,8 @@ import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
 import org.ace.accounting.system.setup.persistence.interfaces.ISetup_HistoryDAO;
 import org.ace.accounting.system.tlf.service.interfaces.ITLFService;
+import org.ace.java.component.ErrorCode;
+import org.ace.java.component.SystemException;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
 import org.primefaces.PrimeFaces;
@@ -392,6 +396,95 @@ public class AccLedgerListActionBean extends BaseBean {
 			}
 		} // End Of Valid
 	}
+	
+	public StreamedContent getDownload() {
+		if (validate()) {
+			List<ChartOfAccount> coaList = new ArrayList<>();
+			List<AccountLedgerDto> dtoList;
+			selectedNodes = Stream.of(selectedNodes).filter(node -> !node.getData().equals("ChartOfAccount")).toArray(TreeNode[]::new);
+			for (TreeNode node : selectedNodes) {
+				coaList.add((ChartOfAccount) node.getData());
+			}
+
+			if (ledgerDto.isBeforeBudgetEnd()) {
+					dtoList = ledgerListingReportService.findAccLedgerListingByClone(ledgerDto, coaList);
+				} else {
+					dtoList = ledgerListingReportService.findAccLedgerListing(ledgerDto, coaList);
+				}
+			if (dtoList.size() == 0) {
+				addErrorMessage(null, MessageId.NO_RESULT);
+				return null;
+			} else {
+				// return getDownloadValue(bankCashDtoList);
+				exportExcel(dtoList);
+
+			}
+		}
+		return null;
+	}
+
+	public void exportExcel(List<AccountLedgerDto> list) {
+		ExternalContext ec = getFacesContext().getExternalContext();
+		ec.responseReset();
+		ec.setResponseContentType("application/vnd.ms-excel");
+		String dirPath = "/report-template/";
+		String fileName = "AccLedgerListing.xlsx";
+		String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
+		String startDate = new SimpleDateFormat("dd-MM-yyyy").format(ledgerDto.getStartDate());
+		String endDate = new SimpleDateFormat("dd-MM-yyyy").format(ledgerDto.getEndDate());
+		String currencyString = "";
+		if (ledgerDto.getCurrency() == null) {
+			currencyString = "All Currencies";
+		} else {
+			currencyString = ledgerDto.getCurrency().getCurrencyCode();
+			if (ledgerDto.isHomeCurrencyConverted()) {
+				currencyString = currencyString + " By Home Currency Converted";
+			}
+		}
+
+		String branchString = "";
+		if (ledgerDto.isAllBranch() && ledgerDto.isAdmin()) {
+			branchString = "All Branches";
+		} else {
+			branchString = ledgerDto.getBranch().getName();
+		}
+		List<ChartOfAccount> coaList = new ArrayList<>();
+		selectedNodes = Stream.of(selectedNodes).filter(node -> !node.getData().equals("ChartOfAccount")).toArray(TreeNode[]::new);
+		for (TreeNode node : selectedNodes) {
+			coaList.add((ChartOfAccount) node.getData());
+		}
+
+		List<AccountLedgerGroupDto> groupList = new ArrayList<>();
+		/*
+		 * for (AccountLedgerDto dto : list) { AccountLedgerGroupDto
+		 * genLedgerGroup = new AccountLedgerGroupDto();
+		 * genLedgerGroup.setCoa(dto.getCoa()); List<AccountLedgerDto> accList =
+		 * new ArrayList<>(); accList = list.stream().filter(a ->
+		 * a.getCoa().equals(dto.getCoa())).collect(Collectors.toList());
+		 * genLedgerGroup.setAccountLedgerList(accList);
+		 * groupList.add(genLedgerGroup); }
+		 */
+		for (ChartOfAccount selectedCoa : coaList) {
+			AccountLedgerGroupDto genLedgerGroup = new AccountLedgerGroupDto();
+			genLedgerGroup.setCoa(selectedCoa);
+			List<AccountLedgerDto> accList = new ArrayList<>();
+			accList = list.stream().filter(a -> a.getCoaId().equals(selectedCoa.getId())).collect(Collectors.toList());
+			genLedgerGroup.setAccountLedgerList(accList);
+			groupList.add(genLedgerGroup);
+		}
+		groupList = groupList.stream().distinct().collect(Collectors.toList());
+
+		ec.setResponseHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+		try {
+			OutputStream op = ec.getResponseOutputStream();
+			AccLedgerListingExcel accLedgerListingExcel = new AccLedgerListingExcel();
+			accLedgerListingExcel.generate(op, list, coaList, groupList, branchString, currencyString, startDate, endDate);
+			getFacesContext().responseComplete();
+		} catch (IOException e) {
+			throw new SystemException(ErrorCode.SYSTEM_ERROR, "Failed to export BankCash_Report.xlsx", e);
+		}
+	}
+
 
 	public void changeBudgetYear() {
 		String currentBudget;

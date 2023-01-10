@@ -24,6 +24,15 @@
 						<p:ajax event="dateSelect" process="@this" update="voucherPrintingForm" />
 					</p:calendar>
 					
+					<h:outputText value="" />
+					<p:message display="text" for="branch" />
+					<h:outputText for="branch" styleClass="input-label" value="#{label['VL_BRANCH_LABEL']}" />
+					<p:selectOneMenu converter="omnifaces.SelectItemsIndexConverter" id="branch" value="#{VoucherPrintingActionBean.branch}">
+						<f:selectItem itemLabel=" All branches " />
+						<f:selectItems itemLabel="#{type.name}" itemValue="#{type}" value="#{VoucherPrintingActionBean.branches}" var="type" />
+						<p:ajax update="@this" process="@this"></p:ajax>
+					</p:selectOneMenu>
+					
 					<!-- <h:outputText value="" />
 					<p:message display="text" for="chkVoucherNo" />
 					<h:outputText styleClass="input-label" value="FilteredByVoucherNo" escape="false" />

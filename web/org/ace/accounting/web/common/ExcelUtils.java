@@ -62,7 +62,7 @@ public class ExcelUtils {
 		cellStyle.setAlignment(HorizontalAlignment.CENTER);
 		cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
 		Font font = wb.createFont();
-		font.setFontName("Myanmar3");
+		font.setFontName("Pyidaungsu");
 		font.setFontHeight((short) (12 * 20));
 		cellStyle.setFont(font);
 		cellStyle.setWrapText(true);
@@ -149,4 +149,190 @@ public class ExcelUtils {
 		RegionUtil.setBorderRight(BorderStyle.MEDIUM, crAddress, sheet);
 		RegionUtil.setBorderLeft(BorderStyle.MEDIUM, crAddress, sheet);
 	}
+	
+	public static XSSFCellStyle getPyiDaungSuStyleRight(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setBorderRight(BorderStyle.THIN);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (11 * 20));
+		// font.setBold(true);
+		cellStyle.setFont(font);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getPDSFontBoldAlignCenterStyle(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setBorderBottom(BorderStyle.THIN);
+		cellStyle.setBorderTop(BorderStyle.THIN);
+		cellStyle.setBorderRight(BorderStyle.THIN);
+		cellStyle.setBorderLeft(BorderStyle.THIN);
+		cellStyle.setAlignment(HorizontalAlignment.CENTER);
+		cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (11 * 20));
+		font.setBold(true);
+		cellStyle.setFont(font);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getPDSCurrencyFontBoldCellStyle(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = getPDSFontBoldAlignCenterStyle(wb);
+		cellStyle.setAlignment(HorizontalAlignment.RIGHT);
+		cellStyle.setDataFormat(wb.createDataFormat().getFormat(CURRENCY_FORMAT));
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getZawgyiCellStyleLeft(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (11 * 20));
+		// font.setBold(true);
+		cellStyle.setFont(font);
+		return cellStyle;
+	}
+
+	public static XSSFCellStyle getZawgyiCellStyleLeftBorder(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setBorderLeft(BorderStyle.THIN);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (11 * 20));
+		// font.setBold(true);
+		cellStyle.setFont(font);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getPDSDateCellStyle(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = getPDSDefaultCellStyle(wb);
+		cellStyle.setAlignment(HorizontalAlignment.CENTER);
+		cellStyle.setDataFormat(wb.createDataFormat().getFormat(DATE_FORMAT));
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getTextCellLeftStyleII(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = getDefaultCellStyle(wb);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getPDSFontBoldAlignLeftStyle(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setBorderBottom(BorderStyle.THIN);
+		cellStyle.setBorderTop(BorderStyle.THIN);
+		cellStyle.setBorderRight(BorderStyle.THIN);
+		cellStyle.setBorderLeft(BorderStyle.THIN);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (12 * 20));
+		font.setBold(true);
+		cellStyle.setFont(font);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getPyiDaungSuStyleLeft(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setBorderLeft(BorderStyle.THIN);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (11 * 20));
+		// font.setBold(true);
+		cellStyle.setFont(font);
+		return cellStyle;
+	}
+
+	public static XSSFCellStyle getPDSDefaultCellStyle(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setBorderBottom(BorderStyle.THIN);
+		;
+		cellStyle.setBorderTop(BorderStyle.THIN);
+		cellStyle.setBorderRight(BorderStyle.THIN);
+		cellStyle.setBorderLeft(BorderStyle.THIN);
+		cellStyle.setAlignment(HorizontalAlignment.CENTER);
+		cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+		;
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (14 * 20));
+		cellStyle.setFont(font);
+		font.setBold(true);
+		cellStyle.setWrapText(true);
+		return cellStyle;
+	}
+	
+	public static void setRegionBorderThin(CellRangeAddress crAddress, Sheet sheet) {
+		// RegionUtil.setBorderTop(borderWidth, crAddress, sheet, workBook);
+		RegionUtil.setBorderTop(BorderStyle.THIN, crAddress, sheet);
+		// RegionUtil.setBorderBottom(BorderStyle.THIN, crAddress, sheet);
+		RegionUtil.setBorderRight(BorderStyle.THIN, crAddress, sheet);
+		// RegionUtil.setBorderLeft(BorderStyle.THIN, crAddress, sheet);
+		// RegionUtil.setBorderBottom(borderWidth, crAddress, sheet, workBook);
+		// RegionUtil.setBorderRight(borderWidth, crAddress, sheet, workBook);
+		// RegionUtil.setBorderLeft(borderWidth, crAddress, sheet, workBook);
+	}
+
+	
+	public static XSSFCellStyle getDefaultCellStyleII(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setBorderBottom(BorderStyle.THIN);
+		;
+		cellStyle.setBorderTop(BorderStyle.THIN);
+		cellStyle.setBorderRight(BorderStyle.THIN);
+		cellStyle.setBorderLeft(BorderStyle.THIN);
+		cellStyle.setAlignment(HorizontalAlignment.CENTER);
+		cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+		;
+		Font font = wb.createFont();
+		font.setFontName("Pyidaungsu");
+		font.setFontHeight((short) (11 * 20));
+		cellStyle.setFont(font);
+		cellStyle.setWrapText(true);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getTextCellLeftStyleI(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = getDefaultCellStyleII(wb);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getCurrencyCellStyleII(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = getDefaultCellStyleII(wb);
+		cellStyle.setAlignment(HorizontalAlignment.RIGHT);
+		cellStyle.setDataFormat(wb.createDataFormat().getFormat(CURRENCY_FORMAT));
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getTextCellStyleII(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = getDefaultCellStyleII(wb);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getTextCellLeftStyle(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = getDefaultCellStyleII(wb);
+		cellStyle.setAlignment(HorizontalAlignment.LEFT);
+		return cellStyle;
+	}
+	
+	public static XSSFCellStyle getZawgyiCellStyleRight(XSSFWorkbook wb) {
+		XSSFCellStyle cellStyle = wb.createCellStyle();
+		cellStyle.setAlignment(HorizontalAlignment.RIGHT);
+		Font font = wb.createFont();
+		font.setFontName("Zawgyi-One");
+		font.setFontHeight((short) (9 * 20));
+		font.setBold(true);
+		cellStyle.setFont(font);
+		return cellStyle;
+	}
+
+
 }

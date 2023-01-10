@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,6 +37,8 @@ import org.ace.accounting.system.branch.service.interfaces.IBranchService;
 import org.ace.accounting.system.chartaccount.service.interfaces.ICcoaService;
 import org.ace.accounting.system.currency.Currency;
 import org.ace.accounting.system.currency.service.interfaces.ICurrencyService;
+import org.ace.java.component.ErrorCode;
+import org.ace.java.component.SystemException;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
 import org.primefaces.PrimeFaces;
@@ -115,6 +118,7 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 	private String budgetYear;
 	private boolean isBeforeBudgetEnd;
 	private boolean isBeforeDisabled;
+	private Date postingDate;
 
 	@PostConstruct
 	public void init() {
@@ -314,11 +318,10 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 		}
 	}
 
-	public StreamedContent getDownload() {
+	public StreamedContent getDownload() {		
+		//reportResultList.clear();
 		trialBalanceCriteriaDto.setBudgetYear(budgetYear);
 		StreamedContent result = null;
-		// reportResultList =
-		// trialBalanceService.findTrialBalanceDetailList(trialBalanceCriteriaDto);
 		if (isBeforeBudgetEnd) {
 			reportResultList = trialBalanceService.findTrialBalanceDetailListByClone(trialBalanceCriteriaDto);
 		} else {
@@ -328,9 +331,27 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 		if (reportResultList.size() == 0) {
 			addErrorMessage(null, MessageId.NO_RESULT);
 		} else {
-			result = getDownloadValue(reportResultList);
+			// result = getDownloadValue(reportResultList);
+			exportExcel(reportResultList);
 		}
 		return result;
+	}
+	
+	public void exportExcel(List<TrialBalanceReportDto> reportResultList2) {
+		ExternalContext ec = getFacesContext().getExternalContext();
+		ec.responseReset();
+		ec.setResponseContentType("application/vnd.ms-excel");
+		String dirPath = "/report-template/";
+		String fileName = "TrialBalance_Report.xlsx";
+		ec.setResponseHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+		try {
+			OutputStream op = ec.getResponseOutputStream();
+			TrialBalanceDetailReportExcel trialBalanceDetailReportExcel = new TrialBalanceDetailReportExcel();
+			trialBalanceDetailReportExcel.generate(op, reportResultList2, trialBalanceCriteriaDto, postingDate);
+			getFacesContext().responseComplete();
+		} catch (IOException e) {
+			throw new SystemException(ErrorCode.SYSTEM_ERROR, "Failed to export TrialBalance_Report.xlsx", e);
+		}
 	}
 
 	private StreamedContent getDownloadValue(List<TrialBalanceReportDto> reportResultList2) {
@@ -494,5 +515,15 @@ public class TrialBalanceDetailActionBean extends BaseBean {
 	public void setBeforeDisabled(boolean isBeforeDisabled) {
 		this.isBeforeDisabled = isBeforeDisabled;
 	}
+
+	public Date getPostingDate() {
+		return postingDate;
+	}
+
+	public void setPostingDate(Date postingDate) {
+		this.postingDate = postingDate;
+	}
+	
+	
 
 }

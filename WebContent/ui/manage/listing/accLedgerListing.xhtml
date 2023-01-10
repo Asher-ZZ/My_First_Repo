@@ -92,7 +92,7 @@
 				update="accLedgerListingForm :accLedgerListingDialogForm" />
 			<p:commandButton id="cancelBtn" action="accLedgerListing" style="width: 80px;" value="#{label['COMMON_CANCEL_BTN']}" ajax="false" immediate="true" />
 			<p:commandButton id="downloadLink" value="Download" ajax="false">
-				<p:fileDownload value="#{AccLedgerListActionBean.downloadValue}" />
+				<p:fileDownload value="#{AccLedgerListActionBean.download}" />
 			</p:commandButton>
 		</h:form>
 		<!-- Account Code Dialog -->

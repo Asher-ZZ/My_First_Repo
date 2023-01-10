@@ -233,7 +233,7 @@
 									<pen lineWidth="0.0"/>
 									<topPen lineWidth="0.25"/>
 									<leftPen lineWidth="0.25"/>
-									<bottomPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.0"/>
 									<rightPen lineWidth="0.25"/>
 								</box>
 								<textElement verticalAlignment="Middle">
