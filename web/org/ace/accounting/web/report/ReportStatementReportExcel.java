@@ -143,20 +143,20 @@ public class ReportStatementReportExcel {
 						cell.setCellStyle(textCellStyle);
 					} else {
 						cell.setCellValue(report.getrAcCode());
-						cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+						cell.setCellStyle(textCellStyle);
 					}
 
 					cell = row.createCell(1);
 					if (null != report.getDesp()) {
 						cell.setCellValue(report.getDesp());
-						cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+						cell.setCellStyle(textCellStyle);
 					} else {
 						if (null != report.getrDesp() && null != report.getrAcCode()) {
 							cell.setCellValue(report.getrDesp());
 							cell.setCellStyle(textCellStyle);
 						} else {
 							cell.setCellValue(report.getrDesp());
-							cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+							cell.setCellStyle(textCellStyle);
 						}
 
 					}
@@ -166,7 +166,7 @@ public class ReportStatementReportExcel {
 						if (null != report.getDesp() || null == report.getrAcCode()) {
 						cell.setCellValue(new DecimalFormat("#,##0.00").format(report.getcBal().setScale(2, RoundingMode.CEILING)));
 						cell.setCellValue(Double.valueOf(report.getcBal().toString()));
-						cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+						cell.setCellStyle(currencyCellStyle);
 						} else {
 							
 							cell.setCellValue(new DecimalFormat("#,##0.00").format(report.getcBal().setScale(2, RoundingMode.CEILING)));
@@ -186,7 +186,7 @@ public class ReportStatementReportExcel {
 						} else {
 							if ((null != report.getrAmt() && report.getrAmt().doubleValue() != 0)) {
 								cell.setCellValue(Double.valueOf(report.getrAmt().toString()));
-								cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+								cell.setCellStyle(currencyCellStyleI);
 							} else {
 								cell.setCellValue("");
 								cell.setCellStyle(currencyCellStyleI);
@@ -503,13 +503,13 @@ public class ReportStatementReportExcel {
 
 				if (null == report.getAcCode() || null == report.getrAcCode()) {
 					  cell.setCellValue(report.getAcCode());
-					  cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+					  cell.setCellStyle(textCellStyle);
 					 
 
 					cell = row.createCell(1);
 					if (null != report.getDesp()) {
 						cell.setCellValue(report.getDesp());
-						cell.setCellStyle(pDSFontBoldAlignLeftStyle);
+						cell.setCellStyle(textCellStyle);
 					} else {
 						cell.setCellValue("");
 						cell.setCellStyle(textCellStyle);
@@ -523,7 +523,7 @@ public class ReportStatementReportExcel {
 					} else {
 						
 						cell.setCellValue(Double.valueOf(report.getcBal().toString()));
-						cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+						cell.setCellStyle(currencyCellStyle);
 					}
 
 					/*
@@ -542,7 +542,7 @@ public class ReportStatementReportExcel {
 						cell.setCellStyle(textCellStyleLeft);
 					} else {
 						cell.setCellValue("");
-						cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+						cell.setCellStyle(textCellStyleLeft);
 					}
 					// }
 					
@@ -559,15 +559,28 @@ public class ReportStatementReportExcel {
 					cell = row.createCell(5);
 					if (null != report.getrDesp()) {
 
-						cell.setCellValue(Double.valueOf(report.getrCBal().toString()));
+					/*	cell.setCellValue(Double.valueOf(report.getrCBal().toString()));
 						cell.setCellStyle(currencyCellStyle);
 
 					} 
 					 else { 
 						cell.setCellValue("");
-					    cell.setCellStyle(pDSCurrencyFontBoldCellStyle); 
+					    cell.setCellStyle(textCellStyle); 
+						}*/
+						if (report.getrCBal().toString().equals("0.0000")) {
+							cell.setCellValue("");
+							cell.setCellStyle(currencyCellStyle);
+							
+						} else {
+							
+							cell.setCellValue(Double.valueOf(report.getrCBal().toString()));
+							cell.setCellStyle(currencyCellStyle);
 						}
-						
+					}
+					else {
+						cell.setCellValue("");
+						cell.setCellStyle(currencyCellStyle);
+					}
 					
 				}
 
@@ -638,21 +651,33 @@ public class ReportStatementReportExcel {
 					cell = row.createCell(5);
 					if (null != report.getrAcCode()) {
 
-						cell.setCellValue(Double.valueOf(report.getrCBal().toString()));
+						/*cell.setCellValue(Double.valueOf(report.getrCBal().toString()));
 						cell.setCellStyle(currencyCellStyle);
 
 					} else {
 						cell.setCellValue(" ");
 						cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+					}*/
+						if (report.getrCBal().toString().equals ("0.0000")) {
+							cell.setCellValue("");
+							cell.setCellStyle(currencyCellStyle);
+						} else {
+							cell.setCellValue(Double.valueOf(report.getrCBal().toString()));
+						    cell.setCellStyle(currencyCellStyle);
+						}
 					}
-
+					
+					else {
+						cell.setCellValue("");
+						cell.setCellStyle(currencyCellStyle);
+					}
 				}
 
 				else {
 
 					
 					cell.setCellValue(report.getAcCode());
-					cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+					cell.setCellStyle(currencyCellStyle);
 					 
 
 				    cell = row.createCell(1);
@@ -661,7 +686,7 @@ public class ReportStatementReportExcel {
 						cell.setCellStyle(textCellStyle);
 					} else {
 						cell.setCellValue("");
-						cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+						cell.setCellStyle(textCellStyle);
 					}
 
 					cell = row.createCell(2);
@@ -694,7 +719,7 @@ public class ReportStatementReportExcel {
 						cell.setCellStyle(textCellStyleLeft);
 					} else {
 						cell.setCellValue(report.getrAcCode());
-						cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+						cell.setCellStyle(textCellStyle);
 					}
 
 					cell = row.createCell(4);
@@ -704,7 +729,7 @@ public class ReportStatementReportExcel {
 						cell.setCellStyle(textCellStyleLeft);
 					} else {
 						cell.setCellValue(report.getrDesp());
-						cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+						cell.setCellStyle(textCellStyleLeft);
 					}
 					// }
 
@@ -715,8 +740,8 @@ public class ReportStatementReportExcel {
 						cell.setCellStyle(currencyCellStyle);
 
 					} else {
-						cell.setCellValue(Double.valueOf(report.getrCBal().toString()));
-						cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+						cell.setCellValue("");
+						cell.setCellStyle(textCellStyleLeft);
 					}
 				}
 
@@ -851,14 +876,14 @@ public class ReportStatementReportExcel {
 					cell = row.createCell(1);
 					if (null != report.getDesp() ) {
 						cell.setCellValue(report.getDesp());
-						cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+						cell.setCellStyle(textCellStyle);
 					} else {
 						if (null != report.getrAcCode()) {
 							cell.setCellValue(report.getrDesp());
 							cell.setCellStyle(textCellStyleLeft);
 						} else {
 							cell.setCellValue(report.getrDesp());
-							cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+							cell.setCellStyle(textCellStyle);
 							
 						}
 					}
@@ -878,7 +903,7 @@ public class ReportStatementReportExcel {
 				
 					if (null != report.getoBal() && report.getoBal().doubleValue() != 0) {
 						cell.setCellValue(Double.valueOf(report.getoBal().toString()));
-						cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+						cell.setCellStyle(currencyCellStyle);
 					} else {
 						cell.setCellValue("");
 						cell.setCellStyle(currencyCellStyle);
@@ -897,7 +922,7 @@ public class ReportStatementReportExcel {
 					} else {
 					if (null != report.getAmt() && report.getAmt().doubleValue() != 0) {
 						cell.setCellValue(Double.valueOf(report.getAmt().toString()));
-						cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+						cell.setCellStyle(currencyCellStyle);
 					} else {
 						cell.setCellValue("");
 						cell.setCellStyle(defaultCellStyle);
@@ -916,7 +941,7 @@ public class ReportStatementReportExcel {
 					} else {
 					if (null != report.getcBal() && report.getcBal().doubleValue() != 0) {
 						cell.setCellValue(Double.valueOf(report.getcBal().toString()));
-						cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+						cell.setCellStyle(currencyCellStyle);
 					} else {
 						cell.setCellValue("");
 						cell.setCellStyle(defaultCellStyle);

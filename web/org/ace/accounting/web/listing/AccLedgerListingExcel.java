@@ -135,32 +135,32 @@ public class AccLedgerListingExcel {
 						
 						cell = row.createCell(2);
 						cell.setCellValue(dto.geteNo());
-						cell.setCellStyle(pDSFontBoldAlignLeftStyle);
+						cell.setCellStyle(textCellStyleLeft);
 
 
 						cell = row.createCell(3);
 						cell.setCellValue(dto.getNarration());
-						cell.setCellStyle(pDSFontBoldAlignLeftStyle);
+						cell.setCellStyle(textCellStyleLeft);
 
 						cell = row.createCell(4);
 						if (null != dto.getDebit()) {
 							cell.setCellValue(Double.valueOf(dto.getDebit().toString()));
-							cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+							cell.setCellStyle(currencyCellStyle);
 						} else {
 							cell.setCellValue(0);
-							cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+							cell.setCellStyle(currencyCellStyle);
 						}
 
 						cell = row.createCell(5);
 						if (null != dto.getCredit()) {
 							cell.setCellValue(Double.valueOf(dto.getCredit().toString()));
-							cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+							cell.setCellStyle(currencyCellStyle);
 						}
 
 						cell = row.createCell(6);
 						if (null != dto.getDblBalance()) {
 							cell.setCellValue(Double.valueOf(dto.getDblBalance().toString()));
-							cell.setCellStyle(pDSCurrencyFontBoldCellStyle);
+							cell.setCellStyle(currencyCellStyle);
 						}
 					} else {
 						cell.setCellValue(index);
@@ -177,7 +177,7 @@ public class AccLedgerListingExcel {
 						cell = row.createCell(3);
 						if (dto.getNarration() == "Opening Balance") {
 							cell.setCellValue(dto.getNarration());
-							 cell.setCellStyle(pDSFontBoldAlignLeftStyle);
+							 cell.setCellStyle(textCellStyleLeft);
 						} else {
 							
 						 cell.setCellValue(dto.getNarration());

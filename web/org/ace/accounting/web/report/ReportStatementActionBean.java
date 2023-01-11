@@ -876,15 +876,16 @@ public class ReportStatementActionBean extends BaseBean {
 
 			} else {
 
-				// dtoList = dtoList.stream().collect(Collectors.toList());
-				/* For Left Record */
-				leftdtoList = dtoList.stream().filter(report -> null != report.getColType())
-						.filter(report -> report.getColType().equals(ColType.L))
-						.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
-				/* For Right Record */
-				rightdtoList = dtoList.stream().filter(report -> null != report.getColType())
-						.filter(report -> report.getColType().equals(ColType.R))
-						.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
+				/*
+				 * // dtoList = dtoList.stream().collect(Collectors.toList()); For Left Record
+				 * leftdtoList = dtoList.stream().filter(report -> null != report.getColType())
+				 * .filter(report -> report.getColType().equals(ColType.L)) .filter(report ->
+				 * report.isShowHide() == true).collect(Collectors.toList()); For Right Record
+				 * rightdtoList = dtoList.stream().filter(report -> null != report.getColType())
+				 * .filter(report -> report.getColType().equals(ColType.R)) .filter(report ->
+				 * report.isShowHide() == true).collect(Collectors.toList());
+				 */
+				dtoList = dtoList.stream().filter(report -> report.isShowHide() == true).collect(Collectors.toList());
 
 			}
 		} else {
@@ -899,25 +900,27 @@ public class ReportStatementActionBean extends BaseBean {
 			 * dtoList.stream().filter(report -> null != report.getColType()).filter(report
 			 * -> report.getColType().equals(ColType.B)) .collect(Collectors.toList());
 			 */
-			
+
 			/* For Left Record */
 			// List<ReportStatementDto>
-			leftdtoList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.L))
+			leftdtoList = dtoList.stream().filter(report -> null != report.getColType())
+					.filter(report -> report.getColType().equals(ColType.L))
 					.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
 			/* For Right Record */
 			// List<ReportStatementDto>
-			rightdtoList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.R))
+			rightdtoList = dtoList.stream().filter(report -> null != report.getColType())
+					.filter(report -> report.getColType().equals(ColType.R))
 					.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
 			/* For Both Record */
-			List<ReportStatementDto> bothList = dtoList.stream().filter(report -> null != report.getColType()).filter(report -> report.getColType().equals(ColType.B))
+			List<ReportStatementDto> bothList = dtoList.stream().filter(report -> null != report.getColType())
+					.filter(report -> report.getColType().equals(ColType.B))
 					.filter(report -> report.isShowHide() == true).collect(Collectors.toList());
-
 
 			leftdtoList.addAll(bothList);
 			rightdtoList.addAll(bothList);
 			if (isIncludeObal) {
-				//dtoList = dtoList.stream().collect(Collectors.toList());
-				
+				// dtoList = dtoList.stream().collect(Collectors.toList());
+
 				dtoList = dtoList.stream().filter(report -> report.isShowHide() == true).collect(Collectors.toList());
 			}
 			leftrightdtoList = populateLeftAndRight(leftdtoList, rightdtoList);

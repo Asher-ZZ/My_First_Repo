@@ -407,7 +407,7 @@ public class VoucherPrintingActionBean extends BaseBean {
 	 * this.voucherNoList = voucherNoList; }
 	 */
 	public List<VPFTdto> getFilterVoucherNoList() {
-		getBranches();
+		//getBranches();
 		return filterVoucherNoList;
 	}
 
