@@ -205,7 +205,7 @@ public class VoucherPrintingActionBean extends BaseBean {
 			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("runDate", runDate);
 			parameters.put("logoPath", image);
-			parameters.put("branch", userProcessService.getLoginUser().getBranch().getName());
+			parameters.put("branch", branch == null ? "All Branches" : branch.getName());
 			JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
 			JasperReport jasperReport = JasperCompileManager.compileReport(jasperDesign);
 			JREmptyDataSource source = new JREmptyDataSource();
@@ -266,7 +266,7 @@ public class VoucherPrintingActionBean extends BaseBean {
 			String runDate = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
 			parameters.put("runDate", runDate);
 			parameters.put("logoPath", image);
-			parameters.put("branch", userProcessService.getLoginUser().getBranch().getName());
+			parameters.put("branch", branch == null ? "All Branches" : branch.getName());
 			// JasperDesign jasperDesign = JRXmlLoader.load(inputStream);
 			// JasperReport jasperReport =
 			// JasperCompileManager.compileReport(jasperDesign);
