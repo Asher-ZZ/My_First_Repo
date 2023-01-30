@@ -53,6 +53,7 @@ public class AccLedgerListingExcel {
 			XSSFCellStyle textCellStyleLeft = ExcelUtils.getTextCellLeftStyleII(wb);
 			XSSFCellStyle pDSFontBoldAlignLeftStyle = ExcelUtils.getPDSFontBoldAlignLeftStyle(wb);
 			XSSFCellStyle pyiDaungSuStyleLeft = ExcelUtils.getPyiDaungSuStyleLeft(wb);
+			XSSFCellStyle backgroundStyle = ExcelUtils.getBackgroundcolor(wb);
 			// this is not necessary using apache poi 3.17
 
 			Row row;
@@ -118,6 +119,7 @@ public class AccLedgerListingExcel {
 					cell = row.createCell(c);
 					cell.setCellValue(headers[c]);
 					cell.setCellStyle(pDSFontBoldAlignCenterStyle);
+					cell.setCellStyle(backgroundStyle);
 				}
 				i = j;
 				for (AccountLedgerDto dto : listing) {

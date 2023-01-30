@@ -7,8 +7,10 @@ import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.Drawing;
+import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Picture;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
@@ -333,6 +335,26 @@ public class ExcelUtils {
 		cellStyle.setFont(font);
 		return cellStyle;
 	}
+	
+	//Set Background Color
+		public static XSSFCellStyle getBackgroundcolor(XSSFWorkbook wb) {
+			XSSFCellStyle cellStyle = wb.createCellStyle();
+			cellStyle.setFillForegroundColor(IndexedColors.PALE_BLUE.index);
+			cellStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+			Font font = wb.createFont();
+			font.setFontName("Pyidaungsu");
+			font.setFontHeight((short) (11 * 20));
+			font.setBold(true);
+			cellStyle.setFont(font);
+			cellStyle.setAlignment(HorizontalAlignment.CENTER);
+			cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+			cellStyle.setBorderBottom(BorderStyle.THIN);;
+			cellStyle.setBorderTop(BorderStyle.THIN);
+			cellStyle.setBorderRight(BorderStyle.THIN);
+			cellStyle.setBorderLeft(BorderStyle.THIN);
+			
+			return cellStyle;
+		}
 
 
 }
