@@ -317,6 +317,8 @@ public class EditVoucherActionBean extends BaseBean {
 
 	public boolean validateEditedVoucher() {
 		boolean valid = true;
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
 		if (editVoucherDto.getCcoa() == null) {
 			addErrorMessage(formID + ":accountCode", MessageId.REQUIRED, "Account Code");
 			valid = false;
@@ -331,9 +333,7 @@ public class EditVoucherActionBean extends BaseBean {
 			valid = false;
 		}
 
-		if (editVoucherDto.getSettlementDate().before(minDate)) {
-			Date budgetEndDate = BusinessUtil.getBudgetEndDate();
-			Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if (editVoucherDto.getSettlementDate().before(budgetStartDate) || editVoucherDto.getSettlementDate().after(budgetEndDate)) {
 			addInfoMessage(null, MessageId.VALID_VOUCHER_DATE, DateUtils.formatDateToString(budgetStartDate), DateUtils.formatDateToString(budgetEndDate));
 			valid = false;
 

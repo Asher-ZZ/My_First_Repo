@@ -130,7 +130,11 @@ public class CreditVoucherActionBean extends BaseBean {
 
 	public boolean isValidVoucherDate() {
 		boolean validate = false;
-		if ((voucherDto.getSettlementDate().after(minDate))) {
+		// if ((voucherDto.getSettlementDate().equals(minDate))) {
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if ((voucherDto.getSettlementDate().after(budgetStartDate) || voucherDto.getSettlementDate().equals(budgetStartDate))
+				&& (voucherDto.getSettlementDate().before(budgetEndDate) || voucherDto.getSettlementDate().equals(budgetEndDate))) {
 			validate = true;
 		}
 		return validate;

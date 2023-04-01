@@ -316,7 +316,10 @@ public class JournalVoucherActionBean extends BaseBean {
 
 	public boolean isValidVoucherDate() {
 		boolean validate = false;
-		if ((dto.getSettlementDate().after(minDate))) {
+		Date budgetEndDate = BusinessUtil.getBudgetEndDate();
+		Date budgetStartDate = BusinessUtil.getBudgetStartDate();
+		if ((dto.getSettlementDate().after(budgetStartDate) || dto.getSettlementDate().equals(budgetStartDate))
+				&& (dto.getSettlementDate().before(budgetEndDate) || dto.getSettlementDate().equals(budgetEndDate))) {
 			validate = true;
 		}
 		return validate;
