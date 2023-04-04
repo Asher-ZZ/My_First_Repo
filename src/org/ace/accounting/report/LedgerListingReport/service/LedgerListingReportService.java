@@ -48,11 +48,11 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 	@Resource(name = "Setup_HistoryDAO")
 	private ISetup_HistoryDAO setupHistoryDAO;
 
-	private BigDecimal findCCOAOpeningBalance(ChartOfAccount coa, LedgerDto ledgerDto) throws SystemException {
+	private BigDecimal findCCOAOpeningBalance(ChartOfAccount coa, LedgerDto ledgerDto) throws SystemException{
 		String budgetYear = "";
 		String openingField = "";
 		String currentYear = "";
-		BigDecimal dblBalance;
+		BigDecimal dblBalance = BigDecimal.ZERO;
 		StringBuffer sf;
 		Date startDate = ledgerDto.getStartDate();
 		CurrencyType currencyType = ledgerDto.getCurrencyType();
@@ -66,8 +66,10 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 			budgetYear = setupHistoryDAO.findbudgetyear(ledgerDto.getStartDate());
 
 		currentYear = BusinessUtil.getCurrentBudget();
-
-		if (budgetYear.equals(currentYear)) {
+		
+		if (budgetYear != null) {
+			
+		   if (budgetYear.equals(currentYear)) {
 			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
 				openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getBudgetInfo(startDate, 3)) - 1);
 			} else {
@@ -78,6 +80,7 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 				}
 			}
 		} else {
+			
 			if (currencyType.equals(CurrencyType.HOMECURRENCY)) {
 				openingField = BusinessUtil.getMonthSRCStatusJPQLField(Integer.valueOf(BusinessUtil.getPrevBudgetInfo(startDate, budgetYear, 3)) - 1);
 			} else {
@@ -88,7 +91,7 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 				}
 			}
 		}
-
+	
 		if (openingField.equals("msrcRate.msrc0")) {
 			openingField = "hOBal";
 		} else if (openingField.equals("monthlyRate.m0")) {
@@ -121,8 +124,11 @@ public class LedgerListingReportService extends BaseService implements ILedgerLi
 				dblBalance = ledgerListingReportDAO.finddblBalance(sf, coa, budgetYear, currency, branch);
 			}
 		}
+		
+		}
 		return dblBalance;
 	}
+	
 
 	public strictfp List<AccountLedgerDto> findAccLedgerListing(LedgerDto ledgerDto, List<ChartOfAccount> coaList) throws SystemException {
 		int sDate;
