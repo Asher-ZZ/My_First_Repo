@@ -58,9 +58,11 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 					"(c.acCode,c.acName,sum(Case when (t.tranType.id ='2' OR T.tranType.id ='3') THEN T.homeAmount ELSE 0 End ),sum(Case when (t.tranType.id ='1' OR T.tranType.id ='4') THEN T.homeAmount ELSE 0 END ),");
 			query.append(
 					" sum(Case when (t.tranType.id ='2' OR T.tranType.id ='3') THEN T.localAmount ELSE 0 END), sum(Case when (t.tranType.id ='1' OR T.tranType.id ='4') THEN T.localAmount ELSE 0 END ),");
-			query.append("(case when (t.currency.isHomeCur=true) then 1.0000 else t.currency." + BusinessUtil.getMonthlyRateFormula(ratedto.getReportMonth() + 1));
+			query.append("(case when (t.currency.isHomeCur=true) then 1.0000 else t.currency."
+					+ BusinessUtil.getMonthlyRateFormula(ratedto.getReportMonth() + 1));
 			query.append(" END),t.currency.currencyCode,t.branch.name,c.acType )");
-			query.append(" FROM TLF t left join t.ccoa a left join a.coa c where FUNC('MONTH', t.settlementDate)=:month and t.reverse = 'false'");
+			query.append(
+					" FROM TLF t left join t.ccoa a left join a.coa c where FUNC('MONTH', t.settlementDate)=:month and t.reverse = 'false'");
 			if (ratedto.getCurrencyId() != null) {
 				query.append(" and t.currency.id=:currencyId");
 			}
@@ -74,14 +76,14 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(" and c.id IN :coaIdList");
 				// TODO FIXME PSH
 				/*
-				 * int i = 0; for (ChartOfAccount coa : ratedto.getCoaList()) {
-				 * i += 1; param.put("id" + i, coa.getId()); if
-				 * (ratedto.getCoaList().get(0).equals(coa)) {
-				 * query.append(" and c.id=:id" + i); } else {
-				 * query.append(" or c.id=:id" + i); } }
+				 * int i = 0; for (ChartOfAccount coa : ratedto.getCoaList()) { i += 1;
+				 * param.put("id" + i, coa.getId()); if
+				 * (ratedto.getCoaList().get(0).equals(coa)) { query.append(" and c.id=:id" +
+				 * i); } else { query.append(" or c.id=:id" + i); } }
 				 */
 			}
-			query.append(" group by c.acCode,c.acName,t.currency.currencyCode,t.branch.name,t.currency.isHomeCur,c.acType");
+			query.append(
+					" group by c.acCode,c.acName,t.currency.currencyCode,t.branch.name,t.currency.isHomeCur,c.acType");
 			query.append(" ,t.currency." + BusinessUtil.getMonthlyRateFormula(ratedto.getReportMonth() + 1));
 			Query q = em.createQuery(query.toString());
 			q.setParameter("month", ratedto.getReportMonth() + 1);
@@ -96,8 +98,7 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				q.setParameter("coaIdList", coaIdList);
 				// TODO FIXME PSH
 				/*
-				 * for (String key : param.keySet()) { q.setParameter(key,
-				 * param.get(key)); }
+				 * for (String key : param.keySet()) { q.setParameter(key, param.get(key)); }
 				 */
 			}
 			result = q.getResultList();
@@ -112,7 +113,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 	@SuppressWarnings("unchecked")
 	@Transactional(propagation = Propagation.REQUIRED)
-	public List<String> findVoucherNoByBranchIdAndVoucherType(String branchId, VoucherType voucherType) throws DAOException {
+	public List<String> findVoucherNoByBranchIdAndVoucherType(String branchId, VoucherType voucherType)
+			throws DAOException {
 		List<String> result = null;
 		try {
 			Query q = em.createNamedQuery("TLF.findVoucherNoByBranchId");
@@ -190,7 +192,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			StringBuffer query = new StringBuffer();
 			query.append(
 					"SELECT CAST(SUM(T.MONTHLY) AS NUMERIC(18,2)), SUM(T.HOME+T.EXCHANGE),CAST((CAST(SUM(T.MONTHLY) AS NUMERIC(18,2))-SUM(T.HOME+T.EXCHANGE)) AS NUMERIC(18,2)),T.ACCODE FROM");
-			query.append(" (SELECT (SUM(CC." + mValue + " * c." + mValue + ")) AS MONTHLY, SUM(" + msrcValue + ") AS HOME,0.0 as EXCHANGE,EF.ACCODE AS ACCODE");
+			query.append(" (SELECT (SUM(CC." + mValue + " * c." + mValue + ")) AS MONTHLY, SUM(" + msrcValue
+					+ ") AS HOME,0.0 as EXCHANGE,EF.ACCODE AS ACCODE");
 			query.append(" FROM CCOA CC");
 			query.append(" INNER JOIN CUR C ON C.ID = CC.CURRENCYID");
 			query.append(" INNER JOIN COA CO ON CO.ID = CC.COAID");
@@ -254,7 +257,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws DAOException {
+	public List<BalanceSheetDTO> generateBalanceSheet(String branchId, String currencyId, boolean isHomeCurrency,
+			String budgetYear) throws DAOException {
 		try {
 			List<BalanceSheetDTO> resultList = new ArrayList<>();
 
@@ -269,14 +273,12 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			 * 
 			 * query.
 			 * append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME"
-			 * ); query.
-			 * append(" FROM VW_CCOA CC INNER JOIN COA C ON C.ID = CC.COAID");
+			 * ); query. append(" FROM VW_CCOA CC INNER JOIN COA C ON C.ID = CC.COAID");
 			 * query.append(" WHERE 1=1");
 			 * 
 			 * if (null != branchId) { query.append(" AND CC.BRANCHID =?1"); }
 			 * 
-			 * if (null != currencyId) { query.append(" AND CC.CURRENCYID =?2");
-			 * }
+			 * if (null != currencyId) { query.append(" AND CC.CURRENCYID =?2"); }
 			 * 
 			 * if (null != budgetYear) { query.append(" AND CC.BUDGET =?3"); }
 			 * 
@@ -308,7 +310,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(
 						" SELECT C.ID AS ID,C.ACTYPE AS ACTYPE,C.ACCODE AS ACCODE,C.ACCODETYPE AS ACCODETYPE,C.ACNAME AS ACNAME,SUM(CC.MSRC1) AS MSRC1,SUM(CC.MSRC2) AS MSRC2,SUM(CC.MSRC3) AS MSRC3,SUM(CC.MSRC4) AS MSRC4,SUM(CC.MSRC5) AS MSRC5,SUM(CC.MSRC6) AS MSRC6,SUM(CC.MSRC7) AS MSRC7,SUM(CC.MSRC8) AS MSRC8,SUM(CC.MSRC9) AS MSRC9,SUM(CC.MSRC10) AS MSRC10,SUM(CC.MSRC11) AS MSRC11,SUM(CC.MSRC12) AS MSRC12,CC.BUDGET AS BUDGET,CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
 			}
-			query.append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
+			query.append(
+					" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
 			query.append(" FROM VW_CCOA CC LEFT JOIN COA C ON C.ID = CC.COAID");
 			query.append(" WHERE 1=1");
 			if (null != branchId) {
@@ -323,11 +326,13 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(" AND CC.BUDGET =?3");
 			}
 
-			query.append(" GROUP BY C.ACCODE,C.ACCODETYPE,C.ACNAME,C.ACCODETYPE,C.GROUPID,C.HEADID,C.ID,C.ACTYPE,CC.BUDGET,CC.BRANCHID,CC.CURRENCYID");
+			query.append(
+					" GROUP BY C.ACCODE,C.ACCODETYPE,C.ACNAME,C.ACCODETYPE,C.GROUPID,C.HEADID,C.ID,C.ACTYPE,CC.BUDGET,CC.BRANCHID,CC.CURRENCYID");
 			query.append(" UNION ALL ");
 			query.append(
 					" SELECT ID AS ID,ACTYPE AS ACTYPE,ACCODE AS ACCODE,ACCODETYPE AS ACCODETYPE,ACNAME AS ACNAME,0.0000 AS MSRC1,0.0000 AS MSRC2,0.0000 AS MSRC3,0.0000 AS MSRC4,0.0000 as MSRC5,0.0000 AS MSRC6,0.0000 AS MSRC7,0.0000 AS MSRC8,0.0000 AS MSRC9,0.0000 AS MSRC10,0.0000 AS MSRC11,0.0000 AS MSRC12,'' AS BUDGET,CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
-			query.append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
+			query.append(
+					" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
 			query.append(" FROM COA C");
 			query.append(" )B");
 			query.append(" WHERE ID IS NOT NULL");
@@ -387,7 +392,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateBalanceSheetByClone(String branchId, String currencyId, boolean isHomeCurrency, String budgetYear) throws DAOException {
+	public List<BalanceSheetDTO> generateBalanceSheetByClone(String branchId, String currencyId, boolean isHomeCurrency,
+			String budgetYear) throws DAOException {
 		try {
 			List<BalanceSheetDTO> resultList = new ArrayList<>();
 
@@ -406,7 +412,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(
 						" SELECT C.ID AS ID,C.ACTYPE AS ACTYPE,C.ACCODE AS ACCODE,C.ACCODETYPE AS ACCODETYPE,C.ACNAME AS ACNAME,SUM(CC.MSRC1) AS MSRC1,SUM(CC.MSRC2) AS MSRC2,SUM(CC.MSRC3) AS MSRC3,SUM(CC.MSRC4) AS MSRC4,SUM(CC.MSRC5) AS MSRC5,SUM(CC.MSRC6) AS MSRC6,SUM(CC.MSRC7) AS MSRC7,SUM(CC.MSRC8) AS MSRC8,SUM(CC.MSRC9) AS MSRC9,SUM(CC.MSRC10) AS MSRC10,SUM(CC.MSRC11) AS MSRC11,SUM(CC.MSRC12) AS MSRC12,CC.BUDGET AS BUDGET,CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
 			}
-			query.append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
+			query.append(
+					" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
 			query.append(" FROM CLONE_CCOA CC LEFT JOIN COA C ON C.ID = CC.COAID");
 			query.append(" WHERE 1=1");
 			if (null != branchId) {
@@ -421,11 +428,13 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(" AND CC.BUDGET =?3");
 			}
 
-			query.append(" GROUP BY C.ACCODE,C.ACCODETYPE,C.ACNAME,C.ACCODETYPE,C.GROUPID,C.HEADID,C.ID,C.ACTYPE,CC.BUDGET,CC.BRANCHID,CC.CURRENCYID");
+			query.append(
+					" GROUP BY C.ACCODE,C.ACCODETYPE,C.ACNAME,C.ACCODETYPE,C.GROUPID,C.HEADID,C.ID,C.ACTYPE,CC.BUDGET,CC.BRANCHID,CC.CURRENCYID");
 			query.append(" UNION ALL ");
 			query.append(
 					" SELECT ID AS ID,ACTYPE AS ACTYPE,ACCODE AS ACCODE,ACCODETYPE AS ACCODETYPE,ACNAME AS ACNAME,0.0000 AS MSRC1,0.0000 AS MSRC2,0.0000 AS MSRC3,0.0000 AS MSRC4,0.0000 as MSRC5,0.0000 AS MSRC6,0.0000 AS MSRC7,0.0000 AS MSRC8,0.0000 AS MSRC9,0.0000 AS MSRC10,0.0000 AS MSRC11,0.0000 AS MSRC12,'' AS BUDGET,CASE WHEN C.ACCODETYPE = 'DETAIL' THEN C.GROUPID");
-			query.append(" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
+			query.append(
+					" WHEN C.ACCODETYPE = 'GROUP' THEN C.HEADID ELSE NULL END AS PARENTID,CASE WHEN C.ACCODETYPE != 'DETAIL' THEN C.ACNAME ELSE NULL END AS PARENTNAME");
 			query.append(" FROM COA C");
 			query.append(" )B");
 			query.append(" WHERE ID IS NOT NULL");
@@ -485,7 +494,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws DAOException {
+	public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String currencyId, Date fromDate,
+			Date toDate, boolean isHomeCurrency) throws DAOException {
 		try {
 			List<BalanceSheetDTO> resultList = new ArrayList<>();
 			String amountColumn = null;
@@ -503,15 +513,22 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" ACCODE \"ACCODE\",");
 			query.append(" ACCODETYPE \"ACCODETYPE\",");
 			query.append(" RTRIM(ACNAME) \"ACNAME\",");
+
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,");
+			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
+
 			/*
-			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
-			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
-			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
-			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
-			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,"
-			 * ); query.
-			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,"
-			 * ); query.
+			 * query.
 			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,");
 			 * query.
 			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,");
@@ -522,20 +539,15 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			 * query.
 			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,");
 			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
+			 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,"
+			 * ); query.
+			 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,"
+			 * );
 			 */
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
-			query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,");
-			
 
 			query.append(" CASE WHEN ACCODETYPE = 'DETAIL' THEN GROUPID WHEN ACCODETYPE = 'GROUP'");
 			query.append(" THEN HEADID ELSE NULL END AS PARENTID,");
@@ -544,12 +556,14 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 			query.append(" FROM");
 			query.append(" (");
-			query.append(" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\",");
+			query.append(
+					" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\",");
 			query.append(" case when Actype = 'A' or Actype ='E' then sum(Debit-Credit)");
 			query.append("  WHEN ACTYPE = 'I' OR ACTYPE ='L' THEN SUM(CREDIT-DEBIT)");
 			query.append("  END \"HOMEAMOUNT\",MONTHOFBUSINESS FROM");
 			query.append(" (SELECT");
-			query.append(" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM(" + amountColumn + ")");
+			query.append(
+					" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM(" + amountColumn + ")");
 			query.append(" ELSE 0");
 			query.append(" END \"CREDIT\",");
 			query.append(" CASE WHEN TP.TRANCODE = 'CSDEBIT' OR TP.TRANCODE ='TRDEBIT' THEN SUM(" + amountColumn + ")");
@@ -599,7 +613,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(" AND T.CURID=?4");
 			}
 
-			query.append(" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
+			query.append(
+					" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
 			query.append(" UNION ALL ");
 			query.append(" SELECT");
 			query.append(" 0 \"CREDIT\",0 \"DEBIT\",");
@@ -618,9 +633,11 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" )B");
 			query.append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS");
 			query.append(" )A");
-			//query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
-			//query.append(" [FEBRUARY],[MARCH]))PIV");
-			query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],");
+			// query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN
+			// ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
+			// query.append(" [FEBRUARY],[MARCH]))PIV");
+			query.append(
+					" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],");
 			query.append(" [AUGUST],[SEPTEMBER]))PIV");
 			query.append(" GROUP BY ID,ACCODE,ACNAME,ACCODETYPE,ACTYPE,HEADID,GROUPID");
 			query.append(" ORDER BY ACCODE");
@@ -682,7 +699,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	public List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws DAOException {
+	public List<BalanceSheetDTO> generateBalanceSheetByDate(String branchId, String currencyId, Date fromDate,
+			Date toDate, boolean isHomeCurrency) throws DAOException {
 		try {
 			List<BalanceSheetDTO> resultList = new ArrayList<>();
 			String amountColumn = null;
@@ -720,12 +738,14 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 
 			query.append(" FROM");
 			query.append(" (");
-			query.append(" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\",");
+			query.append(
+					" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\",");
 			query.append(" case when Actype = 'A' or Actype ='E' then sum(Debit-Credit)");
 			query.append("  WHEN ACTYPE = 'I' OR ACTYPE ='L' THEN SUM(CREDIT-DEBIT)");
 			query.append("  END \"HOMEAMOUNT\",MONTHOFBUSINESS FROM");
 			query.append(" (SELECT");
-			query.append(" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM(" + amountColumn + ")");
+			query.append(
+					" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM(" + amountColumn + ")");
 			query.append(" ELSE 0");
 			query.append(" END \"CREDIT\",");
 			query.append(" CASE WHEN TP.TRANCODE = 'CSDEBIT' OR TP.TRANCODE ='TRDEBIT' THEN SUM(" + amountColumn + ")");
@@ -775,7 +795,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 				query.append(" AND T.CURID=?4");
 			}
 
-			query.append(" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
+			query.append(
+					" GROUP BY TP.TRANCODE,C.ID,C.ACCODE,C.ACCODETYPE,C.ACTYPE,C.HEADID,C.GROUPID,B.NAME,CR.CUR,C.ACNAME,T.SETTLEMENTDATE");
 			query.append(" UNION ALL ");
 			query.append(" SELECT");
 			query.append(" 0 \"CREDIT\",0 \"DEBIT\",");
@@ -794,7 +815,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" )B");
 			query.append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS");
 			query.append(" )A");
-			query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
+			query.append(
+					" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
 			query.append(" [FEBRUARY],[MARCH]))PIV");
 			query.append(" GROUP BY ID,ACCODE,ACNAME,ACCODETYPE,ACTYPE,HEADID,GROUPID");
 			query.append(" ORDER BY ACCODE");
@@ -857,13 +879,12 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 	/*
 	 * @Override
 	 * 
-	 * @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-	 * public List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String
-	 * branchId, String currencyId, Date fromDate, Date toDate, boolean
-	 * isHomeCurrency) throws DAOException { try { List<BalanceSheetDTO>
-	 * resultList = new ArrayList<>(); String amountColumn = null; if
-	 * (isHomeCurrency) { amountColumn = "HOMEAMOUNT"; } else { amountColumn =
-	 * "LOCALAMOUNT"; }
+	 * @Transactional(propagation = Propagation.REQUIRED, readOnly = true) public
+	 * List<BalanceSheetDTO> generateCloneBalanceSheetByDate(String branchId, String
+	 * currencyId, Date fromDate, Date toDate, boolean isHomeCurrency) throws
+	 * DAOException { try { List<BalanceSheetDTO> resultList = new ArrayList<>();
+	 * String amountColumn = null; if (isHomeCurrency) { amountColumn =
+	 * "HOMEAMOUNT"; } else { amountColumn = "LOCALAMOUNT"; }
 	 * 
 	 * StringBuffer query = new StringBuffer();
 	 * 
@@ -871,24 +892,23 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 	 * query.append(" ACTYPE \"ACTYPE\","); query.append(" ACCODE \"ACCODE\",");
 	 * query.append(" ACCODETYPE \"ACCODETYPE\",");
 	 * query.append(" RTRIM(ACNAME) \"ACNAME\","); query.
-	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER,"
-	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[OCTOBER]),0.00)) AS OCTOBER," );
+	 * query.
 	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[NOVEMBER]),0.00)) AS NOVEMBER,"
 	 * ); query.
 	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[DECEMBER]),0.00)) AS DECEMBER,"
 	 * ); query.
-	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY,"
-	 * ); query.
+	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JANUARY]),0.00)) AS JANUARY," );
+	 * query.
 	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[FEBRUARY]),0.00)) AS FEBRUARY,"
 	 * ); query.
 	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MARCH]),0.00)) AS MARCH,");
 	 * query.
 	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[APRIL]),0.00)) AS APRIL,");
 	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[MAY]),0.00)) AS MAY,");
-	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE,"
-	 * );
-	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY,"
-	 * ); query.
+	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JUNE]),0.00)) AS JUNE," );
+	 * query.append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[JULY]),0.00)) AS JULY," );
+	 * query.
 	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[AUGUST]),0.00)) AS AUGUST,");
 	 * query.
 	 * append(" SUM(ISNULL (CONVERT(DECIMAL(18,2),[SEPTEMBER]),0.00)) AS SEPTEMBER,"
@@ -904,23 +924,21 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 	 * append(" SELECT ID \"ID\",ACODE \"ACCODE\", ACNAME \"ACNAME\",ACCODETYPE \"ACCODETYPE\",ACTYPE \"ACTYPE\",GROUPID \"GROUPID\",HEADID \"HEADID\","
 	 * ); query.
 	 * append(" case when Actype = 'A' or Actype ='E' then sum(Debit-Credit)");
-	 * query.append("  WHEN ACTYPE = 'I' OR ACTYPE ='L' THEN SUM(CREDIT-DEBIT)"
-	 * ); query.append("  END \"HOMEAMOUNT\",MONTHOFBUSINESS FROM");
+	 * query.append("  WHEN ACTYPE = 'I' OR ACTYPE ='L' THEN SUM(CREDIT-DEBIT)" );
+	 * query.append("  END \"HOMEAMOUNT\",MONTHOFBUSINESS FROM");
 	 * query.append(" (SELECT"); query.
 	 * append(" CASE WHEN TP.TRANCODE = 'CSCREDIT' OR TP.TRANCODE ='TRCREDIT' THEN SUM("
 	 * + amountColumn + ")"); query.append(" ELSE 0");
 	 * query.append(" END \"CREDIT\","); query.
 	 * append(" CASE WHEN TP.TRANCODE = 'CSDEBIT' OR TP.TRANCODE ='TRDEBIT' THEN SUM("
 	 * + amountColumn + ")"); query.append(" ELSE 0");
-	 * query.append(" END \"DEBIT\",");
-	 * query.append(" TP.TRANCODE \"TRANCODE\",");
+	 * query.append(" END \"DEBIT\","); query.append(" TP.TRANCODE \"TRANCODE\",");
 	 * query.append(" C.ID \"ID\","); query.append(" C.ACCODE \"ACODE\",");
 	 * query.append(" C.ACNAME \"ACNAME\",");
 	 * query.append(" C.ACCODETYPE \"ACCODETYPE\",");
 	 * query.append(" C.ACTYPE \"ACTYPE\",");
 	 * query.append(" C.GROUPID \"GROUPID\",");
-	 * query.append(" C.HEADID \"HEADID\",");
-	 * query.append(" B.NAME \"BRANCH\",");
+	 * query.append(" C.HEADID \"HEADID\","); query.append(" B.NAME \"BRANCH\",");
 	 * query.append(" CR.CUR \"CURRENCY\",");
 	 * query.append(" FORMAT(T.SETTLEMENTDATE, 'MMMM') \"MONTHOFBUSINESS\"");
 	 * query.append(" FROM TLF  T"); query.append(" FROM VW_TLFCLONE  T");
@@ -929,9 +947,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 	 * query.append(" LEFT JOIN TRANTYPE TP");
 	 * query.append(" ON TP.ID = T.TRANTYPEID");
 	 * query.append(" ON TP.TRANCODE = T.TRANCODE");
-	 * query.append(" LEFT JOIN BRANCH B");
-	 * query.append(" ON B.ID = T.BRANCHID"); query.append(" LEFT JOIN CUR CR");
-	 * query.append(" ON CR.ID = T.CURRENCYID");
+	 * query.append(" LEFT JOIN BRANCH B"); query.append(" ON B.ID = T.BRANCHID");
+	 * query.append(" LEFT JOIN CUR CR"); query.append(" ON CR.ID = T.CURRENCYID");
 	 * query.append(" ON CR.ID = T.CURID"); query.append(" WHERE");
 	 * query.append(" T.REVERSE =0 AND T.PAID=1 ");
 	 * 
@@ -966,15 +983,13 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 	 * ); query.append(" UNION ALL "); query.append(" SELECT");
 	 * query.append(" 0 \"CREDIT\",0 \"DEBIT\",");
 	 * query.append(" '' \"TRANCODE\","); query.append(" C.ID \"ID\",");
-	 * query.append(" C.ACCODE \"ACODE\",");
-	 * query.append(" C.ACNAME \"ACNAME\",");
+	 * query.append(" C.ACCODE \"ACODE\","); query.append(" C.ACNAME \"ACNAME\",");
 	 * query.append(" C.ACCODETYPE \"ACCODETYPE\",");
 	 * query.append(" C.ACTYPE \"ACTYPE\",");
 	 * query.append(" C.GROUPID \"GROUPID\",");
 	 * query.append(" C.HEADID \"HEADID\","); query.append(" '' \"BRANCH\",");
-	 * query.append(" '' \"CURRENCY\",");
-	 * query.append(" '' \"MONTHOFBUSINESS\""); query.append(" FROM COA C");
-	 * query.append(" )B"); query.
+	 * query.append(" '' \"CURRENCY\","); query.append(" '' \"MONTHOFBUSINESS\"");
+	 * query.append(" FROM COA C"); query.append(" )B"); query.
 	 * append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS"
 	 * ); query.append(" )A"); query.
 	 * append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],"
@@ -996,8 +1011,7 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 	 * 
 	 * for (Object[] dbResult : objectList) { BalanceSheetDTO dto = new
 	 * BalanceSheetDTO(); dto.setId(dbResult[0].toString());
-	 * dto.setAcType(dbResult[1].toString());
-	 * dto.setAcCode(dbResult[2].toString());
+	 * dto.setAcType(dbResult[1].toString()); dto.setAcCode(dbResult[2].toString());
 	 * dto.setAcCodeType(dbResult[3].toString());
 	 * dto.setAcName(dbResult[4].toString());
 	 * 
@@ -1019,8 +1033,8 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 	 * 
 	 * resultList.add(dto); }
 	 * 
-	 * return resultList; } catch (NoResultException ne) { return new
-	 * ArrayList<>(); } catch (PersistenceException pe) { throw
+	 * return resultList; } catch (NoResultException ne) { return new ArrayList<>();
+	 * } catch (PersistenceException pe) { throw
 	 * translate("Failed to find Balance Sheet data: ", pe); } }
 	 */
 
