@@ -41,6 +41,7 @@ public class ManagePasswordActionBean extends BaseBean {
 	private Date backDate;
 	private Date beforeBudgetSDate;
 	private Date todayDate;
+
 	
 	@PostConstruct
 	public void init() {
@@ -51,7 +52,8 @@ public class ManagePasswordActionBean extends BaseBean {
 		//editpassword = codecHandler.decode(setupService.findSetupValueByVariable(BusinessUtil.EDIT_PASSWORD));
 	}
 
-	
+
+
 	
 	public void updatePassword() {
 		String variable=codecHandler.encode(this.editpassword);
@@ -67,6 +69,23 @@ public class ManagePasswordActionBean extends BaseBean {
 	public void setEditpassword(String editpassword) {
 		this.editpassword = editpassword;
 	}
+	
+	public Date getBackDate() {
+		return backDate;
+	}
+
+	public void setBackDate(Date backDate) {
+		this.backDate = backDate;
+	}
+
+	public Date getBeforeBudgetSDate() {
+		return beforeBudgetSDate;
+	}
+
+	public Date getTodayDate() {
+		return todayDate;
+	}
+
 
 	public Date getBackDate() {
 		return backDate;

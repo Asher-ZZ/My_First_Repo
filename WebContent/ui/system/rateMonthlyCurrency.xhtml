@@ -63,7 +63,7 @@
 							</h:outputText>
 						</f:facet>
 						<f:facet name="input">
-							<p:inputText id="inpM7" onkeypress="isDecimalKey(event,this)" value="#{cur.m7}" />
+							<p:inputText id="inpM7" value="#{cur.m7}" onkeypress="isDecimalKey(event,this)" />
 						</f:facet>
 					</p:cellEditor>
 				</p:column>
@@ -128,6 +128,7 @@
 					</p:cellEditor>
 				</p:column>
 				<p:column headerText="#{label['COMMON_MONTH_1']}" style="width:120px">
+
 					<p:cellEditor>
 						<f:facet name="output">
 							<h:outputText id="outM1" value="#{cur.m1}">
@@ -135,7 +136,8 @@
 							</h:outputText>
 						</f:facet>
 						<f:facet name="input">
-							<p:inputText id="inpM1" value="#{cur.m1}" onkeypress="isDecimalKey(event,this)" />
+							<p:inputText id="inpM1" onkeypress="isDecimalKey(event,this)" value="#{cur.m1}">
+							</p:inputText>
 						</f:facet>
 					</p:cellEditor>
 				</p:column>
@@ -163,6 +165,7 @@
 						</f:facet>
 					</p:cellEditor>
 				</p:column>
+				
 				
 				<f:facet name="footer">
 					<p:commandButton id="btnSave" value="#{label['COMMON_SAVE_BTN']}" action="#{RateMonthlyCurActionBean.saveMonthlyCurrencyRate}"

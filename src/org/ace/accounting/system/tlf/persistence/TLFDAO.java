@@ -633,11 +633,13 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" )B");
 			query.append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS");
 			query.append(" )A");
+
 			// query.append(" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN
 			// ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
 			// query.append(" [FEBRUARY],[MARCH]))PIV");
 			query.append(
 					" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],[FEBRUARY],[MARCH],[APRIL],[MAY],[JUNE],[JULY],");
+
 			query.append(" [AUGUST],[SEPTEMBER]))PIV");
 			query.append(" GROUP BY ID,ACCODE,ACNAME,ACCODETYPE,ACTYPE,HEADID,GROUPID");
 			query.append(" ORDER BY ACCODE");
@@ -815,6 +817,7 @@ public class TLFDAO extends BasicDAO implements ITLFDAO {
 			query.append(" )B");
 			query.append(" GROUP BY ID,ACODE,ACNAME,ACCODETYPE,HEADID,GROUPID,ACTYPE,MONTHOFBUSINESS");
 			query.append(" )A");
+
 			query.append(
 					" PIVOT(SUM(\"HOMEAMOUNT\")FOR MONTHOFBUSINESS IN ([APRIL],[MAY],[JUNE],[JULY],[AUGUST],[SEPTEMBER],[OCTOBER],[NOVEMBER],[DECEMBER],[JANUARY],");
 			query.append(" [FEBRUARY],[MARCH]))PIV");

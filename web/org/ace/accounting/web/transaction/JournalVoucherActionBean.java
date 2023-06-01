@@ -189,11 +189,13 @@ public class JournalVoucherActionBean extends BaseBean {
 					addInfoMessage(null, MessageId.INSERT_SUCCESS, voucherNo);
 					rebindData();
 					createNewDto();
+
+					}
 				}
+				isEdit = false;
+			} catch (SystemException ex) {
+				handleSysException(ex);
 			}
-			isEdit = false;
-		} catch (SystemException ex) {
-			handleSysException(ex);
 		}
 	  }
 	}

@@ -39,6 +39,7 @@ public class SetupService extends BaseService implements ISetupService {
 			throw new SystemException(de.getErrorCode(), "Failed to handle yearly posting.", de);
 		}
 	}
+
 	
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void insert(String editPassword, Date backDate) throws DAOException {
@@ -49,4 +50,5 @@ public class SetupService extends BaseService implements ISetupService {
 			throw new SystemException(de.getErrorCode(), "Failed to handle yearly posting.", de);
 		}
 	}
+
 }
