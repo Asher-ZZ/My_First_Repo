@@ -907,6 +907,10 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		// 04-010-000
 		BalanceSheetDTO _04_010Object = dtoList.stream().filter(dto -> dto.getAcCode().equalsIgnoreCase("04-010-000")).findFirst().get();
 
+		
+		// 04-010-000
+		BalanceSheetDTO _04_011Object = dtoList.stream().filter(dto -> dto.getAcCode().equalsIgnoreCase("04-011-000")).findFirst().get();
+		
 		resultList.addAll(dtoList.subList(dtoList.indexOf(_04_07Object), dtoList.indexOf(_04_08Object)));
 
 		resultList.addAll(dtoList.subList(dtoList.indexOf(_04_06Object), dtoList.indexOf(_04_07Object)));
@@ -968,6 +972,8 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 		resultList.add(_04__009_002Object);
 
+		//resultList.addAll(dtoList.subList(dtoList.indexOf(_04__009_005Object) + 1, dtoList.indexOf(_04_010Object)));
+		
 		resultList.addAll(dtoList.subList(dtoList.indexOf(_04__009_005Object) + 1, dtoList.indexOf(_04_010Object)));
 
 		BalanceSheetDTO totalPremiumIncome = new BalanceSheetDTO();
@@ -992,7 +998,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 
 		resultList.addAll(dtoList.subList(dtoList.indexOf(_04_010Object), dtoList.indexOf(_04_012Object)));
 
-		resultList.add(dtoList.get(dtoList.indexOf(_04_012Object) - 1));
+		//resultList.add(dtoList.get(dtoList.indexOf(_04_012Object) - 1));
 
 		/* {52}+{58} */
 		/* Total Income */
