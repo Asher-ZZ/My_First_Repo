@@ -17,23 +17,7 @@
 					<h:outputText for="postingDate" value="#{label['YEARLY_POSTING_DATE_LABEL']}" escape="false" styleClass="input-label" />
 					<p:calendar id="postingDate" value="#{YearlyPostingActionBean.postingDate}" showOn="button" pattern="#{ApplicationSetting.dateFormat}" mask="true" required="true"
 						onfocus="$('#ui-datepicker-div td').unbind();"/>
-	
-					<!-- <h:outputText value="" />
-					<p:message display="text" for="TAcCode" />
-	
-					<h:outputText for="TAcCode" value="#{label['YEARLY_POSTING_TAC_LABEL']}" escape="false" styleClass="input-label mandatory" />
-					<p:panelGrid styleClass="ui-panelgrid-blank" id="TAcCodePanel">
-						<div style="margin-top:-5px; margin-left:-5px;" class="ui-g ui-fluid" id="TAcCodePanel">
-							<div class="ui-inputgroup ui-g-12 ui-lg-12 ui-lg-12">
-								<p:commandButton styleClass="green-button" icon="fa fa-search" actionListener="#{YearlyPostingActionBean.selectDto}" id="selectTAcCodeLink" process="@this">
-							       <p:ajax event="dialogReturn" listener="#{YearlyPostingActionBean.returnTDto}" update="yearlyPostingPanel"/>
-							    </p:commandButton>
-							  	<p:inputText id="TAcCode" readonly="#{YearlyPostingActionBean.tDto == null ? facesContext.currentPhaseId.ordinal eq 6 : true}"
-									value="#{YearlyPostingActionBean.tDto == null ? '' : YearlyPostingActionBean.tDto.acCode }" required="true" />
-							    <p:commandButton styleClass="red-button" icon="fa fa-times" action="#{YearlyPostingActionBean.settDto(null)}" process="@this" update="yearlyPostingPanel"/>
-							</div>
-						</div>
-					</p:panelGrid> -->
+				
 					<p:message display="text" for="closingType" />
 					<h:outputText value="" />
 					<p:outputLabel for="closingType" value="Closing Type" styleClass="input-label mandatory" escape="false" />
@@ -42,8 +26,7 @@
 						<f:selectItem itemLabel="Final Closing" itemValue="false"/>
 						<p:ajax update="@form"/>
 					</p:selectOneRadio>
-					
-	
+
 					<h:outputText value="" />
 					<p:message display="text" for="PLAcCode" />
 	

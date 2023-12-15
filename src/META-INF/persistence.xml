@@ -29,6 +29,7 @@
 	<class> org.ace.accounting.system.tlf.VwCashbook</class>
 	<class>org.ace.accounting.system.view.vwccoa.VwCcoa</class>
 	<class>org.ace.accounting.system.view.vwtlf.VwTLF</class>
+	<class>org.ace.accounting.system.view.vwtlf.VwTLFClone</class>
 	<class>org.ace.accounting.system.view.bankcash.VwBankCash</class>
 	<class>org.ace.accounting.system.view.vwtlf.VwTLFClone</class>
 	<class>org.ace.test</class>

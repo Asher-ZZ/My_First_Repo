@@ -209,17 +209,6 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateCcoaBalByTacAndPlAcAndACTYPE(YPDto plAc) throws DAOException {
-
-		/*
-		 * StringBuffer sf = new
-		 * StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= 0, c.msrcRate.msrc1=0 ,c.cBal=0, c.oBal=0,"
-		 * ); sf.
-		 * append(" c.hOBal=0 WHERE (c.coa.acCodeType=org.ace.accounting.system.chartaccount.AccountCodeType.DETAIL AND c.coa.groupId!=null AND "
-		 * ); sf.
-		 * append("c.coa.id IN :groupIDList ) OR (c.coa.acType in :acTypeList)"
-		 * );
-		 */
-
 		StringBuffer sf = new StringBuffer("UPDATE CurrencyChartOfAccount c SET c.monthlyRate.m1= 0, c.msrcRate.msrc1=0 ,c.cBal=0, c.oBal=0,");
 		sf.append(" c.hOBal=0 WHERE (c.coa.id IN :detail OR ");
 		sf.append("c.coa.id IN :groupIDList OR c.coa.acType in :acTypeList)");
@@ -383,22 +372,6 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 			TranType tranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType : DTranType;
 			TranType iTranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType : CTranType;
 
-			/*
-			 * if (ccoa.getCurrency().getIsHomeCur()) { homeAmount =
-			 * ccoa.getMonthlyRate().getM12(); } else { homeExchangeRate =
-			 * rateList.stream().filter(rateInfo ->
-			 * rateInfo.getCurrency().equals(ccoa.getCurrency()))
-			 * .filter(rateInfo ->
-			 * rateInfo.getRateType().equals(RateType.TT)).findAny().get().
-			 * getExchangeRate(); homeAmount =
-			 * ccoa.getMonthlyRate().getM12().multiply(homeExchangeRate); }
-			 * 
-			 * localAmount = ccoa.getMonthlyRate().getM12();
-			 */
-			/*
-			 * localAmount = ccoa.getMsrcRate().getMsrc12(); homeAmount =
-			 * ccoa.getMsrcRate().getMsrc12();
-			 */
 			localAmount = changeMonth(month, ccoa);
 			homeAmount = localAmount;
 			currency = ccoa.getCurrency();
@@ -463,15 +436,6 @@ public class YearlyPostingDAO extends BasicDAO implements IYearlyPostingDAO {
 			TranType tranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType : DTranType;
 			TranType iTranType = ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType : CTranType;
 
-			/*
-			 * String voucherNo =
-			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? dVoucherNo :
-			 * cVoucherNo; TranType tranType =
-			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? DTranType :
-			 * CTranType; TranType iTranType =
-			 * ccoa.getCoa().getAcType().equals(AccountType.I) ? CTranType :
-			 * DTranType;
-			 */
 			localAmount = changeMonth(month, ccoa);
 			homeAmount = localAmount;
 			currency = ccoa.getCurrency();

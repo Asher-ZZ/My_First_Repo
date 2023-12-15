@@ -10,6 +10,4 @@ public interface IYearlyPostingService {
 
 	public void handleYearlyClosing(YPDto plDto, Branch branch);
 
-	// void createHOClosingForManulProcess(String branchID, Branch ibsBranch,
-	// YPDto plAc) throws SystemException;
 }

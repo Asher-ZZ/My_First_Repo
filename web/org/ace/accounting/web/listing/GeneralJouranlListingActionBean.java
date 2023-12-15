@@ -331,6 +331,7 @@ public class GeneralJouranlListingActionBean extends BaseBean {
 
 				}
 			}
+
 		}
 		return null;
 	}

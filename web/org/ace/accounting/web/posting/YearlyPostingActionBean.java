@@ -95,16 +95,19 @@ public class YearlyPostingActionBean extends BaseBean {
 			yearlyPostingService.handleYearlyClosing(plDto, branch);
 			addInfoMessage(null, MessageId.HO_POSTING_SUCCEEDED);
 		} else {
+
 			try {
 				posting = true;
 				MyThread progressCount = new MyThread();
 				Thread progressThread = new Thread(progressCount);
 				progressThread.start();
+
 				User user = userProcessService.getLoginUser();
 
 				// Accumulated surplus or deficit code closing for HO
 				// yearlyPostingService.createHOClosingForManulProcess(user.getBranch(),
 				// branch, plDto);
+
 
 				yearlyPostingService.handleYearlyPosting(postingDate, plDto, branch);
 

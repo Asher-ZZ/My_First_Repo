@@ -297,6 +297,7 @@ public class GenLedgerListActionBean extends BaseBean {
 			}
 
 		} // end of validate
+		ledgerDto.setBranch(branchList.get(0));
 	}
 
 	public void changeBudgetYear() {
