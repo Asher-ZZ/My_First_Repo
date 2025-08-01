@@ -4,6 +4,9 @@
     <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>  
     <class>org.ace.accounting.common.BasicEntity</class>
     <class>org.ace.accounting.user.User</class>
+    <class>org.ace.accounting.occupation.Occupation</class>
+    <class>org.ace.accounting.customer.Customer</class>
+    <class>org.ace.accounting.excelUpload.Proposal</class>
     <class>org.ace.accounting.common.ContactInfo</class>
     <class>org.ace.accounting.role.Role</class>
     <class>org.ace.accounting.system.webPage.WebPage</class> 
@@ -14,6 +17,8 @@
 	<class>org.ace.accounting.system.chartaccount.CcoaClone</class>
 	<class>org.ace.accounting.system.tlfhist.TLFCLONE</class>
 	<class>org.ace.accounting.system.branch.Branch</class>
+	<class>org.ace.accounting.student.Student</class>
+	
 	<class>org.ace.accounting.system.currency.Currency</class>
 	<class>org.ace.accounting.system.rateinfo.RateInfo</class>
 	<class>org.ace.accounting.system.department.Department</class>
@@ -52,7 +57,7 @@
     	<!-- <property name="javax.persistence.jdbc.url" value="jdbc:sqlserver://localhost;databaseName=FNIGP-ACC-202220;selectMethod=cursor" /> -->
 		<property name="javax.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver"/>  
 		<property name="javax.persistence.jdbc.user" value="sa"/>  
-		<property name="javax.persistence.jdbc.password" value="12345"/> 
+		<property name="javax.persistence.jdbc.password" value="1340"/> 
 		
 		<!-- <property name="javax.persistence.jdbc.url" value="jdbc:sqlserver://localhost;databaseName=FNIGP-2019-2020;selectMethod=cursor" />
 		<property name="javax.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver"/>  

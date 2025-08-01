@@ -12,6 +12,10 @@
     <class prefix="ISSYS009" name="org.ace.accounting.system.rateinfo.RateInfo" />
     <class prefix="ISSYS010" name="org.ace.accounting.system.tlf.TLF" />
     <class prefix="ISSYS011" name="org.ace.accounting.system.tlfhist.TLFHIST" />
+    <class prefix="ISSYS012" name="org.ace.accounting.student.Student" /> 
+    <class prefix="ISSYS013" name="org.ace.accounting.occupation.Occupation" />
+    <class prefix="ISSYS014" name="org.ace.accounting.customer.Customer" /> 
+    <class prefix="ISSYS015" name="org.ace.accounting.excelUpload.Proposal" />
     
     <!-- Chart Of Account -->
     <class prefix="ISCOA001" name="org.ace.accounting.system.chartaccount.ChartOfAccount" />

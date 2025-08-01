@@ -51,6 +51,10 @@
 			<to-view-id>/dialog/branchDialog.xhtml</to-view-id>
 		</navigation-case>
 		<navigation-case>
+			<from-outcome>occupationDialog</from-outcome>
+			<to-view-id>/dialog/occupationDialog.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
 			<from-outcome>departmentDialog</from-outcome>
 			<to-view-id>/dialog/departmentDialog.xhtml</to-view-id>
 		</navigation-case>
@@ -74,13 +78,13 @@
 			<from-outcome>yearlyPostingCoaDialog</from-outcome>
 			<to-view-id>/dialog/yearlyPostingCoaDialog.xhtml</to-view-id>
 		</navigation-case>
-		
+
 		<navigation-case>
 			<from-outcome>editVoucherPasswordDialog</from-outcome>
 			<to-view-id>/dialog/editVoucherPasswordDialog.xhtml</to-view-id>
 		</navigation-case>
-		
-			<navigation-case>
+
+		<navigation-case>
 			<from-outcome>changePassword</from-outcome>
 			<to-view-id>/ui/system/changePassword.xhtml</to-view-id>
 			<redirect />
@@ -177,6 +181,12 @@
 		<navigation-case>
 			<from-outcome>branchEntry</from-outcome>
 			<to-view-id>/ui/system/manageBranch.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>studentEntry</from-outcome>
+			<to-view-id>/ui/system/manageStudent.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
 
@@ -393,6 +403,77 @@
 		<navigation-case>
 			<from-outcome>manageUser</from-outcome>
 			<to-view-id>/ui/system/manageUser.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>studentEntry</from-outcome>
+			<to-view-id>/ui/system/manageStudent.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		<!-- for wizard tap -->
+		<navigation-case>
+			<from-outcome>wizard</from-outcome>
+			<to-view-id>/ui/system/Wizard.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+
+		<navigation-case>
+			<from-outcome>customerList</from-outcome>
+			<to-view-id>/ui/manage/listing/customerListing.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+
+		<navigation-case>
+			<from-outcome>manageOccupation</from-outcome>
+			<to-view-id>/ui/system/manageOccupation.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+
+		<navigation-case>
+			<from-outcome>manageCustomer</from-outcome>
+			<to-view-id>/ui/system/manageCustomer.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>manageProposal</from-outcome>
+			<to-view-id>/ui/system/manageProposal.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>newProposal</from-outcome>
+			<to-view-id>/ui/system/NewProposal.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>excelUploadProposal</from-outcome>
+			<to-view-id>/ui/system/ExcelUploadProposal.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>proposalList</from-outcome>
+			<to-view-id>/ui/system/ProposalList.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>searchProposal</from-outcome>
+			<to-view-id>/ui/system/SearchByGroupName.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>excel</from-outcome>
+			<to-view-id>/ui/system/Excel.xhtml</to-view-id>
+			<redirect />
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>proposalListing</from-outcome>
+			<to-view-id>/ui/system/ProposalListing.xhtml</to-view-id>
 			<redirect />
 		</navigation-case>
 

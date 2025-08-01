@@ -5,6 +5,8 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -44,6 +46,7 @@ import org.ace.java.component.SystemException;
 import org.ace.java.component.service.interfaces.IDataRepService;
 import org.ace.java.web.common.BaseBean;
 import org.apache.commons.io.FileUtils;
+
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.DefaultTreeNode;
 import org.primefaces.model.StreamedContent;
@@ -145,6 +148,7 @@ public class RateMonthlyCurActionBean extends BaseBean {
 	private GainAndLossDTO gainAndLossDTO;
 	private List<GainAndLossDTO> gainAndLossDTOList;
 	private List<ExchangeConfig> exchangeConfigList;
+	//private List<MonthNames> monthSet;
 
 	@PostConstruct
 	public void init() {
@@ -157,6 +161,7 @@ public class RateMonthlyCurActionBean extends BaseBean {
 		gainAndLossDTOList = new ArrayList<>();
 		currencyListValue = new ArrayList<>();
 		monthSet = EnumSet.allOf(MonthNames.class);
+		//monthSet = Arrays.asList(MonthNames.values());
 		yearList = DateUtils.getActiveYears();
 		root = new DefaultTreeNode("Root", null);
 		selectedNodes = null;
@@ -172,6 +177,7 @@ public class RateMonthlyCurActionBean extends BaseBean {
 		coaList.forEach(coa -> {
 			node.getChildren().add(new DefaultTreeNode(coa, root));
 		});
+		//monthSet = bindMonth();
 	}
 
 	public void deleteCurrency(MonthlyRateDto currency) {
@@ -182,6 +188,74 @@ public class RateMonthlyCurActionBean extends BaseBean {
 		for (MonthlyRateDto cur : currencyList) {
 			cur.setAllZero();
 		}
+	}
+	
+	public List<MonthNames> bindMonth() {
+
+		Date budgetEndDate;
+		Date budgetStartDate;
+		String currentBudget;
+		int y1 = 0, y2 = 0;
+
+		currentBudget = BusinessUtil.getCurrentBudget();
+	    budgetEndDate = BusinessUtil.getBudgetEndDate();
+	    budgetStartDate = BusinessUtil.getBudgetStartDate();
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(budgetStartDate);
+		Calendar cal1 = Calendar.getInstance();
+		cal1.setTime(budgetEndDate);
+		List<MonthNames> list1 = new ArrayList<MonthNames>();
+		int x = 0;
+		
+
+
+		for (MonthNames mth : MonthNames.values()) {
+			x++;
+			if (x >= cal.get(Calendar.MONTH) + 1) {
+				
+				if(mth.getValue()> 12){
+					
+				}
+				list1.add(mth);
+			}
+		}
+		x = 0;
+		for (MonthNames mth : MonthNames.values()) {
+			x++;
+			if (x <= cal1.get(Calendar.MONTH) + 1) {
+				list1.add(mth);
+			}
+		}
+		return list1;
+	}
+	
+	
+	public List<Integer> getActiveYear() {
+		List<Integer> yearList = new ArrayList<>();
+		int startYear = 3000;
+		int endYear = 0;
+		
+		String currentBudget = BusinessUtil.getCurrentBudget();
+
+		// TODO - two records in prev_ccoa has no budget
+		if (currentBudget != null) {
+			if (Integer.parseInt(currentBudget.split("/")[0]) < startYear) {
+				yearList.add(Integer.parseInt(currentBudget.split("/")[0]));
+			}
+			if (Integer.parseInt(currentBudget.split("/")[0]) > endYear) {
+				yearList.add(Integer.parseInt(currentBudget.split("/")[1]));
+			}
+		}
+
+		/*
+		 * for (int i = startYear; i <= endYear; i++) { yearList.add(i); } // if
+		 * the current budget year is 2015/2016 , then endyear is 2015 //
+		 * following handle the 2016 if the year is already 2016 but budget //
+		 * year is still 2015/2016 Calendar cal = Calendar.getInstance();
+		 * cal.setTime(new Date()); if (endYear < cal.get(Calendar.YEAR))
+		 * yearList.add(endYear + 1);
+		 */
+		return yearList;
 	}
 
 	public void search() {
@@ -462,7 +536,10 @@ public class RateMonthlyCurActionBean extends BaseBean {
 	public EnumSet<MonthNames> getMonthSet() {
 		return monthSet;
 	}
-
+	
+	/*
+	 * public List<MonthNames> getMonthSet() { return monthSet; }
+	 */
 	public List<ChartOfAccount> getCoaList() {
 		return coaList;
 	}

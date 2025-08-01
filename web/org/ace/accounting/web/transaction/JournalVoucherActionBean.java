@@ -198,7 +198,7 @@ public class JournalVoucherActionBean extends BaseBean {
 			}
 		}
 	  }
-	}
+	//}
 
 	public void addNewDto() {
 		if (validate()) {

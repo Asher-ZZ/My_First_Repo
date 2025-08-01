@@ -249,6 +249,7 @@ public class ReportFormatActionBean extends BaseBean {
 				ff.setAmountTotal(true);
 				ff.setReportType(reportType);
 				ff.setChartOfAccount(coaList.get(start));
+				ff.setDesp(coaList.get(start).getAcName());
 				ffList.add(ff);
 				increment++;
 			}

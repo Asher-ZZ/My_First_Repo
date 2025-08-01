@@ -13,7 +13,7 @@
 						<h:outputText value="" />
 						<p:message display="text" for="branchCode" />
 						<h:outputText for="branchCode" value="#{label['MANAGE_BRANCH_BRANCHCODE_LABEL']}" escape="false" styleClass="input-label mandatory" />
-						<p:inputText value="#{ManageBranchActionBean.branch.branchCode}" id="branchCode" required="true">
+						<p:inputText value="#{ManageBranchActionBean.branch.branchCode}" id="branchCode" required="true" >
 							<f:validateLength maximum="50" />
 						</p:inputText>
 						<h:outputText value="" />

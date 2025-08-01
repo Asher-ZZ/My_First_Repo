@@ -2,6 +2,7 @@ package org.ace.accounting.user.persistence;
 
 import java.util.List;
 
+
 import javax.persistence.NoResultException;
 import javax.persistence.PersistenceException;
 import javax.persistence.Query;
@@ -18,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserDAO extends BasicDAO implements IUserDAO {
 
 	@SuppressWarnings("unchecked")
-	@Transactional(propagation = Propagation.REQUIRED)
 	public List<User> findAll() throws DAOException {
 		List<User> result = null;
 		try {

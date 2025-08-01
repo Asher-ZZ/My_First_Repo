@@ -70,21 +70,17 @@ public class ManagePasswordActionBean extends BaseBean {
 		this.editpassword = editpassword;
 	}
 	
-	public Date getBackDate() {
-		return backDate;
-	}
+	/*
+	 * public Date getBackDate() { return backDate; }
+	 * 
+	 * public void setBackDate(Date backDate) { this.backDate = backDate; }
+	 */
 
-	public void setBackDate(Date backDate) {
-		this.backDate = backDate;
-	}
-
-	public Date getBeforeBudgetSDate() {
-		return beforeBudgetSDate;
-	}
-
-	public Date getTodayDate() {
-		return todayDate;
-	}
+	/*
+	 * public Date getBeforeBudgetSDate() { return beforeBudgetSDate; }
+	 * 
+	 * public Date getTodayDate() { return todayDate; }
+	 */
 
 
 	public Date getBackDate() {

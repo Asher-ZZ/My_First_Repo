@@ -48,6 +48,7 @@
 					<p:message display="text" for="branch" />
 					<h:outputText for="branch" styleClass="input-label" value="#{label['CB_BRANCH_LABEL']}" />
 					<p:selectOneMenu converter="omnifaces.SelectItemsIndexConverter" id="branch" value="#{CashBookListActionBean.criteria.branch}" disabled="#{CashBookListActionBean.admin}">>
+						<f:selectItem itemLabel=" All branches " />
 						<f:selectItems itemLabel="#{type.name}" itemValue="#{type}" value="#{CashBookListActionBean.branches}" var="type" />
 						<p:ajax event = "valueChange" process="@this"/>
 					</p:selectOneMenu>

@@ -146,11 +146,26 @@ public class ExcelUtils {
 		// RegionUtil.setBorderBottom(borderWidth, crAddress, sheet, workBook);
 		// RegionUtil.setBorderRight(borderWidth, crAddress, sheet, workBook);
 		// RegionUtil.setBorderLeft(borderWidth, crAddress, sheet, workBook);
+		BorderStyle borderStyle = mapBorderWidthToStyle(borderWidth);
 		RegionUtil.setBorderTop(BorderStyle.MEDIUM, crAddress, sheet);
 		RegionUtil.setBorderBottom(BorderStyle.MEDIUM, crAddress, sheet);
 		RegionUtil.setBorderRight(BorderStyle.MEDIUM, crAddress, sheet);
 		RegionUtil.setBorderLeft(BorderStyle.MEDIUM, crAddress, sheet);
 	}
+	
+	private static BorderStyle mapBorderWidthToStyle(int borderWidth) {
+        switch (borderWidth) {
+            case 1:
+                return BorderStyle.THIN;
+            case 2:
+                return BorderStyle.MEDIUM;
+            case 3:
+                return BorderStyle.THICK;
+            // Add more cases as needed or provide a default value
+            default:
+                return BorderStyle.NONE; // Or any other default value
+        }
+    }
 	
 	public static XSSFCellStyle getPyiDaungSuStyleRight(XSSFWorkbook wb) {
 		XSSFCellStyle cellStyle = wb.createCellStyle();
@@ -163,6 +178,7 @@ public class ExcelUtils {
 		cellStyle.setFont(font);
 		return cellStyle;
 	}
+	
 	
 	public static XSSFCellStyle getPDSFontBoldAlignCenterStyle(XSSFWorkbook wb) {
 		XSSFCellStyle cellStyle = wb.createCellStyle();

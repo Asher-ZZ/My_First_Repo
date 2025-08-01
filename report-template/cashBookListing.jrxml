@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="cashBookListing" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="LANGUAGE_en" uuid="e8e3b572-9628-49af-8ca1-37738805a024">
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
@@ -138,7 +137,7 @@
 				<text><![CDATA[Contra A/C Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_CH" x="238" y="41" width="125" height="27" uuid="ccd2564a-63c6-4df8-8257-763fc8d341d4"/>
+				<reportElement style="table_CH" x="238" y="41" width="120" height="27" uuid="ccd2564a-63c6-4df8-8257-763fc8d341d4"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Zawgyi-One" size="9"/>
 				</textElement>
@@ -159,7 +158,7 @@
 				<text><![CDATA[Credit]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_CH" x="478" y="41" width="76" height="27" uuid="ccd2564a-63c6-4df8-8257-763fc8d341d4">
+				<reportElement style="table_CH" x="478" y="41" width="77" height="27" uuid="ccd2564a-63c6-4df8-8257-763fc8d341d4">
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -323,10 +322,10 @@
 							</textField>
 						</jr:tableFooter>
 						<jr:detailCell style="table_TD" height="20" rowSpan="1">
-							<textField>
-								<reportElement x="0" y="0" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="e6393e45-d899-41d6-afc3-675413d75fbe"/>
+							<textField isStretchWithOverflow="true">
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="e6393e45-d899-41d6-afc3-675413d75fbe"/>
 								<box leftPadding="2"/>
-								<textElement verticalAlignment="Middle">
+								<textElement  verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="9"/>
 									<paragraph leftIndent="2"/>
 								</textElement>
@@ -357,8 +356,8 @@
 							</staticText>
 						</jr:tableFooter>
 						<jr:detailCell style="table_TD" height="20" rowSpan="1">
-							<textField>
-								<reportElement x="0" y="0" width="120" height="20" isPrintWhenDetailOverflows="true" uuid="ac40f708-3903-4359-9118-e7bf8aa78fb2"/>
+							<textField isStretchWithOverflow="true">
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" isPrintWhenDetailOverflows="true" uuid="ac40f708-3903-4359-9118-e7bf8aa78fb2"/>
 								<box leftPadding="2"/>
 								<textElement verticalAlignment="Middle">
 									<font fontName="Zawgyi-One" size="9"/>

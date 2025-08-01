@@ -134,4 +134,10 @@ public class TableName {
 	public static final String EXCHANGECONFIG = "EXCHANGECONFIG";
 
 	public static final String CUSTOM_ID_GEN = "CUSTOM_ID_GEN";
+	
+	public static final String OCCUPATION = "OCCUPATIONS";
+	
+	public static final String CUSTOMER = "CUSTOMERS";
+	
+	public static final String PROPOSAL = "PROPOSAL";
 }

@@ -197,6 +197,10 @@ public class BaseBean {
          * getDialogOptions(800, 500, 100, 100), null);
          */
     }
+    // select occupation
+    public void selectOccupation() {
+    	PrimeFaces.current().dialog().openDynamic(DialogId.OCCUPATION_DIALOG, getDialogOptions(), null);
+    }
 
     public void selectDepartment() {
         PrimeFaces.current().dialog().openDynamic(DialogId.DEPT_DIALOG, getDialogOptions(), null);

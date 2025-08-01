@@ -4,7 +4,8 @@
 	<ui:param name="headerRendered" value="true" />
 	<ui:define name="content">
 		<h:form id="userEntryForm">
-			<h:outputText value="#{label['MANAGE_USER_ADDNEW_LABEL']}" styleClass="title" rendered="#{ManageUserActionBean.createNew}" />
+			<h:outputText value="#{label['MANAGE_USER_ADDNEW_LABEL']}"
+				styleClass="title" rendered="#{ManageUserActionBean.createNew}" />
 			<h:outputText value="#{label['MANAGE_USER_EDIT_LABEL']}" styleClass="title" rendered="#{!ManageUserActionBean.createNew}" />
 			<p:message display="text" for="panelDept" />
 			<p:panel>
@@ -13,7 +14,7 @@
 						<h:outputText value="" />
 						<p:message display="text" for="name" />
 						<h:outputText for="name" value="#{label['MANAGE_USER_NAME_LABEL']}" styleClass="input-label mandatory" escape="false" />
-						<p:inputText value="#{ManageUserActionBean.user.name}" id="name" required="true">
+						<p:inputText value="#{ManageUserActionBean.user.name}" id="name" required="true" >
 							<f:validateLength maximum="50" />
 						</p:inputText>
 						<h:outputText value="" />
@@ -148,6 +149,11 @@
 					<p:commandButton id="detailItem" styleClass="green-button" icon="fa fa-laptop" oncomplete="PF('SelectedRoleDialog').show()" update=":roleDetailForm">
 						<f:setPropertyActionListener target="#{ManageUserActionBean.roles}" value="#{user.roles}" />
 					</p:commandButton>
+				</p:column>
+				<p:column headerText="#{label['MANAGE_STUDENT_DOB_LABEL']}">
+					<h:outputText value="#{user.dateOfBirth}">
+						<f:convertDateTime pattern="yyyy-MM-dd" />
+					</h:outputText>
 				</p:column>
 				<p:column style="width:4%;">
 					<p:commandButton styleClass="green-button" icon="fa fa-paint-brush" action="#{ManageUserActionBean.prepareUpdateUser(user)}" process="@this" update=":userEntryForm" />

@@ -52,6 +52,7 @@ img.right {
     padding: 4px 0px;
     height: 50px;
     position: relative;
+    color: black;
 }
 
 #logo {
@@ -257,8 +258,8 @@ img.right {
 form .ui-state-highlight, .ui-widget-content .ui-state-highlight, .ui-widget-header .ui-state-highlight {
     background: url('#{request.contextPath}/images/ui-bg_highlight-soft.png') !important;
 }
-..ui-widget-content{
-	background: #00aab4;
+.ui-widget-content{
+	background: rgb(255, 255, 255); 
 }
 
 
@@ -285,7 +286,7 @@ form .ui-state-highlight, .ui-widget-content .ui-state-highlight, .ui-widget-hea
 .ui-widget-header {
 	font-size: 13px !important;
     font-family: Adobe Garamond Pro !important;
-    color: #ffffff;
+    color: #222222;
     text-shadow: 0 0px 0px #BFEFFF important;
 }
 
