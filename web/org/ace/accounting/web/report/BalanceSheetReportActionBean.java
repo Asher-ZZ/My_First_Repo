@@ -1005,6 +1005,7 @@ public class BalanceSheetReportActionBean extends BaseBean {
 		List<BalanceSheetDTO> totalIncomeList = new ArrayList<>();
 		totalIncomeList.add(resultList.stream().filter(result -> result.getAcName().equalsIgnoreCase("Total Premium Income")).findFirst().get());
 		totalIncomeList.add(resultList.stream().filter(result -> result.getAcName().equalsIgnoreCase("Total Unearned Premium Income")).findFirst().get());
+		totalIncomeList.add(resultList.stream().filter(result -> result.getAcName().equalsIgnoreCase("Total Parcel Insurance")).findFirst().get());
 		BalanceSheetDTO totalIncome = dtoList.get(dtoList.size() - 1);
 		generateTotalMValue(totalIncome, totalIncomeList);
 
